@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Control de Merma · Cambio 04: agregar materiales nuevos de CLN
--- Estado: PROPUESTO. No aplicado. Requiere autorización antes de correr.
+-- Estado: SUSTITUIDO por el cambio 05 (no se aplicó por separado).
 -- Fuente: Materiales_CLN.XLS (723 códigos). El catálogo ya tenía 720.
 -- Solo se agregan los 3 códigos que no existen. No se modifica ni
 -- duplica ningún código existente.
