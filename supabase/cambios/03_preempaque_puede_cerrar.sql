@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Control de Merma · Cambio 03: Preempaque puede cerrar su jornada
--- Estado: PROPUESTO. No aplicado. Requiere autorización antes de correr.
+-- Estado: APLICADO en producción el 2026-12-10 con autorización del responsable operativo.
 --
 -- Decisión del responsable operativo (2026-12-10):
 --   Preempaque captura, consulta y descarga.

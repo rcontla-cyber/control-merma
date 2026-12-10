@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Control de Merma · Cambio 02: corrección de datos de octubre
--- Estado: PROPUESTO. No aplicado. Requiere autorización antes de correr.
+-- Estado: APLICADO en producción el 2026-12-10 con autorización del responsable operativo.
 --
 -- Decisiones del responsable operativo (2026-12-10):
 --  a) 4 capturas del 29-oct son PRUEBAS y no deben entrar al reporte:
