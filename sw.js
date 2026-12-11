@@ -1,5 +1,5 @@
 /* Control de Merma: red primero; no almacenar respuestas de Supabase. */
-const CACHE='control-merma-shell-2026-10-29-2';
+const CACHE='control-merma-shell-2026-12-10-1';
 const ASSETS=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install', event=>{
  event.waitUntil((async()=>{
