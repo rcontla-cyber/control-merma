@@ -70,10 +70,18 @@
 <div class="card"><h3>Catálogos · Cultivos y áreas</h3><p class="small">Crea nuevos orígenes, cambia nombres o activa/desactiva existentes. No elimina registros históricos.</p><div class="grid"><div><label>Tipo</label><select id="catTipo"><option value="cultivo">Cultivo</option><option value="area">Área</option></select></div><div><label>Nombre nuevo</label><input id="catNombre" maxlength="100" placeholder="Nombre del nuevo cultivo o área"></div></div><button id="catCrear" class="primary full">＋ Agregar al catálogo</button><div id="catLista" class="batch-list"></div><div id="catEstado" class="status">Los catálogos solo pueden administrarlos cuentas administradoras.</div></div></section>
 </section></main><nav id="nav" class="hidden"><button id="navCapture" data-tab="capture" class="active">＋ Captura</button><button id="navRecords" data-tab="records">☷ Registros</button><button id="navClose" data-tab="close">✓ Cierre</button><button id="navPrepack" data-tab="prepack" class="hidden">▤ Preempaque</button><button id="navUsers" data-tab="users" class="hidden">♙ Usuarios</button></nav><script>'use strict';
 const $=id=>document.getElementById(id);
-const SUPABASE_URL='https://xckcaakvfwfksqbtkcpy.supabase.co',ZONE='America/Mazatlan';
+// Ambiente: SOLO la dirección oficial usa la base de producción.
+// Cualquier otra dirección (pruebas, copias locales, otras ramas) usa la base de pruebas.
+const PRODUCCION_HOSTS=['control-merma.pages.dev'];
+const ES_PRODUCCION=PRODUCCION_HOSTS.includes(location.hostname);
+const AMBIENTE=ES_PRODUCCION
+  ?{url:'https://xckcaakvfwfksqbtkcpy.supabase.co',key:'sb_publishable_hscugGACJHut5rcmIXuzag_HNIDbTrz'}
+  :{url:'https://lzxdklhdtazsrlrrrcgq.supabase.co',key:'sb_publishable_yGqfuUUHA9xlSPDc_OspzA_wPOTi81f'};
+const SUPABASE_URL=AMBIENTE.url,ZONE='America/Mazatlan';
 let db=null,user=null,profile=null,selected=null,catalogs=null,idb=null,busySync=false,closingDate=null,closingCount=0,view='capture';
 const catalogKey='merma-v07-catalogs',identityKey='merma-v07-last-user',keyKey='merma-v07-public-key';
-const DEFAULT_PUBLISHABLE_KEY='sb_publishable_hscugGACJHut5rcmIXuzag_HNIDbTrz';
+const DEFAULT_PUBLISHABLE_KEY=AMBIENTE.key;
+if(!ES_PRODUCCION){const aviso=document.createElement('div');aviso.id='avisoPruebas';aviso.setAttribute('role','status');aviso.textContent='⚠ AMBIENTE DE PRUEBAS · Nada de lo que captures aquí es real ni llega a producción';aviso.style.cssText='position:sticky;top:0;z-index:100;background:#eac276;color:#2a1d05;font:700 13px system-ui;text-align:center;padding:9px 12px;letter-spacing:.3px';document.body.prepend(aviso);document.title='PRUEBAS · Control de Merma'}
 const status=(id,t,mode='')=>{const e=$(id);e.textContent=t;e.className='status '+mode;};
 const err=e=>e?.message||String(e);
 const online=()=>navigator.onLine;
