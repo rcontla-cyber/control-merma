@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Control de Merma · Cambio 07: actualizar 13 nombres de materiales de CLN
--- Estado: PROPUESTO. Probado primero en la base de pruebas.
+-- Estado: APLICADO en producción el 2026-12-10 con autorización del responsable operativo (probado antes en pruebas).
 -- Fuente: Materiales_CLN.XLS. Solo cambia el nombre del catálogo.
 -- Las capturas ya registradas conservan el nombre con el que se capturaron.
 -- Cada fila se actualiza solo si todavía tiene el nombre anterior.

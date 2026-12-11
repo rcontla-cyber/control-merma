@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Control de Merma · Cambio 06: solo cultivos autorizados
--- Estado: PROPUESTO. Probado primero en la base de pruebas.
+-- Estado: APLICADO en producción el 2026-12-10 con autorización del responsable operativo (probado antes en pruebas).
 --
 -- Problema: registrar_merma aceptaba cualquier cultivo, aunque el
 -- supervisor no lo tuviera asignado en usuario_cultivos, y también
