@@ -782,6 +782,8 @@ const semanaActual=()=>semanaDe(day());
 const limite=s=>new Date(s+'T10:00:00-07:00');
 const semanasAtras=n=>{const out=[];let s=semanaActual();for(let i=0;i<n;i++){out.push(s);const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-7);s=iso(d)}return out};
 let mio=null,viendo=null,detalles=[],nombres=new Map(),selInv=null,ocupado=false,semanaEquipo=null,equipo=[];
+let inicioInv=null;async function cargarInicio(){if(inicioInv)return inicioInv;try{const r=await db.rpc('inventario_inicio');if(!r.error&&r.data)inicioInv=r.data}catch(e){}return inicioInv||(inicioInv=ES_PRODUCCION?'2026-12-15':'2026-11-01')}
+const vigente=s=>!inicioInv||s>=inicioInv;
 function vista(v){for(const k of ['invInicio','invContar','invRevisar'])$(k).classList.toggle('hidden',k!==v);scrollTo(0,0);pintarBarraInv()}
 function msg(id,texto,tipo){const e=$(id);e.classList.remove('hidden');status(id,texto,tipo||'')}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
@@ -791,10 +793,11 @@ const material=c=>(catalogs?.materials||[]).find(m=>m.codigo===c);
 function estadoTexto(c,s){if(!c)return{t:'Sin iniciar',k:'gris'};if(c.estado==='entregado'){const tarde=new Date(c.entregado_en)>limite(s||c.fecha);return{t:tarde?'Entregado tarde':'Entregado',k:tarde?'ambar':''}}return{t:'En curso',k:'ambar'}}
 window.cargarInventario=async function(){vista('invInicio');$('invMiosBox').classList.toggle('hidden',!cuenta());$('invMio').classList.toggle('hidden',!cuenta());$('invEquipoBox').classList.toggle('hidden',!revisa());
   if(!online()){status('invMio','Necesitas internet para el inventario.','warn');return}
-  try{await ensureRealSession();await cargarNombres();if(cuenta())await pintarMio();if(revisa()){pintarSemanas();await cargarEquipo(semanaEquipo||semanaActual())}}
+  try{await ensureRealSession();await cargarInicio();await cargarNombres();if(cuenta())await pintarMio();if(revisa()){pintarSemanas();await cargarEquipo(semanaEquipo||semanaActual())}}
   catch(e){const c=$('invMio');c.replaceChildren(el('div','status bad',err(e)))}};
 async function pintarMio(){const s=semanaActual();const r=await db.from('conteos_inventario').select('id,fecha,estado,iniciado_en,entregado_en,supervisor_id').eq('supervisor_id',user.id).order('fecha',{ascending:false}).limit(12);if(r.error)throw r.error;
   mio=r.data.find(x=>x.fecha===s)||null;const caja=$('invMio');caja.replaceChildren();
+  if(!vigente(s)){const cab0=el('div','row');const t0=el('strong',null,'Mi inventario');t0.style.fontSize='16px';cab0.append(t0,el('span','pill gris','Próximamente'));caja.append(cab0,el('div','small','El inventario inicia el '+fechaLarga(inicioInv).toLowerCase()+'. Ese día entrégalo antes de las 10:00 am.'));$('invHistorial').replaceChildren(el('div','status','Todavía no hay inventarios anteriores.'));return}
   const cab=el('div','row');const tt=el('strong',null,'Mi inventario · '+fechaLarga(s).toLowerCase());tt.style.fontSize='16px';const e=estadoTexto(mio,s);cab.append(tt,el('span','pill '+e.k,e.t));caja.append(cab);
   const ahora=new Date(),lim=limite(s);
   if(mio&&mio.estado==='entregado'){detalles=await cargarDetalles(mio.id);caja.append(el('div','small','Entregado '+fechaHora(mio.entregado_en)+' · '+fmt(detalles.length)+' materiales'));const v=el('button','full','Ver mi inventario');v.onclick=()=>abrirRevisar(mio);caja.append(v)}
@@ -860,8 +863,9 @@ $('invEntregar').onclick=async()=>{if(ocupado||!viendo)return;if(!detalles.lengt
 $('invSeguir').onclick=()=>abrirContar();
 document.querySelectorAll('[data-inv-volver]').forEach(b=>b.onclick=()=>cargarInventario());
 /* Equipo (Preempaque y administrador) */
-function pintarSemanas(){const box=$('invSemanas');box.replaceChildren();if(!semanaEquipo)semanaEquipo=semanaActual();for(const s of semanasAtras(6)){const b=el('button','chip'+(s===semanaEquipo?' on':''),fechaLarga(s).replace(/^\w+ /,'Mar '));b.type='button';b.onclick=()=>{semanaEquipo=s;pintarSemanas();cargarEquipo(s)};box.append(b)}}
+function pintarSemanas(){const box=$('invSemanas');box.replaceChildren();if(!semanaEquipo)semanaEquipo=semanaActual();for(const s of semanasAtras(6).filter(vigente)){const b=el('button','chip'+(s===semanaEquipo?' on':''),fechaLarga(s).replace(/^\w+ /,'Mar '));b.type='button';b.onclick=()=>{semanaEquipo=s;pintarSemanas();cargarEquipo(s)};box.append(b)}}
 async function cargarEquipo(s){const box=$('invEquipo');box.replaceChildren(el('div','status','Consultando…'));$('invEquipoMsg').classList.add('hidden');
+  if(!vigente(s)){box.replaceChildren(el('div','status','El inventario inicia el '+fechaLarga(inicioInv).toLowerCase()+'.'));$('invEquipoResumen').textContent='';$('invExcelSemana').classList.add('hidden');return}$('invExcelSemana').classList.remove('hidden');
   try{const r=await db.rpc('inventario_estado_equipo',{p_semana:s});if(r.error)throw r.error;equipo=r.data;box.replaceChildren();
     const ent=equipo.filter(x=>x.estado==='entregado').length,venc=new Date()>limite(s);$('invEquipoResumen').textContent=ent+' de '+equipo.length+' entregados';
     if(!equipo.length)box.append(el('div','status','No hay supervisores activos.'));
@@ -896,7 +900,7 @@ async function excelSemana(s,salida){if(typeof ExcelJS==='undefined'){salida('No
 $('invExcelSemana').onclick=async()=>{const b=$('invExcelSemana');b.disabled=true;try{await excelSemana(semanaEquipo||semanaActual(),(t,k)=>msg('invEquipoMsg',t,k))}catch(e){msg('invEquipoMsg',err(e),'bad')}finally{b.disabled=false}};
 /* Pestaña Preempaque: inventarios por semana */
 async function cargarInventarioPreempaque(){const box=$('invPreLista');if(!box||!revisa())return;box.replaceChildren(el('div','status','Consultando…'));
-  try{await ensureRealSession();box.replaceChildren();for(const s of semanasAtras(6)){const r=await db.rpc('inventario_estado_equipo',{p_semana:s});if(r.error)throw r.error;const ent=r.data.filter(x=>x.estado==='entregado').length;
+  try{await ensureRealSession();await cargarInicio();box.replaceChildren();const sems=semanasAtras(6).filter(vigente);if(!sems.length)box.append(el('div','status','El inventario inicia el '+fechaLarga(inicioInv).toLowerCase()+'.'));for(const s of sems){const r=await db.rpc('inventario_estado_equipo',{p_semana:s});if(r.error)throw r.error;const ent=r.data.filter(x=>x.estado==='entregado').length;
     const fi=el('div','invFila');const i=el('span','i');i.append(el('span','c','Semana del '+fechaLarga(s).toLowerCase()),el('span','n',ent+' de '+r.data.length+' entregados'));const b=el('button','quitar','Excel');b.type='button';b.style.background='var(--acentoSuave)';b.style.color='var(--acento2)';b.disabled=!ent;
     b.onclick=async()=>{b.disabled=true;try{await excelSemana(s,(t,k)=>status('invPreMsg',t,k))}catch(x){status('invPreMsg',err(x),'bad')}finally{b.disabled=false}};fi.append(i,b);box.append(fi)}}
   catch(x){box.replaceChildren(el('div','status bad',err(x)))}}
@@ -917,11 +921,11 @@ async function cierresPendientes(){try{if(!['supervisor','preempaque','administr
   const [m,c]=await Promise.all([db.from('movimientos_merma').select('fecha_merma').eq('supervisor_id',user.id).eq('es_prueba',false).gte('fecha_merma',desde).lt('fecha_merma',hoy).range(0,2999),db.from('cierres_diarios').select('fecha_merma').eq('supervisor_id',user.id).gte('fecha_merma',desde).lt('fecha_merma',hoy)]);
   if(m.error||c.error)return[];const cerr=new Set(c.data.map(x=>x.fecha_merma));return [...new Set(m.data.map(x=>x.fecha_merma))].filter(f=>!cerr.has(f)).sort()}catch(e){return[]}}
 window.revisarAvisoInventario=async function(){if($('app').classList.contains('hidden')||!db||!user||!online()){campana.classList.add('hidden');return}
-  try{const s=semanaActual(),lim=limite(s),ahora=new Date(),lineas=[];const irInv=()=>$('navInventory').click();
-    if(cuenta()){const r=await db.from('conteos_inventario').select('estado').eq('supervisor_id',user.id).eq('fecha',s).maybeSingle();const entregado=r.data?.estado==='entregado';
+  try{await cargarInicio();const s=semanaActual(),lim=limite(s),ahora=new Date(),lineas=[];const irInv=()=>$('navInventory').click();
+    if(cuenta()&&vigente(s)){const r=await db.from('conteos_inventario').select('estado').eq('supervisor_id',user.id).eq('fecha',s).maybeSingle();const entregado=r.data?.estado==='entregado';
       if(!r.error&&!entregado){if(ahora>lim)lineas.push({t:'No has entregado tu inventario del '+fechaLarga(s).toLowerCase()+'.',k:'roja',ir:irInv});else if(day()===s)lineas.push({t:'Hoy toca inventario. Entrégalo antes de las 10:00 am.',k:'ambar',ir:irInv})}}
     for(const f of await cierresPendientes())lineas.push({t:'Tienes el '+fechaLarga(f).toLowerCase()+' sin cerrar.',k:'ambar',ir:()=>{$('navClose').click();setTimeout(()=>{const cd=$('closeDate');cd.value=f;cd.dispatchEvent(new Event('change',{bubbles:true}));$('checkClose').click()},150)}});
-    if(revisa()&&ahora>lim){const r=await db.rpc('inventario_estado_equipo',{p_semana:s});if(!r.error){const fl=r.data.filter(x=>x.estado!=='entregado'&&x.usuario_id!==user.id);for(const x of fl)lineas.push({t:x.nombre+' no ha ingresado su inventario (martes '+new Date(s+'T12:00:00').getDate()+').',k:'roja',ir:irInv})}}
+    if(revisa()&&vigente(s)&&ahora>lim){const r=await db.rpc('inventario_estado_equipo',{p_semana:s});if(!r.error){const fl=r.data.filter(x=>x.estado!=='entregado'&&x.usuario_id!==user.id);for(const x of fl)lineas.push({t:x.nombre+' no ha ingresado su inventario (martes '+new Date(s+'T12:00:00').getDate()+').',k:'roja',ir:irInv})}}
     lineasAviso=lineas;campana.classList.toggle('hidden',!lineas.length);campana.classList.toggle('ambar',!!lineas.length&&!lineas.some(l=>l.k==='roja'));
     campana.querySelector('.punto').textContent=lineas.length>9?'9+':lineas.length;
     const box=hojaA.querySelector('.lista');box.replaceChildren();for(const l of lineas){const d=el('button','avisoLinea '+l.k);d.type='button';d.append(el('span',null,l.t),el('span','flecha','›'));d.onclick=()=>{cerrarHoja();l.ir()};box.append(d)}
