@@ -204,11 +204,13 @@ nav button{min-width:0}nav button span{white-space:nowrap;overflow:hidden;text-o
 .invFila .quitar{min-height:30px;height:30px;padding:0 10px;font-size:12px;border:0;background:var(--chip);color:var(--suave)}
 .invMetricas{display:flex;gap:10px}.invMetricas .metric{flex:1}
 .pill.roja{background:var(--rojoFondo);color:var(--rojoTexto)}
-.avisoInv{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-radius:14px;margin:0 auto 12px;font-size:13px;font-weight:500;max-width:560px}
-.avisoInv.ambar{background:var(--ambarFondo);color:var(--ambarTexto)}.avisoInv.roja{background:var(--rojoFondo);color:var(--rojoTexto)}
-.avisoInv .txt{flex:1;display:flex;flex-direction:column;gap:4px}
-.avisoInv .ir{min-height:34px;height:34px;padding:0 12px;font-size:12px;border:0;background:rgba(255,255,255,.7);color:inherit;white-space:nowrap}
-.avisoInv .x{min-height:30px;height:30px;width:30px;padding:0;border:0;background:transparent;color:inherit;font-size:20px;line-height:1}
+.campana{position:relative;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:var(--rojoFondo);color:var(--rojoTexto);display:flex;align-items:center;justify-content:center;margin-left:auto;margin-right:8px}
+.campana.ambar{background:var(--ambarFondo);color:var(--ambarTexto)}
+.campana .punto{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--rojoTexto);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--fondo)}
+.campana.ambar .punto{background:var(--ambarPunto)}
+.hoja .lista{display:flex;flex-direction:column;gap:8px;max-height:45vh;overflow:auto}
+.avisoLinea{padding:11px 13px;border-radius:12px;font-size:14px;font-weight:500}
+.avisoLinea.roja{background:var(--rojoFondo);color:var(--rojoTexto)}.avisoLinea.ambar{background:var(--ambarFondo);color:var(--ambarTexto)}
 </style></head><body>
 <header><div class="marca"><span class="logo" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2F5443"/><rect x="18" y="54" width="30" height="26" rx="4" fill="#fff"/><rect x="52" y="54" width="30" height="26" rx="4" fill="#E7EFEA"/><rect x="35" y="26" width="30" height="26" rx="4" fill="#fff"/><path d="M28 54v8M62 54v8M45 26v8" stroke="#2F5443" stroke-width="3"/><circle cx="74" cy="28" r="10" fill="none" stroke="#F2C300" stroke-width="6"/></svg></span><span>Control de Merma</span></div><button type="button" id="avatarBtn" class="avatar hidden" aria-haspopup="dialog">?</button></header>
 <main><div class="row" style="padding:0 4px 10px;font-size:13px"><strong id="conectividad" style="font-weight:600">Comprobando conexión</strong><span id="cuenta" class="small" style="display:none">Sin sesión</span></div>
@@ -811,7 +813,7 @@ $('invFiltro').addEventListener('input',pintarLista);
 async function quitar(codigo){if(ocupado||!confirm('¿Quitar '+codigo+' de tu inventario?'))return;ocupado=true;try{await ensureRealSession();const r=await db.rpc('inventario_quitar',{p_conteo_id:viendo.id,p_material_codigo:codigo});if(r.error)throw r.error;detalles=detalles.filter(d=>d.material_codigo!==codigo);pintarLista();msg('invMsg2','Se quitó '+codigo+'.','good')}catch(e){msg('invMsg2',err(e),'bad')}finally{ocupado=false}}
 $('invEntregar').onclick=async()=>{if(ocupado||!viendo)return;if(!detalles.length){msg('invMsg2','No puedes entregar un inventario sin materiales.','bad');return}
   if(!confirm('¿Entregar tu inventario con '+detalles.length+' materiales?\nYa no se podrá modificar.'))return;ocupado=true;
-  try{await ensureRealSession();const r=await db.rpc('inventario_entregar',{p_conteo_id:viendo.id});if(r.error)throw r.error;viendo={...viendo,estado:'entregado',entregado_en:new Date().toISOString()};mio=viendo;await abrirRevisar(viendo);msg('invMsg2','¡Inventario entregado!','good');window.revisarAvisoInventario&&revisarAvisoInventario(true)}
+  try{await ensureRealSession();const r=await db.rpc('inventario_entregar',{p_conteo_id:viendo.id});if(r.error)throw r.error;viendo={...viendo,estado:'entregado',entregado_en:new Date().toISOString()};mio=viendo;await abrirRevisar(viendo);msg('invMsg2','¡Inventario entregado!','good');window.revisarAvisoInventario&&revisarAvisoInventario()}
   catch(e){msg('invMsg2',err(e),'bad')}finally{ocupado=false}};
 $('invSeguir').onclick=()=>abrirContar();
 document.querySelectorAll('[data-inv-volver]').forEach(b=>b.onclick=()=>cargarInventario());
@@ -862,19 +864,24 @@ const barra=el('button','barraLista hidden');barra.type='button';document.body.a
 function pintarBarraInv(){const ver=!$('inventory').classList.contains('hidden')&&!$('invContar').classList.contains('hidden');barra.classList.toggle('hidden',!ver);barra.innerHTML='<span><span class="num">'+fmt(detalles.length)+'</span>contados</span><span>Ver y entregar →</span>';if(ver)document.body.classList.add('conBarra')}
 barra.onclick=()=>{if(mio)abrirRevisar(mio)};
 new MutationObserver(pintarBarraInv).observe($('inventory'),{attributes:true,attributeFilter:['class']});
-/* Avisos: recordatorio al que cuenta y faltantes para Preempaque/admin */
-const aviso=el('div','avisoInv hidden');aviso.setAttribute('role','status');$('app').prepend(aviso);let cerradoAviso=false;
-window.revisarAvisoInventario=async function(forzar){if(forzar)cerradoAviso=false;if(cerradoAviso||$('app').classList.contains('hidden')||!db||!user||!online())return;
+/* Avisos discretos: campana roja en el encabezado; al tocarla se ven los avisos */
+const campana=el('button','campana hidden');campana.type='button';campana.setAttribute('aria-label','Avisos');campana.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 003.4 0"/></svg><span class="punto"></span>';
+$('avatarBtn').before(campana);
+const hojaA=el('div','hoja hidden');hojaA.setAttribute('role','dialog');hojaA.setAttribute('aria-label','Avisos');hojaA.innerHTML='<div class="velo"></div><div class="panel"><span class="asa"></span><b style="font-size:17px">Avisos</b><div class="lista"></div><button type="button" class="primary ir">Ir a inventario</button><button type="button" class="cerrarA">Cerrar</button></div>';document.body.append(hojaA);
+const cerrarHoja=()=>hojaA.classList.add('hidden');hojaA.querySelector('.velo').onclick=cerrarHoja;hojaA.querySelector('.cerrarA').onclick=cerrarHoja;hojaA.querySelector('.ir').onclick=()=>{cerrarHoja();$('navInventory').click()};
+campana.onclick=()=>hojaA.classList.remove('hidden');
+let lineasAviso=[];
+window.revisarAvisoInventario=async function(){if($('app').classList.contains('hidden')||!db||!user||!online()){campana.classList.add('hidden');return}
   try{const s=semanaActual(),lim=limite(s),ahora=new Date(),lineas=[];
     if(cuenta()){const r=await db.from('conteos_inventario').select('estado').eq('supervisor_id',user.id).eq('fecha',s).maybeSingle();const entregado=r.data?.estado==='entregado';
       if(!r.error&&!entregado){if(ahora>lim)lineas.push({t:'No has entregado tu inventario del '+fechaLarga(s).toLowerCase()+'.',k:'roja'});else if(day()===s)lineas.push({t:'Hoy toca inventario. Entrégalo antes de las 10:00 am.',k:'ambar'})}}
-    if(revisa()&&ahora>lim){const r=await db.rpc('inventario_estado_equipo',{p_semana:s});if(!r.error){const f=r.data.filter(x=>x.estado!=='entregado'&&x.usuario_id!==user.id);if(f.length)lineas.push({t:(f.length===1?f[0].nombre+' no ha ingresado su inventario':f.length+' no han ingresado su inventario: '+f.map(x=>x.nombre).join(', '))+' (martes '+new Date(s+'T12:00:00').getDate()+').',k:'roja'})}}
-    aviso.replaceChildren();aviso.classList.toggle('hidden',!lineas.length);if(!lineas.length)return;
-    const txt=el('div','txt');for(const l of lineas){const p=el('div',null,l.t);txt.append(p)}aviso.className='avisoInv '+(lineas.some(l=>l.k==='roja')?'roja':'ambar');
-    const ir=el('button','ir','Ir a inventario');ir.type='button';ir.onclick=()=>{document.getElementById('navInventory').click()};const x=el('button','x','×');x.type='button';x.setAttribute('aria-label','Cerrar aviso');x.onclick=()=>{cerradoAviso=true;aviso.classList.add('hidden')};
-    aviso.append(txt,ir,x)}catch(e){}};
-new MutationObserver(()=>setTimeout(()=>revisarAvisoInventario(false),1200)).observe($('app'),{attributes:true,attributeFilter:['class']});
-setInterval(()=>revisarAvisoInventario(false),10*60*1000);
+    if(revisa()&&ahora>lim){const r=await db.rpc('inventario_estado_equipo',{p_semana:s});if(!r.error){const f=r.data.filter(x=>x.estado!=='entregado'&&x.usuario_id!==user.id);for(const x of f)lineas.push({t:x.nombre+' no ha ingresado su inventario (martes '+new Date(s+'T12:00:00').getDate()+').',k:'roja'})}}
+    lineasAviso=lineas;campana.classList.toggle('hidden',!lineas.length);campana.classList.toggle('ambar',lineas.length&&!lineas.some(l=>l.k==='roja'));
+    campana.querySelector('.punto').textContent=lineas.length>9?'9+':lineas.length;
+    const box=hojaA.querySelector('.lista');box.replaceChildren();for(const l of lineas){const d=el('div','avisoLinea '+l.k,l.t);box.append(d)}
+    if(!lineas.length)cerrarHoja()}catch(e){}};
+new MutationObserver(()=>setTimeout(()=>revisarAvisoInventario(),1200)).observe($('app'),{attributes:true,attributeFilter:['class']});
+setInterval(()=>revisarAvisoInventario(),10*60*1000);
 })();
 </script>
 </body></html>
