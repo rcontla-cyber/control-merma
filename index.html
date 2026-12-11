@@ -211,6 +211,24 @@ nav button{min-width:0}nav button span{white-space:nowrap;overflow:hidden;text-o
 .hoja .lista{display:flex;flex-direction:column;gap:8px;max-height:45vh;overflow:auto}
 .avisoLinea{padding:11px 13px;border-radius:12px;font-size:14px;font-weight:500}
 .avisoLinea.roja{background:var(--rojoFondo);color:var(--rojoTexto)}.avisoLinea.ambar{background:var(--ambarFondo);color:var(--ambarTexto)}
+/* ===== Fluidez: transiciones suaves en toda la app ===== */
+@keyframes entrar{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes aparecer{from{opacity:0}to{opacity:1}}
+@keyframes subir{from{transform:translateY(100%)}to{transform:none}}
+@keyframes flotar{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+#app,#login,#capture,#records,#close,#inventory,#prepack,#users,#vistaCaptura,#vistaRevision,#invInicio,#invContar,#invRevisar{animation:entrar .26s cubic-bezier(.2,.7,.2,1)}
+.hoja .velo{animation:aparecer .2s ease}.hoja .panel{animation:subir .3s cubic-bezier(.2,.8,.2,1)}
+.barraLista,.campana{animation:flotar .25s cubic-bezier(.2,.8,.2,1)}
+.batch-item,.invFila,.grupoDia,.results button,.nombres button,.item{animation:aparecer .22s ease}
+.status{transition:background-color .25s ease,color .25s ease}
+button{transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .12s ease,opacity .18s ease}
+button:not(:disabled):active{transform:scale(.97)}
+nav button svg{transition:transform .2s ease}nav button.active svg{transform:translateY(-1px) scale(1.06)}
+input,select{transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease}
+.chip,.dias button,.temasGrid button{transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .12s ease}
+html{scroll-behavior:smooth}
+body,.card,nav,header{transition:background-color .3s ease,color .3s ease}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
 <header><div class="marca"><span class="logo" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2F5443"/><rect x="18" y="54" width="30" height="26" rx="4" fill="#fff"/><rect x="52" y="54" width="30" height="26" rx="4" fill="#E7EFEA"/><rect x="35" y="26" width="30" height="26" rx="4" fill="#fff"/><path d="M28 54v8M62 54v8M45 26v8" stroke="#2F5443" stroke-width="3"/><circle cx="74" cy="28" r="10" fill="none" stroke="#F2C300" stroke-width="6"/></svg></span><span>Control de Merma</span></div><button type="button" id="avatarBtn" class="avatar hidden" aria-haspopup="dialog">?</button></header>
 <main><div class="row" style="padding:0 4px 10px;font-size:13px"><strong id="conectividad" style="font-weight:600">Comprobando conexión</strong><span id="cuenta" class="small" style="display:none">Sin sesión</span></div>
