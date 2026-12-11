@@ -550,7 +550,7 @@ async function loadUsers(){
  if(profile?.rol!=='administrador'||usuariosBusy)return;
  usuariosBusy=true;$('uRefresh').disabled=true;status('uList','Cargando usuarios...');
  try{
-  const response=await usersRequest('list');usuariosCache=response.users||[];cultivosUsuarios=response.crops||[];areasUsuarios=response.areas||[];
+  const response=await usersRequest('list');usuariosCache=response.users||[];window.soyPrincipal=!!response.soy_principal;for(const sid of ['uRole','uEditRole']){const o=$(sid).querySelector('option[value=administrador]');if(o){o.disabled=!soyPrincipal;o.hidden=!soyPrincipal}}if(!soyPrincipal&&$('uRole').value==='administrador')$('uRole').value='supervisor';cultivosUsuarios=response.crops||[];areasUsuarios=response.areas||[];
   paintCropChecks('uCrops');paintAreaChecks('uAreas');userRoleCropVisibility($('uRole').value,'uCrops');
   renderUsers();
  }catch(e){status('uList','No se pudo cargar: '+err(e)+'. Verifica que esté instalada la función gestionar-usuarios en Supabase.','bad')}
@@ -565,11 +565,13 @@ function renderUsers(){
   const name=document.createElement('strong');name.textContent=u.nombre;
   const flag=document.createElement('span');flag.className='pill';flag.textContent=u.activo?'Activo':'Desactivado';
   row.append(name,flag);card.append(row);
-  const email=document.createElement('p');email.className='small';email.textContent=u.email+' · '+u.rol;card.append(email);
+  const email=document.createElement('p');email.className='small';email.textContent=u.email+' · '+u.rol+(u.principal?' · Administrador principal':'');card.append(email);
   const crops=document.createElement('p');crops.className='small';crops.textContent='Cultivos: '+(u.cultivos?.length?u.cultivos.map(id=>cultivosUsuarios.find(c=>c.id===id)?.nombre||id).join(', '):'Ninguno')+' · Áreas: '+(u.areas?.length?u.areas.map(id=>areasUsuarios.find(a=>a.id===id)?.nombre||id).join(', '):'Ninguna');card.append(crops);
   const actions=document.createElement('div');actions.className='users-actions';
-  const edit=document.createElement('button');edit.textContent='Editar permisos';edit.onclick=()=>editUser(u.id);actions.append(edit);
-  if(u.id!==user.id){
+  const bloqueado=(u.principal&&u.id!==user.id)||(!window.soyPrincipal&&u.rol==='administrador');
+  if(bloqueado){const n=document.createElement('p');n.className='small';n.textContent=u.principal?'Cuenta del administrador principal: solo él la modifica.':'Solo el administrador principal puede modificar administradores.';actions.append(n)}
+  else{const edit=document.createElement('button');edit.textContent='Editar permisos';edit.onclick=()=>editUser(u.id);actions.append(edit)}
+  if(u.id!==user.id&&!bloqueado){
    const toggle=document.createElement('button');toggle.textContent=u.activo?'Desactivar':'Reactivar';
    toggle.onclick=()=>toggleUser(u.id,!u.activo);actions.append(toggle);
     if(u.rol!=='administrador'){const resetPin=document.createElement('button');resetPin.textContent='Generar PIN temporal';resetPin.onclick=()=>resetUserPin(u);actions.append(resetPin)}
