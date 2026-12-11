@@ -229,6 +229,13 @@ input,select{transition:border-color .18s ease,box-shadow .18s ease,background-c
 html{scroll-behavior:smooth}
 body,.card,nav,header{transition:background-color .3s ease,color .3s ease}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.frecuentes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.frecuentes .tit{width:100%;font-size:12px;color:var(--suave);font-weight:600}
+.frecuentes .chip{height:34px;min-height:34px;padding:0 12px;font-size:12.5px}
+.avisoLinea{display:flex;align-items:center;gap:10px;text-align:left;border:0;width:100%;min-height:0;font:500 14px Inter,system-ui,sans-serif}
+.avisoLinea span:first-child{flex:1}.avisoLinea .flecha{font-size:20px;opacity:.6}
+.invFila .antes{font-size:12.5px;font-weight:600;color:var(--acento2)}
+.invFila .igual{background:var(--acentoSuave);color:var(--acento2);font-weight:600}
 </style></head><body>
 <header><div class="marca"><span class="logo" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2F5443"/><rect x="18" y="54" width="30" height="26" rx="4" fill="#fff"/><rect x="52" y="54" width="30" height="26" rx="4" fill="#E7EFEA"/><rect x="35" y="26" width="30" height="26" rx="4" fill="#fff"/><path d="M28 54v8M62 54v8M45 26v8" stroke="#2F5443" stroke-width="3"/><circle cx="74" cy="28" r="10" fill="none" stroke="#F2C300" stroke-width="6"/></svg></span><span>Control de Merma</span></div><button type="button" id="avatarBtn" class="avatar hidden" aria-haspopup="dialog">?</button></header>
 <main><div class="row" style="padding:0 4px 10px;font-size:13px"><strong id="conectividad" style="font-weight:600">Comprobando conexión</strong><span id="cuenta" class="small" style="display:none">Sin sesión</span></div>
@@ -240,8 +247,8 @@ body,.card,nav,header{transition:background-color .3s ease,color .3s ease}
 <div id="vistaCaptura">
 <div class="hidden"><select id="originType"><option value="cultivo">Cultivo</option><option value="area">Área</option></select><div id="cropWrap"><select id="crop"></select></div><div id="areaWrap"><select id="area"></select></div></div>
 <div class="chips"><div id="chipsOrigen" class="chipsOrigen" role="group" aria-label="Cultivo o área"></div><label class="chip chipFecha" id="chipFecha"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="chipFechaTxt">Hoy</span><input id="date" type="date" aria-label="Fecha de merma (hasta 7 días atrás)"></label></div>
-<div class="card"><label for="search" class="tituloCampo">Material</label><div id="catalogState" class="status warn">Cargando catálogos...</div><div class="buscador"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="search" placeholder="Código o nombre del material" autocomplete="off"></div><div id="matches" class="results"></div><div id="selected" class="status">Selecciona un material de la lista.</div></div>
-<div class="card"><div class="filaCantidad"><label for="qty" class="tituloCampo" style="margin:0">Cantidad</label><div class="paso"><button type="button" id="qtyMenos" aria-label="Restar uno">−</button><input id="qty" type="number" inputmode="numeric" min="1" step="1" placeholder="0"><button type="button" id="qtyMas" aria-label="Sumar uno">+</button></div></div><div class="divisor"></div><div class="filaMotivo"><label for="reason" class="tituloCampo" style="margin:0">Motivo</label><span id="reasonInfo" class="etiqueta">Clasificación pendiente</span></div><select id="reason"></select></div>
+<div class="card"><label for="search" class="tituloCampo">Material</label><div id="catalogState" class="status warn">Cargando catálogos...</div><div id="frecMat" class="frecuentes hidden"></div><div class="buscador"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="search" placeholder="Código o nombre del material" autocomplete="off"></div><div id="matches" class="results"></div><div id="selected" class="status">Selecciona un material de la lista.</div></div>
+<div class="card"><div class="filaCantidad"><label for="qty" class="tituloCampo" style="margin:0">Cantidad</label><div class="paso"><button type="button" id="qtyMenos" aria-label="Restar uno">−</button><input id="qty" type="number" inputmode="numeric" min="1" step="1" placeholder="0"><button type="button" id="qtyMas" aria-label="Sumar uno">+</button></div></div><div class="divisor"></div><div class="filaMotivo"><label for="reason" class="tituloCampo" style="margin:0">Motivo</label><span id="reasonInfo" class="etiqueta">Clasificación pendiente</span></div><div id="frecMot" class="frecuentes hidden"></div><select id="reason"></select></div>
 <button id="addItem" type="button" class="full secundario">Agregar a la lista</button><div id="batchMsg" class="status">Agrega uno o varios materiales antes de guardar.</div>
 </div>
 <div id="vistaRevision" class="hidden">
@@ -270,6 +277,7 @@ body,.card,nav,header{transition:background-color .3s ease,color .3s ease}
 </div>
 <div id="invContar" class="hidden">
 <div class="encabezadoRevision"><button type="button" class="volver" data-inv-volver aria-label="Regresar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div><h2 style="font-size:20px;margin:0" id="invTituloContar">Mi inventario</h2><span class="small">Anota lo que tienes en existencia</span></div></div>
+<div id="invAnterior" class="card hidden"></div>
 <div class="card"><label for="invBuscar" class="tituloCampo">Material</label><div class="buscador"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="invBuscar" placeholder="Código o nombre del material" autocomplete="off"></div><div id="invResultados" class="results"></div><div id="invSel" class="status">Selecciona un material de la lista.</div></div>
 <div class="card"><div class="filaCantidad"><label for="invQty" class="tituloCampo" style="margin:0">Cantidad en existencia</label><div class="paso"><button type="button" id="invMenos" aria-label="Restar uno">−</button><input id="invQty" type="number" inputmode="numeric" min="0" step="1" placeholder="0" style="font-size:24px;font-weight:700;text-align:center;height:48px;border:0;background:transparent;width:100px;padding:0"><button type="button" id="invMas" aria-label="Sumar uno">+</button></div></div><p class="small" id="invUnidad" style="margin:6px 0 0">Puedes escribir el número directo.</p><div class="divisor"></div><label for="invUbic" class="tituloCampo">Ubicación (opcional)</label><input id="invUbic" maxlength="60" placeholder="Ej. Rack A-3"></div>
 <div id="invAviso" class="status warn hidden"></div>
@@ -798,7 +806,23 @@ async function pintarMio(){const s=semanaActual();const r=await db.from('conteos
   if(!prev.length)h.append(el('div','status','Todavía no hay inventarios anteriores.'));
   for(const c of prev){const b=el('button','invFila');b.type='button';const i=el('span','i');i.append(el('span','c',fechaLarga(c.fecha)),el('span','n',c.estado==='entregado'?'Entregado '+fechaHora(c.entregado_en):'No se entregó'));const st=estadoTexto(c,c.fecha);b.append(i,el('span','pill '+(c.estado==='entregado'?st.k:'gris'),c.estado==='entregado'?st.t:'Sin entregar'));b.onclick=()=>abrirRevisar(c);h.append(b)}}
 async function iniciar(){if(ocupado)return;ocupado=true;try{await ensureRealSession();const r=await db.rpc('inventario_iniciar_conteo');if(r.error)throw r.error;await cargarInventario();if(mio)abrirContar()}catch(e){status('invMio',err(e),'bad')}finally{ocupado=false}}
-function abrirContar(){if(!mio||mio.estado!=='abierto')return;viendo=mio;$('invTituloContar').textContent='Mi inventario · '+fechaLarga(mio.fecha).toLowerCase();limpiarCaptura();vista('invContar');setTimeout(()=>$('invBuscar').focus(),50)}
+function abrirContar(){if(!mio||mio.estado!=='abierto')return;viendo=mio;$('invTituloContar').textContent='Mi inventario · '+fechaLarga(mio.fecha).toLowerCase();limpiarCaptura();vista('invContar');cargarAnterior()}
+let anterior=null,anteriorDet=[],verTodosAnt=false;
+async function cargarAnterior(){const box=$('invAnterior');box.classList.add('hidden');try{const r=await db.from('conteos_inventario').select('id,fecha,estado').eq('supervisor_id',user.id).eq('estado','entregado').lt('fecha',mio.fecha).order('fecha',{ascending:false}).limit(1);
+  if(r.error||!r.data.length){anterior=null;return}anterior=r.data[0];anteriorDet=(await cargarDetalles(anterior.id)).sort((a,b)=>a.material_codigo.localeCompare(b.material_codigo));verTodosAnt=false;pintarAnterior()}catch(e){}}
+function pintarAnterior(){const box=$('invAnterior');if(!anterior){box.classList.add('hidden');return}const ya=new Set(detalles.map(d=>d.material_codigo));const pend=anteriorDet.filter(d=>!ya.has(d.material_codigo));
+  box.replaceChildren();box.classList.toggle('hidden',!anteriorDet.length);if(!anteriorDet.length)return;
+  const cab=el('div','row');const tt=el('strong',null,'De tu inventario anterior');tt.style.fontSize='15px';cab.append(tt,el('span','pill '+(pend.length?'ambar':''),pend.length?pend.length+' por revisar':'Todo revisado'));box.append(cab);
+  box.append(el('div','small',fechaLarga(anterior.fecha)+'. Toca ✓ si la cantidad sigue igual, o Cambiar para corregirla.'));
+  const lista=el('div','');for(const d of pend.slice(0,verTodosAnt?pend.length:6)){const m=material(d.material_codigo);const fi=el('div','invFila');const i=el('span','i');i.append(el('span','c',d.material_codigo+(d.ubicacion?' · '+d.ubicacion:'')),el('span','n',m?.nombre||''),el('span','antes','Antes: '+fmt(d.cantidad)+' '+(m?.unidad||'')));
+    const ok=el('button','quitar igual','✓ Igual');ok.type='button';ok.setAttribute('aria-label','Misma cantidad que la semana anterior: '+fmt(d.cantidad));ok.onclick=()=>igualAnterior(d,ok);
+    const ch=el('button','quitar','Cambiar');ch.type='button';ch.onclick=()=>{if(m){elegir(m);$('invQty').value=d.cantidad;if(d.ubicacion)$('invUbic').value=d.ubicacion;$('invQty').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{$('invQty').focus();$('invQty').select()},300)}};
+    fi.append(i,ok,ch);lista.append(fi)}box.append(lista);
+  if(pend.length>6&&!verTodosAnt){const mas=el('button','full','Ver los '+pend.length+' materiales');mas.type='button';mas.onclick=()=>{verTodosAnt=true;pintarAnterior()};box.append(mas)}}
+async function igualAnterior(d,btn){if(ocupado||!viendo)return;if(!online()){msg('invMsg','Sin internet: no se guardó.','bad');return}const m=material(d.material_codigo);if(!m){msg('invMsg',d.material_codigo+' ya no está activo en el catálogo.','bad');return}
+  ocupado=true;btn.disabled=true;try{await ensureRealSession();const r=await db.rpc('inventario_registrar',{p_conteo_id:viendo.id,p_material_codigo:d.material_codigo,p_cantidad:Number(d.cantidad),p_ubicacion:d.ubicacion||null});if(r.error)throw r.error;
+    detalles.unshift({conteo_id:viendo.id,material_codigo:d.material_codigo,cantidad:Number(d.cantidad),ubicacion:d.ubicacion||null,capturado_en:new Date().toISOString()});msg('invMsg','Guardado igual que la semana anterior: '+d.material_codigo+' · '+fmt(d.cantidad)+' '+m.unidad,'good');pintarAnterior();pintarBarraInv()}
+  catch(e){msg('invMsg',err(e),'bad');btn.disabled=false}finally{ocupado=false}}
 function limpiarCaptura(){selInv=null;$('invBuscar').value='';$('invResultados').replaceChildren();status('invSel','Selecciona un material de la lista.');$('invQty').value='';$('invUbic').value='';$('invAviso').classList.add('hidden');$('invUnidad').textContent='Puedes escribir el número directo.'}
 $('invBuscar').addEventListener('input',()=>{selInv=null;status('invSel','Selecciona un material de la lista.');$('invAviso').classList.add('hidden');const box=$('invResultados');box.replaceChildren();const q=$('invBuscar').value.trim().toLowerCase();if(!catalogs||q.length<2)return;
   for(const m of catalogs.materials.filter(x=>(x.codigo+' '+x.nombre).toLowerCase().includes(q)).slice(0,25)){const b=el('button',null,m.codigo+' · '+m.nombre);b.type='button';b.onclick=()=>elegir(m);box.append(b)}});
@@ -813,7 +837,7 @@ $('invGuardar').onclick=async()=>{if(ocupado||!viendo)return;const v=$('invQty')
   ocupado=true;$('invGuardar').disabled=true;msg('invMsg','Guardando…');
   try{await ensureRealSession();const ub=$('invUbic').value.trim()||null;const r=await db.rpc('inventario_registrar',{p_conteo_id:viendo.id,p_material_codigo:selInv.codigo,p_cantidad:n,p_ubicacion:ub});if(r.error)throw r.error;
     detalles=detalles.filter(d=>d.material_codigo!==selInv.codigo);detalles.unshift({conteo_id:viendo.id,material_codigo:selInv.codigo,cantidad:n,ubicacion:ub,capturado_en:new Date().toISOString()});
-    msg('invMsg','Guardado: '+selInv.codigo+' · '+fmt(n)+' '+selInv.unidad,'good');limpiarCaptura();pintarBarraInv();$('invBuscar').focus()}
+    msg('invMsg','Guardado: '+selInv.codigo+' · '+fmt(n)+' '+selInv.unidad,'good');limpiarCaptura();pintarBarraInv();pintarAnterior()}
   catch(e){msg('invMsg',err(e),'bad')}finally{ocupado=false;$('invGuardar').disabled=false}};
 async function abrirRevisar(c,nombre){viendo=c;vista('invRevisar');const propio=c.supervisor_id===user.id;
   $('invTituloRev').textContent=(propio?'Mi inventario':(nombre||nombres.get(c.supervisor_id)||'Inventario'))+' · '+fechaLarga(c.fecha).toLowerCase();
@@ -885,21 +909,59 @@ new MutationObserver(pintarBarraInv).observe($('inventory'),{attributes:true,att
 /* Avisos discretos: campana roja en el encabezado; al tocarla se ven los avisos */
 const campana=el('button','campana hidden');campana.type='button';campana.setAttribute('aria-label','Avisos');campana.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 003.4 0"/></svg><span class="punto"></span>';
 $('avatarBtn').before(campana);
-const hojaA=el('div','hoja hidden');hojaA.setAttribute('role','dialog');hojaA.setAttribute('aria-label','Avisos');hojaA.innerHTML='<div class="velo"></div><div class="panel"><span class="asa"></span><b style="font-size:17px">Avisos</b><div class="lista"></div><button type="button" class="primary ir">Ir a inventario</button><button type="button" class="cerrarA">Cerrar</button></div>';document.body.append(hojaA);
-const cerrarHoja=()=>hojaA.classList.add('hidden');hojaA.querySelector('.velo').onclick=cerrarHoja;hojaA.querySelector('.cerrarA').onclick=cerrarHoja;hojaA.querySelector('.ir').onclick=()=>{cerrarHoja();$('navInventory').click()};
+const hojaA=el('div','hoja hidden');hojaA.setAttribute('role','dialog');hojaA.setAttribute('aria-label','Avisos');hojaA.innerHTML='<div class="velo"></div><div class="panel"><span class="asa"></span><b style="font-size:17px">Avisos</b><div class="lista"></div><span class="small">Toca un aviso para ir directo.</span><button type="button" class="cerrarA">Cerrar</button></div>';document.body.append(hojaA);
+const cerrarHoja=()=>hojaA.classList.add('hidden');hojaA.querySelector('.velo').onclick=cerrarHoja;hojaA.querySelector('.cerrarA').onclick=cerrarHoja;
 campana.onclick=()=>hojaA.classList.remove('hidden');
 let lineasAviso=[];
+async function cierresPendientes(){try{if(!['supervisor','preempaque','administrador'].includes(profile?.rol))return[];const hoy=day(),desde=daysAgo(7);
+  const [m,c]=await Promise.all([db.from('movimientos_merma').select('fecha_merma').eq('supervisor_id',user.id).eq('es_prueba',false).gte('fecha_merma',desde).lt('fecha_merma',hoy).range(0,2999),db.from('cierres_diarios').select('fecha_merma').eq('supervisor_id',user.id).gte('fecha_merma',desde).lt('fecha_merma',hoy)]);
+  if(m.error||c.error)return[];const cerr=new Set(c.data.map(x=>x.fecha_merma));return [...new Set(m.data.map(x=>x.fecha_merma))].filter(f=>!cerr.has(f)).sort()}catch(e){return[]}}
 window.revisarAvisoInventario=async function(){if($('app').classList.contains('hidden')||!db||!user||!online()){campana.classList.add('hidden');return}
-  try{const s=semanaActual(),lim=limite(s),ahora=new Date(),lineas=[];
+  try{const s=semanaActual(),lim=limite(s),ahora=new Date(),lineas=[];const irInv=()=>$('navInventory').click();
     if(cuenta()){const r=await db.from('conteos_inventario').select('estado').eq('supervisor_id',user.id).eq('fecha',s).maybeSingle();const entregado=r.data?.estado==='entregado';
-      if(!r.error&&!entregado){if(ahora>lim)lineas.push({t:'No has entregado tu inventario del '+fechaLarga(s).toLowerCase()+'.',k:'roja'});else if(day()===s)lineas.push({t:'Hoy toca inventario. Entrégalo antes de las 10:00 am.',k:'ambar'})}}
-    if(revisa()&&ahora>lim){const r=await db.rpc('inventario_estado_equipo',{p_semana:s});if(!r.error){const f=r.data.filter(x=>x.estado!=='entregado'&&x.usuario_id!==user.id);for(const x of f)lineas.push({t:x.nombre+' no ha ingresado su inventario (martes '+new Date(s+'T12:00:00').getDate()+').',k:'roja'})}}
-    lineasAviso=lineas;campana.classList.toggle('hidden',!lineas.length);campana.classList.toggle('ambar',lineas.length&&!lineas.some(l=>l.k==='roja'));
+      if(!r.error&&!entregado){if(ahora>lim)lineas.push({t:'No has entregado tu inventario del '+fechaLarga(s).toLowerCase()+'.',k:'roja',ir:irInv});else if(day()===s)lineas.push({t:'Hoy toca inventario. Entrégalo antes de las 10:00 am.',k:'ambar',ir:irInv})}}
+    for(const f of await cierresPendientes())lineas.push({t:'Tienes el '+fechaLarga(f).toLowerCase()+' sin cerrar.',k:'ambar',ir:()=>{$('navClose').click();setTimeout(()=>{const cd=$('closeDate');cd.value=f;cd.dispatchEvent(new Event('change',{bubbles:true}));$('checkClose').click()},150)}});
+    if(revisa()&&ahora>lim){const r=await db.rpc('inventario_estado_equipo',{p_semana:s});if(!r.error){const fl=r.data.filter(x=>x.estado!=='entregado'&&x.usuario_id!==user.id);for(const x of fl)lineas.push({t:x.nombre+' no ha ingresado su inventario (martes '+new Date(s+'T12:00:00').getDate()+').',k:'roja',ir:irInv})}}
+    lineasAviso=lineas;campana.classList.toggle('hidden',!lineas.length);campana.classList.toggle('ambar',!!lineas.length&&!lineas.some(l=>l.k==='roja'));
     campana.querySelector('.punto').textContent=lineas.length>9?'9+':lineas.length;
-    const box=hojaA.querySelector('.lista');box.replaceChildren();for(const l of lineas){const d=el('div','avisoLinea '+l.k,l.t);box.append(d)}
+    const box=hojaA.querySelector('.lista');box.replaceChildren();for(const l of lineas){const d=el('button','avisoLinea '+l.k);d.type='button';d.append(el('span',null,l.t),el('span','flecha','›'));d.onclick=()=>{cerrarHoja();l.ir()};box.append(d)}
     if(!lineas.length)cerrarHoja()}catch(e){}};
 new MutationObserver(()=>setTimeout(()=>revisarAvisoInventario(),1200)).observe($('app'),{attributes:true,attributeFilter:['class']});
 setInterval(()=>revisarAvisoInventario(),10*60*1000);
+})();
+</script>
+<script>
+/* Simplificaciones: materiales y motivos frecuentes, recordar último nombre en este teléfono. */
+(function(){'use strict';
+const $=id=>document.getElementById(id);
+const keyFrec=()=>'merma-frecuentes-'+(user?.id||'');
+const keyNombre='merma-ultimo-nombre-'+location.host;
+let frec={mat:[],mot:[]};
+function contar(arr){const m=new Map();for(const x of arr)if(x!=null)m.set(x,(m.get(x)||0)+1);return [...m].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+async function cargarFrecuentes(){if(!user||!catalogs)return;try{const c=localStorage.getItem(keyFrec());if(c)frec=JSON.parse(c)}catch(e){}pintar();
+  if(!online()||!db)return;try{const r=await db.from('movimientos_merma').select('material_codigo,motivo_id').eq('supervisor_id',user.id).eq('es_prueba',false).order('creado_en',{ascending:false}).limit(300);
+    if(r.error)return;frec={mat:contar(r.data.map(x=>x.material_codigo)).slice(0,8),mot:contar(r.data.map(x=>x.motivo_id)).slice(0,5)};try{localStorage.setItem(keyFrec(),JSON.stringify(frec))}catch(e){}pintar()}catch(e){}}
+function chip(txt,on,fn,title){const b=document.createElement('button');b.type='button';b.className='chip'+(on?' on':'');b.textContent=txt;if(title)b.title=title;b.onclick=fn;return b}
+function pintar(){if(!catalogs)return;
+  const fm=$('frecMat');fm.replaceChildren();const mats=frec.mat.map(c=>catalogs.materials.find(m=>m.codigo===c)).filter(Boolean);
+  if(mats.length){const t=document.createElement('span');t.className='tit';t.textContent='Tus materiales frecuentes';fm.append(t);
+    for(const m of mats)fm.append(chip(m.codigo,selected?.codigo===m.codigo,()=>{selected=m;$('search').value=m.codigo;$('matches').replaceChildren();status('selected',m.codigo+' · '+m.nombre+' | '+m.unidad,'good');updateCaptureSummary();pintar();$('qty').focus()},m.nombre))}
+  fm.classList.toggle('hidden',!mats.length||!!$('search').value.trim()&&!mats.some(m=>m.codigo===$('search').value.trim()));
+  const fr=$('frecMot');fr.replaceChildren();const mots=frec.mot.map(id=>catalogs.reasons.find(r=>String(r.id)===String(id))).filter(Boolean);
+  for(const r of mots)fr.append(chip(r.descripcion,String($('reason').value)===String(r.id),()=>{$('reason').value=String(r.id);$('reason').dispatchEvent(new Event('change',{bubbles:true}));pintar()}));
+  if(mots.length){const t=document.createElement('span');t.className='tit';t.textContent='o elige otro en la lista:';fr.append(t)}
+  fr.classList.toggle('hidden',!mots.length)}
+$('search').addEventListener('input',pintar);$('reason').addEventListener('change',pintar);$('addItem').addEventListener('click',()=>setTimeout(pintar,50));
+new MutationObserver(()=>{if(!$('capture').classList.contains('hidden')&&!$('app').classList.contains('hidden'))cargarFrecuentes()}).observe($('capture'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{if(!$('app').classList.contains('hidden'))setTimeout(cargarFrecuentes,600)}).observe($('app'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>setTimeout(cargarFrecuentes,300)).observe($('catalogState'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(()=>{if(/CIERRE CONFIRMADO/.test($('closeMsg').textContent)&&window.revisarAvisoInventario)setTimeout(revisarAvisoInventario,500)}).observe($('closeMsg'),{childList:true,characterData:true,subtree:true});
+/* Recordar el último nombre que entró con PIN en este teléfono */
+const sel=$('pinUser');
+new MutationObserver(()=>{if(!$('app').classList.contains('hidden')&&sel.value){try{localStorage.setItem(keyNombre,sel.value)}catch(e){}}}).observe($('app'),{attributes:true,attributeFilter:['class']});
+function preseleccionar(){let v=null;try{v=localStorage.getItem(keyNombre)}catch(e){}if(!v||sel.value||sel.disabled)return;if(![...sel.options].some(o=>o.value===v))return;
+  sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>{const b=document.querySelector('.ruleta .nombres [data-v="'+CSS.escape(v)+'"]');const l=document.querySelector('.ruleta .nombres');if(b&&l&&!document.querySelector('.ruleta.pocos'))l.scrollTop=b.offsetTop-l.clientHeight/2+b.offsetHeight/2},80)}
+new MutationObserver(()=>setTimeout(preseleccionar,60)).observe(sel,{childList:true,attributes:true,attributeFilter:['disabled']});setTimeout(preseleccionar,300);
 })();
 </script>
 </body></html>
