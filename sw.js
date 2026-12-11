@@ -1,6 +1,6 @@
 /* Control de Merma: red primero; no almacenar respuestas de Supabase. */
-const CACHE='control-merma-shell-2026-12-11-1';
-const ASSETS=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
+const CACHE='control-merma-shell-2026-12-11-2';
+const ASSETS=['./index.html','./manifest.webmanifest','./icon-192-v2.png','./icon-512-v2.png','./icon-maskable-512-v2.png','./apple-touch-icon-v2.png'];
 self.addEventListener('install', event=>{
  event.waitUntil((async()=>{
    const cache=await caches.open(CACHE);

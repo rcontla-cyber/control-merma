@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F5F4EF"><title>Control de Merma</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.74.0"></script><script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script><link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/png" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icon-192-v2.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon-v2.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>
@@ -667,6 +667,16 @@ const d=new Date(f+'T12:00:00');$('confirmClose').textContent='Cerrar jornada de
 new MutationObserver(()=>{pintarDias();pintarResumen()}).observe(cd,{attributes:true,attributeFilter:['max','value','min']});cd.addEventListener('change',()=>{pintarDias();pintarResumen()});
 let tCierre;new MutationObserver(()=>{clearTimeout(tCierre);tCierre=setTimeout(()=>{if(/CIERRE CONFIRMADO|JORNADA CERRADA/.test($('closeMsg').textContent))cargarEstados();else pintarResumen()},300)}).observe($('closeMsg'),{childList:true,characterData:true,subtree:true});
 new MutationObserver(()=>{if(!$('close').classList.contains('hidden'))cargarEstados()}).observe($('close'),{attributes:true,attributeFilter:['class']});
+/* Aviso único: el ícono cambió (solo en la app instalada) */
+function avisoIcono(){if(document.querySelector('[data-aviso-icono]'))return;try{if(localStorage.getItem('avisoIconoV2'))return}catch(e){return}
+const instalada=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(!instalada||$('app').classList.contains('hidden'))return;
+const android=/Android/i.test(navigator.userAgent);
+const d=document.createElement('div');d.className='hoja';d.setAttribute('role','dialog');d.setAttribute('aria-label','Nuevo ícono');d.dataset.avisoIcono='1';
+d.innerHTML='<div class="velo"></div><div class="panel"><span class="asa"></span><div style="display:flex;align-items:center;gap:14px"><img src="./icon-192-v2.png" width="56" height="56" alt="" style="border-radius:14px"><div><b style="font-size:17px">¡Nuevo ícono!</b><div class="small">La app estrenó diseño y también ícono.</div></div></div>'+
+'<div class="small" style="color:var(--suave2)">Para verlo en tu pantalla de inicio:</div><ol style="margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:6px"><li>Mantén presionado el ícono de la app y elige <b>'+(android?'Desinstalar':'Eliminar app')+'</b>.</li><li>Abre <b>'+location.host+'</b> en '+(android?'Chrome':'Safari')+'.</li><li>Toca <b>'+(android?'⋮ → Instalar app':'Compartir → Agregar a inicio')+'</b>.</li></ol>'+
+'<div class="small">Tus capturas guardadas no se pierden. Hazlo cuando no tengas artículos pendientes en la lista.</div><button type="button" class="primary">Entendido</button></div>';
+const cerrar=()=>{try{localStorage.setItem('avisoIconoV2','1')}catch(e){}d.remove()};d.querySelector('.velo').onclick=cerrar;d.querySelector('button').onclick=cerrar;document.body.append(d)}
+new MutationObserver(()=>setTimeout(avisoIcono,1500)).observe($('app'),{attributes:true,attributeFilter:['class']});setTimeout(avisoIcono,2500);
 /* Iniciales y hoja de cuenta con color */
 const av=$('avatarBtn');
 function pintarAvatar(){const n=$('cuenta').textContent;const dentro=!$('app').classList.contains('hidden');av.classList.toggle('hidden',!dentro);av.textContent=ini(n);av.setAttribute('aria-label',n+': mi cuenta y color');pintarBarra()}
