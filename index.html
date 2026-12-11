@@ -131,16 +131,85 @@ nav button.active{color:var(--acento);font-weight:600;background:transparent}
 .temasGrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;min-height:0;border-radius:14px;font-size:11px;font-weight:500;background:transparent}
 .temasGrid button.on{background:var(--acentoSuave);border:1.5px solid var(--acento)}
 .temasGrid .circ{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.saludo h2{margin-top:4px}
+#capture,#records,#close{max-width:560px;margin:0 auto}
+.chips{display:flex;gap:8px;margin:0 0 12px;align-items:center}
+.chipsOrigen{display:flex;gap:8px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.chipsOrigen::-webkit-scrollbar{display:none}
+.chip{position:relative;display:inline-flex;align-items:center;gap:6px;flex:none;height:38px;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--linea);background:var(--superficie);color:var(--tinta);font:500 13px Inter,system-ui,sans-serif;white-space:nowrap;margin:0;cursor:pointer}
+.chip.on{background:var(--acento2);border-color:var(--acento2);color:#fff;font-weight:600}
+.chipFecha svg{color:var(--suave)}
+.chipFecha input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;border:0;cursor:pointer}
+.tituloCampo{display:block;font-size:13px;font-weight:600;color:var(--suave);margin:0 0 8px}
+.buscador{display:flex;align-items:center;gap:8px;height:48px;padding:0 12px;border-radius:12px;background:var(--fondo);border:1.5px solid var(--linea);color:var(--suave)}
+.buscador:focus-within{border-color:var(--acento)}
+.buscador input{border:0;background:transparent;height:44px;padding:0;box-shadow:none!important}
+#selected.status.good{background:var(--acentoSuave);color:var(--tinta);font-weight:500}
+.filaCantidad,.filaMotivo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.filaMotivo{margin-bottom:8px}
+.divisor{height:1px;background:var(--linea2);margin:14px 0}
+.etiqueta{font-size:12px;font-weight:600;color:var(--acento);background:var(--acentoSuave);padding:4px 10px;border-radius:10px}
+.paso{gap:6px}
+.secundario{background:var(--superficie);border:1.5px solid var(--acento)!important;color:var(--acento)}
+.encabezadoRevision{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.volver{width:42px;height:42px;min-height:42px;padding:0;border:0;border-radius:12px;background:var(--superficie);display:flex;align-items:center;justify-content:center;color:var(--tinta);box-shadow:var(--sombra)}
+#batchItems .batch-item{background:var(--superficie);box-shadow:var(--sombra);border-radius:16px;padding:14px}
+.notaSegura{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--acentoSuave);color:var(--suave2);font-size:13px;margin:4px 0}
+.notaSegura svg{color:var(--acento);flex:none;margin-top:1px}
+.pieGuardar{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--superficie);border-radius:18px;padding:12px 16px 14px;margin-top:12px;box-shadow:0 -4px 18px rgba(0,0,0,.06)}
+.pieGuardar .full{margin-top:8px}
+#recordsList:not(.status){background:transparent;padding:0}
+.grupoDia{margin:0 0 16px}.grupoDia .cab{display:flex;justify-content:space-between;align-items:center;padding:0 4px 8px;font-size:13px;font-weight:600;color:var(--suave)}
+.grupoDia .caja{background:var(--superficie);border-radius:16px;padding:2px 14px;box-shadow:var(--sombra)}
+.regFila{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--linea2)}.regFila:last-child{border-bottom:0}
+.regFila .izq{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.regFila .cod{font-size:14px;font-weight:600}.regFila .cod span{font-weight:400;color:var(--suave)}
+.regFila .nom{font-size:13px;color:var(--suave2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.regFila .der{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.regFila .der b{font-size:15px}
+.regFila .der small{font-size:11px;font-weight:600;color:var(--ambarTexto)}
+.pill.ambar{color:var(--ambarTexto);background:var(--ambarFondo)}.pill.gris{color:var(--suave);background:var(--chip)}
+.dias{grid-template-columns:repeat(8,minmax(0,1fr))}
+.dias button i{display:block;width:6px;height:6px;border-radius:50%;margin-top:4px;background:transparent}
+.leyenda{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--suave);margin:8px 2px 14px}
+.leyenda span{display:flex;align-items:center;gap:5px}.leyenda i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.resumenCierre{display:flex;flex-direction:column;gap:12px}
+.resumenCierre .status{margin:0}
+#closeSummary .item{background:transparent;padding:9px 0}
+.otraFecha{margin-top:14px;color:var(--suave);font-size:13px}.otraFecha summary{cursor:pointer;padding:8px 0}
+.pin-phase:empty,.pin-instruction:empty{display:none}
+body.conBarra main{padding-bottom:150px}
+#catalogState.good{display:none}
+#capture.revisando .saludo{display:none}
 </style></head><body>
 <header><div class="marca"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 6-13 14-14-1 8-6 14-14 14z"/><path d="M5 19l7-7"/></svg></span><span>Control de Merma</span></div><button type="button" id="avatarBtn" class="avatar hidden" aria-haspopup="dialog">?</button></header>
 <main><div class="row" style="padding:0 4px 10px;font-size:13px"><strong id="conectividad" style="font-weight:600">Comprobando conexión</strong><span id="cuenta" class="small" style="display:none">Sin sesión</span></div>
 <section id="boot" class="card" role="status" aria-live="polite"><span class="boot-spinner" aria-hidden="true"></span><div><strong>CONTROL DE MERMA</strong></div><p class="small">Preparando tu sesión…</p></section>
 <section id="login" class="card hidden"><h2>Hola, ¿quién eres?</h2><p class="sectionTitle">Toca tu nombre y escribe tu PIN.</p><div id="configKey" class="hidden"><label>Configuración inicial · clave pública Supabase</label><input id="key" placeholder="sb_publishable_..." autocomplete="off"><p class="small">Solo se configura una vez por navegador. Usa exclusivamente la clave pública (publishable/anon), nunca service_role ni secret.</p></div><button id="changeKey" type="button" class="config-link hidden" style="font-size:12px;min-height:28px;padding:4px 0;border:0;background:transparent;color:var(--muted)">Cambiar configuración de Supabase</button><div id="passwordPanel" class="hidden"><label for="email">Correo del administrador</label><input id="email" type="email" autocomplete="username" inputmode="email"><label for="pass">Contraseña</label><input id="pass" type="password" autocomplete="current-password"><button class="primary full" id="loginBtn">Ingresar</button></div>
 <div id="pinPanel"><div class="pin-box"><label for="pinUser">Selecciona tu usuario</label><select id="pinUser" aria-label="Supervisor o personal autorizado"><option value="">Selecciona tu nombre</option></select><div class="pin-phase" id="pinPhase">ACCESO DE PERSONAL</div><p class="pin-instruction" id="pinInstruction">Ingresa tu PIN de seis dígitos</p><div class="pin-dots" id="pinDots" role="status" aria-label="0 de 6 dígitos"><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="pin-pad" id="pinPad" aria-label="Teclado numérico"></div><button type="button" class="primary full" id="pinSubmit" disabled>Ingresar con PIN</button><p class="pin-alert" id="pinSecurityNotice">Solicita tu PIN temporal al administrador.</p></div></div><div id="loginMsg" class="status">Inicia sesión con conexión a internet.</div></section>
-<section id="app" class="hidden"><div class="row" style="padding:0 4px 8px"><div><strong id="userName" style="font-size:15px"></strong><div class="small">Toca tus iniciales para cambiar el color o salir</div></div><button id="logoutBtn" class="hidden">Salir</button></div>
-<section id="capture"><h2>Nueva captura</h2><p class="sectionTitle">Registro de merma de materiales de empaque</p><div class="formgrid"><div><div class="card"><h3>Jornada</h3><div class="grid"><div><label>Origen de merma</label><select id="originType"><option value="cultivo">Cultivo</option><option value="area">Área</option></select></div><div id="cropWrap"><label>Cultivo</label><select id="crop"></select></div><div id="areaWrap" class="hidden"><label>Área</label><select id="area"></select></div><div><label>Fecha de merma</label><input id="date" type="date"></div></div><p class="small">Se permiten hasta siete días retroactivos.</p></div><div class="card"><h3>Material</h3><div id="catalogState" class="status warn">Cargando catálogos...</div><label>Buscar material</label><input id="search" placeholder="Código o nombre, mínimo 2 letras" autocomplete="off"><div id="matches" class="results"></div><div id="selected" class="status">Selecciona un material de la lista.</div></div></div><div><div class="card"><h3>Cantidad y motivo</h3><label>Cantidad</label><input id="qty" type="number" inputmode="numeric" min="1" step="1" placeholder="0"><label>Motivo de merma</label><select id="reason"></select><div id="reasonInfo" class="status">Clasificación pendiente</div></div><div class="card"><h3>Lista de artículos</h3><p class="small">El origen seleccionado y la fecha se aplican a los nuevos artículos. Cada artículo conserva su material, cantidad y motivo.</p><button id="addItem" type="button" class="full" style="border:1.5px solid var(--acento);color:var(--acento)">Agregar a la lista</button><div id="batchItems" class="batch-list"></div><div id="batchMsg" class="status">Agrega uno o varios materiales antes de guardar.</div><button id="clearSaved" type="button" class="full">Limpiar artículos ya guardados</button></div><div class="card"><h3>Revisar y guardar</h3><div class="summary"><div class="row"><span>Origen</span><strong id="sCrop">Pendiente</strong></div><div class="row"><span>Fecha</span><strong id="sDate">Pendiente</strong></div><div class="row"><span>Material</span><strong id="sMat">Pendiente</strong></div><div class="row"><span>Cantidad</span><strong id="sQty">Pendiente</strong></div><div class="row"><span>Motivo</span><strong id="sReason">Pendiente</strong></div></div><div class="status warn" id="batchTotal">0 artículos por guardar</div><button id="saveBtn" class="primary full" disabled>Guardar artículos</button><div id="saveMsg" class="status">Completa los campos. El guardado requiere internet.</div></div></div></div></section>
-<section id="records" class="card hidden"><h2>Mis registros</h2><p class="sectionTitle">Movimientos capturados por tu cuenta</p><button id="refreshRecords">Actualizar registros</button><div id="recordsList" class="status">Consulta en línea</div></section>
-<section id="close" class="card hidden"><h2>Cierre del día</h2><p class="sectionTitle">Elige el día que vas a cerrar</p><label>Otra fecha</label><input id="closeDate" type="date"><button id="checkClose" class="full">Consultar jornada</button><div id="closeMsg" class="status">Consulta una fecha.</div><div id="closeSummary"></div><button id="confirmClose" class="green full" disabled>Cerrar jornada</button></section>
+<section id="app" class="hidden"><div class="hidden"><strong id="userName"></strong><button id="logoutBtn">Salir</button></div>
+<section id="capture"><div class="saludo"><h2 id="saludo">Hola</h2><p class="sectionTitle" id="saludoFecha"></p></div>
+<div id="vistaCaptura">
+<div class="hidden"><select id="originType"><option value="cultivo">Cultivo</option><option value="area">Área</option></select><div id="cropWrap"><select id="crop"></select></div><div id="areaWrap"><select id="area"></select></div></div>
+<div class="chips"><div id="chipsOrigen" class="chipsOrigen" role="group" aria-label="Cultivo o área"></div><label class="chip chipFecha" id="chipFecha"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="chipFechaTxt">Hoy</span><input id="date" type="date" aria-label="Fecha de merma (hasta 7 días atrás)"></label></div>
+<div class="card"><label for="search" class="tituloCampo">Material</label><div id="catalogState" class="status warn">Cargando catálogos...</div><div class="buscador"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="search" placeholder="Código o nombre del material" autocomplete="off"></div><div id="matches" class="results"></div><div id="selected" class="status">Selecciona un material de la lista.</div></div>
+<div class="card"><div class="filaCantidad"><label for="qty" class="tituloCampo" style="margin:0">Cantidad</label><div class="paso"><button type="button" id="qtyMenos" aria-label="Restar uno">−</button><input id="qty" type="number" inputmode="numeric" min="1" step="1" placeholder="0"><button type="button" id="qtyMas" aria-label="Sumar uno">+</button></div></div><div class="divisor"></div><div class="filaMotivo"><label for="reason" class="tituloCampo" style="margin:0">Motivo</label><span id="reasonInfo" class="etiqueta">Clasificación pendiente</span></div><select id="reason"></select></div>
+<button id="addItem" type="button" class="full secundario">Agregar a la lista</button><div id="batchMsg" class="status">Agrega uno o varios materiales antes de guardar.</div>
+</div>
+<div id="vistaRevision" class="hidden">
+<div class="encabezadoRevision"><button type="button" id="volverCaptura" class="volver" aria-label="Regresar a captura"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div><h2 style="font-size:20px;margin:0">Revisar y guardar</h2><span class="small" id="revisionSub"></span></div></div>
+<div id="batchItems" class="batch-list"></div>
+<div class="notaSegura"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Si se va la señal, la lista se queda en tu teléfono. Al reintentar no se duplica nada.</span></div>
+<div id="saveMsg" class="status">El guardado requiere internet.</div>
+<button id="clearSaved" type="button" class="full">Limpiar artículos ya guardados</button>
+<div class="hidden"><span id="sCrop"></span><span id="sDate"></span><span id="sMat"></span><span id="sQty"></span><span id="sReason"></span><span id="batchTotal">0 artículos por guardar</span></div>
+<div class="pieGuardar"><div class="row small"><span id="totArt">0 artículos</span><strong id="totPzas" style="color:var(--tinta)"></strong></div><button id="saveBtn" class="primary full" disabled>Guardar artículos</button></div>
+</div></section>
+<section id="records" class="hidden"><div class="row" style="align-items:flex-end"><div><h2>Mis registros</h2><p class="sectionTitle">Últimos movimientos capturados</p></div><button id="refreshRecords" class="chip" aria-label="Actualizar registros"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 11-2.3-5.6M20 4v5h-5"/></svg>Actualizar</button></div><div id="recordsList" class="status">Consulta en línea</div></section>
+<section id="close" class="hidden"><h2>Cierre del día</h2><p class="sectionTitle">Elige el día que vas a cerrar</p><div id="diasCierre" class="dias"></div><div class="leyenda"><span><i style="background:var(--acento)"></i>Cerrado</span><span><i style="background:var(--ambarPunto)"></i>Abierto con capturas</span><span><i style="background:var(--linea3)"></i>Sin capturas</span></div>
+<div class="card resumenCierre"><div class="row"><strong id="cierreTitulo" style="font-size:16px">—</strong><span id="cierreEstado" class="pill"></span></div><div class="grid" id="cierreMetricas"><div class="metric"><strong id="cierreMov">—</strong><span>movimientos</span></div><div class="metric"><strong id="cierreCant">—</strong><span id="cierreCantTxt">piezas</span></div></div><div id="closeSummary"></div><div id="closeMsg" class="status">Consulta una fecha.</div></div>
+<p class="small">Al cerrar, el día entra al reporte de Preempaque. Lo que captures después queda como <b style="color:var(--tinta)">adicional</b>.</p>
+<button id="confirmClose" class="green full" disabled>Cerrar jornada</button>
+<details class="otraFecha"><summary>Consultar otra fecha</summary><input id="closeDate" type="date" aria-label="Fecha a consultar"><button id="checkClose" class="full">Consultar jornada</button></details></section>
 <section id="prepack" class="hidden"><h2>Panel Preempaque</h2><p class="sectionTitle">Exportación operativa</p><div class="card"><h3>Filtros</h3><div class="grid"><div><label>Desde</label><input id="reportStart" type="date"></div><div><label>Hasta</label><input id="reportEnd" type="date"></div></div><div class="grid"><div><label>Cultivo o área</label><select id="reportCrop"></select></div><div><label>Clasificación</label><select id="reportClass"><option value="">Todas</option><option value="true">Justificadas</option><option value="false">No justificadas</option></select></div></div><button id="reportBuild" class="primary full">Consultar información</button><div id="reportMsg" class="status">Se exportan únicamente jornadas cerradas; se excluyen pruebas.</div></div><div class="card"><h3>Resumen del periodo</h3><div class="grid"><div class="metric"><span>Movimientos</span><strong id="reportN">0</strong></div><div class="metric"><span>Justificados</span><strong id="reportJ">0</strong></div><div class="metric"><span>No justificados</span><strong id="reportNJ">0</strong></div></div><button id="reportExcel" class="green full" disabled>Descargar Excel · Detalle y Resumen</button><p class="small">El resumen agrupa cantidades por cultivo y unidad. No mezcla piezas con kilos u otras unidades.</p></div></section>
 
 <section id="users" class="hidden"><h2>Usuarios</h2><p class="sectionTitle">Administración de accesos · Solo administrador</p>
@@ -251,7 +320,7 @@ function clearSaved(){if(saving)return;const n=batchItems.length;batchItems=batc
 async function renderQueue(){if(!user)return;const items=(await forUser()).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));$('queueList').replaceChildren();let pending=0;for(const x of items){if(x.status!=='synced')pending++;itemBox($('queueList'),x.material_codigo+' · '+x.cantidad+' '+x.unidad,[x.cultivo_nombre+' · '+x.fecha_merma,x.motivo_descripcion,x.error?('Aviso: '+x.error):('ID: '+(x.serverId||x.id))],x.status==='synced'?'Sincronizado':x.status==='error'?'Revisar':'Pendiente',x.status)}$('syncBtn').textContent='Sincronizar ahora · '+pending+' sin confirmar';return pending}
 async function ensureRealSession(){if(!db||!online())throw Error('Necesitas conexión a internet.');const {data,error}=await db.auth.getUser();if(error||!data.user||data.user.id!==user?.id)throw Error('Sesión vencida. Inicia sesión nuevamente.');const r=await db.from('perfiles').select('rol,activo').eq('id',user.id).single();if(r.error||!r.data?.activo||r.data.rol!==profile.rol)throw Error('El acceso de esta cuenta cambió. Vuelve a iniciar sesión.');return data.user}
 async function synchronize(){if(busySync||!user||!online())return;busySync=true;$('syncBtn').disabled=true;status('syncMsg','Validando identidad y enviando capturas...');let successful=0,failed=0;try{await ensureRealSession();const pending=(await forUser()).filter(x=>x.status!=='synced').sort((a,b)=>a.createdAt.localeCompare(b.createdAt));for(const x of pending){if(!online())break;try{const {data,error}=x.area_id?await db.rpc('registrar_merma_area_segura',{p_captura_cliente_id:x.id,p_area_id:x.area_id,p_material_codigo:x.material_codigo,p_motivo_id:x.motivo_id,p_fecha_merma:x.fecha_merma,p_cantidad:x.cantidad}):await db.rpc('registrar_merma_segura',{p_captura_cliente_id:x.id,p_cultivo_id:x.cultivo_id,p_material_codigo:x.material_codigo,p_motivo_id:x.motivo_id,p_fecha_merma:x.fecha_merma,p_cantidad:x.cantidad});if(error)throw error;x.serverId=data;x.status='synced';x.error='';x.syncedAt=new Date().toISOString();successful++}catch(e){x.status='error';x.error=err(e).slice(0,350);failed++}await put(x)}status('syncMsg',`Sincronización: ${successful} confirmadas, ${failed} requieren revisión. Si hubo error de red, consulta registros antes de reintentar.`,failed?'warn':'good')}catch(e){status('syncMsg',err(e),'bad')}finally{busySync=false;$('syncBtn').disabled=false;await renderQueue()}}
-async function loadRecords(){if(!online()){status('recordsList','Sin conexión: los registros del servidor no se pueden consultar. Revisa Pendientes para ver capturas locales.','warn');return}try{await ensureRealSession();const r=await db.from('movimientos_merma').select('id,fecha_merma,cultivo_id,area_id,material_codigo,material_nombre,cantidad,unidad,es_prueba,posterior_al_cierre').eq('supervisor_id',user.id).order('creado_en',{ascending:false}).limit(50);if(r.error)throw r.error;const box=$('recordsList');box.className='';box.replaceChildren();if(!r.data.length){status('recordsList','Sin registros en Supabase.');return}for(const m of r.data)itemBox(box,m.material_codigo+' · '+m.cantidad+' '+m.unidad,[m.fecha_merma+' · '+nombreOrigen(m)+' · '+m.material_nombre],m.es_prueba?'Prueba':m.posterior_al_cierre?'Posterior al cierre':'Registrado','synced')}catch(e){status('recordsList',err(e),'bad')}}
+async function loadRecords(){if(!online()){status('recordsList','Sin conexión: los registros del servidor no se pueden consultar. Revisa Pendientes para ver capturas locales.','warn');return}try{await ensureRealSession();const r=await db.from('movimientos_merma').select('id,fecha_merma,cultivo_id,area_id,material_codigo,material_nombre,cantidad,unidad,es_prueba,posterior_al_cierre').eq('supervisor_id',user.id).order('creado_en',{ascending:false}).limit(50);if(r.error)throw r.error;const box=$('recordsList');box.className='';box.replaceChildren();if(!r.data.length){status('recordsList','Sin registros en Supabase.');return}const fechas=[...new Set(r.data.map(m=>m.fecha_merma))];const cz=await db.from('cierres_diarios').select('fecha_merma').eq('supervisor_id',user.id).in('fecha_merma',fechas);const cerrados=new Set(cz.error?[]:cz.data.map(x=>x.fecha_merma));for(const f of fechas){const g=document.createElement('div');g.className='grupoDia';const cab=document.createElement('div');cab.className='cab';const tt=document.createElement('span');let fl=new Date(f+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short'}).replace('.','');fl=fl.charAt(0).toUpperCase()+fl.slice(1);t(tt,(f===day()?'Hoy · ':'')+fl);const ch=document.createElement('span');ch.className='pill'+(cerrados.has(f)?'':' ambar');t(ch,cz.error?'':cerrados.has(f)?'Cerrado':'Abierto');cab.append(tt,ch);const caja=document.createElement('div');caja.className='caja';for(const m of r.data.filter(x=>x.fecha_merma===f)){const fi=document.createElement('div');fi.className='regFila';const iz=document.createElement('div');iz.className='izq';const c1=document.createElement('span');c1.className='cod';t(c1,m.material_codigo+' ');const o=document.createElement('span');t(o,'· '+nombreOrigen(m));c1.append(o);const c2=document.createElement('span');c2.className='nom';t(c2,m.material_nombre);iz.append(c1,c2);const de=document.createElement('div');de.className='der';const q=document.createElement('b');t(q,m.cantidad+' '+m.unidad);de.append(q);if(m.es_prueba||m.posterior_al_cierre){const sm=document.createElement('small');t(sm,m.es_prueba?'Prueba':'Adicional');de.append(sm)}fi.append(iz,de);caja.append(fi)}g.append(cab,caja);box.append(g)}}catch(e){status('recordsList',err(e),'bad')}}
 function invalidateClose(){closingDate=null;closingCount=0;$('confirmClose').disabled=true;$('closeSummary').replaceChildren()}
 async function checkClose(){invalidateClose();if(batchItems.some(x=>x.status!=='synced'&&x.fecha_merma===$('closeDate').value)){status('closeMsg','Hay artículos sin confirmar para esta fecha. Guárdalos o quítalos antes de cerrar.','bad');return}if(!validDate($('closeDate').value)){status('closeMsg','Fecha inválida','bad');return}try{await ensureRealSession();const date=$('closeDate').value;const c=await db.from('cierres_diarios').select('id,confirmado_en').eq('supervisor_id',user.id).eq('fecha_merma',date).maybeSingle();if(c.error)throw c.error;if(c.data){status('closeMsg','JORNADA CERRADA · '+new Date(c.data.confirmado_en).toLocaleString('es-MX',{timeZone:ZONE}),'good');return}const r=await db.from('movimientos_merma').select('id,cultivo_id,area_id').eq('supervisor_id',user.id).eq('fecha_merma',date).eq('es_prueba',false).range(0,999);if(r.error)throw r.error;if(r.data.length===1000)throw Error('Hay más de 999 registros. No se permite cerrar sin contar todos.');if(!r.data.length){status('closeMsg','Sin movimientos operativos para cerrar.','warn');return}const counts={};for(const x of r.data){const origin=x.area_id||x.cultivo_id;counts[origin]=(counts[origin]||0)+1}for(const [c,n] of Object.entries(counts))itemBox($('closeSummary'),(areasCatalogo.find(x=>x.id===c)||catalogs?.crops.find(x=>x.id===c))?.nombre||c,[n+' movimientos']);closingDate=date;closingCount=r.data.length;$('confirmClose').disabled=false;status('closeMsg','Jornada abierta: '+closingCount+' movimientos.','warn')}catch(e){status('closeMsg',err(e),'bad')}}
 async function confirmClose(){if(batchItems.some(x=>x.status!=='synced'&&x.fecha_merma===$('closeDate').value)){invalidateClose();status('closeMsg','Antes de cerrar debes resolver los artículos pendientes de la fecha.','bad');return}if(!closingDate||closingDate!==$('closeDate').value||!closingCount)return;const d=closingDate;invalidateClose();if(!confirm('¿Confirmar cierre de '+d+'? Este cierre será REAL en Supabase.'))return;try{await ensureRealSession();const r=await db.rpc('confirmar_cierre_diario',{p_fecha_merma:d});if(r.error)throw r.error;status('closeMsg','CIERRE CONFIRMADO · ID '+r.data,'good')}catch(e){status('closeMsg','Resultado no confirmado: '+err(e)+'. Consulta la fecha antes de repetir.','bad')}}
@@ -267,8 +336,8 @@ function pinRender(){
   [...$('pinDots').children].forEach((dot,i)=>dot.classList.toggle('filled',i<count));
   $('pinSubmit').disabled=!PIN_ACCESS_ENABLED||!$('pinUser').value||count!==6;
   $('pinSubmit').textContent=pinMode==='pin'?'Ingresar con PIN':pinMode==='old'?'Verificar PIN temporal':pinMode==='new'?'Continuar':'Guardar nuevo PIN';
-  $('pinPhase').textContent=pinMode==='pin'?'ACCESO DE PERSONAL':pinMode==='old'?'CAMBIO OBLIGATORIO · 1/3':pinMode==='new'?'CAMBIO OBLIGATORIO · 2/3':'CAMBIO OBLIGATORIO · 3/3';
-  $('pinInstruction').textContent=pinMode==='pin'?'Escribe tu PIN personal de seis dígitos':pinMode==='old'?'Confirma tu PIN temporal':pinMode==='new'?'Elige un nuevo PIN de seis dígitos':'Repite el PIN nuevo';
+  $('pinPhase').textContent=pinMode==='pin'?'':pinMode==='old'?'CAMBIO OBLIGATORIO · 1/3':pinMode==='new'?'CAMBIO OBLIGATORIO · 2/3':'CAMBIO OBLIGATORIO · 3/3';
+  $('pinInstruction').textContent=pinMode==='pin'?'':pinMode==='old'?'Confirma tu PIN temporal':pinMode==='new'?'Elige un nuevo PIN de seis dígitos':'Repite el PIN nuevo';
 }
 function pinInput(key){
   if(key==='erase')pinDigits=pinDigits.slice(0,-1);
@@ -281,8 +350,8 @@ function setLoginMode(mode){
   $('passwordPanel').classList.toggle('hidden',!adminAccess);
   $('pinPanel').classList.toggle('hidden',adminAccess);
   pinMode=adminAccess?'password':'pin';pinDigits='';pinChangeTicket=null;pinOld='';pinNew='';pinRender();
-  $('login').querySelector('h2').textContent=adminAccess?'Acceso de administrador':'Acceso con PIN';
-  $('login').querySelector('.sectionTitle').textContent=adminAccess?'Administración · Recuperación de cuenta':'Supervisor · Preempaque';
+  $('login').querySelector('h2').textContent=adminAccess?'Acceso de administrador':'Hola, ¿quién eres?';
+  $('login').querySelector('.sectionTitle').textContent=adminAccess?'Administración · Recuperación de cuenta':'Toca tu nombre y escribe tu PIN.';
   if(!adminAccess){pinMessage('Selecciona tu nombre y escribe tu PIN.','');loadPinUsers()}
   else pinMessage('Ingresa con tu cuenta de administrador.');
 }
@@ -497,50 +566,93 @@ $('originType').onchange=cambiarTipoOrigen;$('area').onchange=updateCaptureSumma
 $('loginBtn').onclick=login;$('logoutBtn').onclick=logout;$('search').oninput=()=>{searchMaterial();updateCaptureSummary()};$('reason').onchange=updateCaptureSummary;$('crop').onchange=updateCaptureSummary;$('date').onchange=updateCaptureSummary;$('qty').oninput=updateCaptureSummary;$('saveBtn').onclick=save;$('addItem').onclick=addItem;$('clearSaved').onclick=clearSaved;$('refreshRecords').onclick=loadRecords;$('checkClose').onclick=checkClose;$('confirmClose').onclick=confirmClose;$('closeDate').onchange=invalidateClose;$('reportBuild').onclick=generateReport;$('reportExcel').onclick=downloadReport;for(const el of document.querySelectorAll('nav button'))el.onclick=()=>tab(el.dataset.tab);start();
 </script><aside id="updateNotice" class="hidden" role="status" aria-live="polite"><strong>↻ Nueva actualización disponible</strong><p id="updateText">Hay mejoras listas para Control de Merma. Actualiza cuando termines tu captura.</p><div class="updateActions"><button id="updateLater" type="button">Más tarde</button><button id="updateApply" type="button" class="primary">Actualizar aplicación</button></div></aside>
 <script>
-/* Mejoras de interfaz del rediseño. No cambian reglas ni guardado: solo usan los controles existentes. */
+/* Mejoras de interfaz del rediseño. No cambian reglas ni guardado: usan los controles y funciones existentes. */
 (function(){'use strict';
 const $=id=>document.getElementById(id);
 const ini=n=>(n||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0]).join('').toUpperCase()||'?';
 const svg=(d,extra)=>'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(extra||'')+'>'+d+'</svg>';
-/* Iconos de la barra inferior */
+const fire=(el,ev)=>el.dispatchEvent(new Event(ev,{bubbles:true}));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fechaLarga=f=>{const s=new Date(f+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short'}).replace('.','');return s.charAt(0).toUpperCase()+s.slice(1)};
+const hoyISO=()=>$('date').max||iso(new Date());
+/* Barra inferior con íconos */
 const ICON={capture:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',records:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',close:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',prepack:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.5c1.8.6 3 2.4 3.5 5.5"/>'};
 const NOMBRE={capture:'Capturar',records:'Registros',close:'Cierre',prepack:'Preempaque',users:'Usuarios'};
-document.querySelectorAll('#nav button[data-tab]').forEach(b=>{const k=b.dataset.tab;if(ICON[k])b.innerHTML=svg(ICON[k])+'<span>'+NOMBRE[k]+'</span>'});
-/* Lista de nombres en lugar del menú desplegable (el menú sigue existiendo, oculto) */
-const sel=$('pinUser'),lista=document.createElement('div');lista.className='nombres';lista.setAttribute('role','list');
-sel.insertAdjacentElement('afterend',lista);sel.classList.add('hidden');
-const lbl=document.querySelector('label[for=pinUser]');if(lbl)lbl.textContent='Toca tu nombre';
+document.querySelectorAll('#nav button[data-tab]').forEach(b=>{const k=b.dataset.tab;if(ICON[k])b.innerHTML=svg(ICON[k])+'<span>'+NOMBRE[k]+'</span>';b.addEventListener('click',()=>{verRevision(false);if(k==='close')setTimeout(pintarDias,0)})});
+/* Conexión: solo se muestra cuando no hay internet */
+const con=$('conectividad');const fila=con.parentElement;
+const pintarCon=()=>fila.classList.toggle('hidden',!/Sin conexión/.test(con.textContent));
+new MutationObserver(pintarCon).observe(con,{childList:true,characterData:true,subtree:true});pintarCon();
+/* ACCESO: lista de nombres (el menú desplegable sigue existiendo, oculto) */
+const sel=$('pinUser'),lista=document.createElement('div');lista.className='nombres';sel.insertAdjacentElement('afterend',lista);sel.classList.add('hidden');
+const lbl=document.querySelector('label[for=pinUser]');if(lbl)lbl.classList.add('hidden');
 function pintarNombres(){lista.replaceChildren();for(const o of sel.options){if(!o.value)continue;const b=document.createElement('button');b.type='button';b.disabled=sel.disabled;const on=sel.value===o.value;b.className=on?'on':'';b.setAttribute('aria-pressed',on);
 const i=document.createElement('span');i.className='ini';i.textContent=ini(o.textContent);const n=document.createElement('span');n.textContent=o.textContent;b.append(i,n);
 if(on){const c=document.createElement('span');c.className='marcaOk';c.innerHTML=svg('<path d="M5 12l5 5 9-10"/>',' width="20" height="20" stroke="currentColor"');b.append(c)}
-b.onclick=()=>{sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));pintarNombres()};lista.append(b)}}
+b.onclick=()=>{sel.value=o.value;fire(sel,'change');pintarNombres()};lista.append(b)}}
 new MutationObserver(pintarNombres).observe(sel,{childList:true,attributes:true,attributeFilter:['disabled']});sel.addEventListener('change',pintarNombres);pintarNombres();
-/* Efecto de difuminado al tocar las teclas del PIN (también en iPhone) */
 $('pinPad').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;b.classList.add('toque');setTimeout(()=>b.classList.remove('toque'),180)});
-/* Botones − / + para la cantidad */
-const q=$('qty'),paso=document.createElement('div');paso.className='paso';q.parentNode.insertBefore(paso,q);
-const menos=document.createElement('button'),mas=document.createElement('button');menos.type=mas.type='button';menos.textContent='−';mas.textContent='+';menos.setAttribute('aria-label','Restar uno');mas.setAttribute('aria-label','Sumar uno');
-paso.append(menos,q,mas);
-const mover=d=>{const v=Math.max(0,(parseInt(q.value,10)||0)+d);q.value=v||'';q.dispatchEvent(new Event('input',{bubbles:true}))};menos.onclick=()=>mover(-1);mas.onclick=()=>mover(1);
-/* Días rápidos para el cierre (hoy y 7 días atrás) */
-const cd=$('closeDate'),dias=document.createElement('div');dias.className='dias';cd.insertAdjacentElement('beforebegin',dias);
-const DS=['dom','lun','mar','mié','jue','vie','sáb'];
-function pintarDias(){dias.replaceChildren();if(!cd.max)return;const hoy=new Date(cd.max+'T12:00:00');for(let k=7;k>=0;k--){const d=new Date(hoy);d.setDate(hoy.getDate()-k);const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const b=document.createElement('button');b.type='button';b.className=cd.value===iso?'on':'';b.innerHTML='<span>'+DS[d.getDay()]+'</span><b>'+d.getDate()+'</b>';b.setAttribute('aria-label','Consultar '+iso);
-b.onclick=()=>{cd.value=iso;cd.dispatchEvent(new Event('change',{bubbles:true}));pintarDias();$('checkClose').click()};dias.append(b)}}
-new MutationObserver(pintarDias).observe(cd,{attributes:true,attributeFilter:['max','value']});cd.addEventListener('change',pintarDias);cd.addEventListener('input',pintarDias);
-/* Barra flotante "Revisar y guardar" cuando hay artículos pendientes en Captura */
+/* CAPTURA: saludo */
+function pintarSaludo(){const n=$('cuenta').textContent.trim();$('saludo').textContent='Hola'+(n&&n!=='Sin sesión'?', '+n.split(/\s+/)[0]:'');$('saludoFecha').textContent=fechaLarga(hoyISO())}
+new MutationObserver(pintarSaludo).observe($('cuenta'),{childList:true,characterData:true,subtree:true});pintarSaludo();
+/* CAPTURA: chips de cultivo/área a partir de los menús existentes */
+const tipo=$('originType'),crop=$('crop'),area=$('area');
+function pintarChips(){const box=$('chipsOrigen');box.replaceChildren();const opciones=[];
+const okCultivo=!tipo.querySelector('option[value=cultivo]').disabled,okArea=!tipo.querySelector('option[value=area]').disabled;
+if(okCultivo)for(const o of crop.options)if(o.value)opciones.push({t:'cultivo',v:o.value,n:o.textContent});
+if(okArea)for(const o of area.options)if(o.value)opciones.push({t:'area',v:o.value,n:o.textContent});
+if(opciones.length===1){const u=opciones[0];if(tipo.value!==u.t||(u.t==='cultivo'?crop:area).value!==u.v){elegir(u,false)}}
+for(const u of opciones){const b=document.createElement('button');b.type='button';const on=tipo.value===u.t&&(u.t==='cultivo'?crop:area).value===u.v;b.className='chip'+(on?' on':'');b.setAttribute('aria-pressed',on);b.textContent=u.n;b.onclick=()=>elegir(u,true);box.append(b)}
+if(!opciones.length){const s=document.createElement('span');s.className='small';s.textContent=crop.options.length?'Sin cultivo o área asignada':'Cargando…';box.append(s)}}
+function elegir(u,repintar){if(tipo.value!==u.t){tipo.value=u.t;fire(tipo,'change')}const s=u.t==='cultivo'?crop:area;s.value=u.v;fire(s,'change');if(repintar)pintarChips()}
+for(const s of [tipo,crop,area])new MutationObserver(()=>setTimeout(pintarChips,0)).observe(s,{childList:true,subtree:true,attributes:true});
+pintarChips();
+/* CAPTURA: fecha como chip */
+const fecha=$('date');
+function pintarFecha(){const v=fecha.value;$('chipFechaTxt').textContent=!v?'Fecha':v===hoyISO()?'Hoy':fechaLarga(v).split(' ').slice(1).join(' ');$('chipFecha').classList.toggle('on',!!v&&v!==hoyISO())}
+fecha.addEventListener('change',pintarFecha);fecha.addEventListener('input',pintarFecha);new MutationObserver(pintarFecha).observe(fecha,{attributes:true});
+$('chipFecha').addEventListener('click',e=>{try{if(fecha.showPicker){e.preventDefault();fecha.showPicker()}}catch(x){}});
+setInterval(()=>{if($('chipFechaTxt').dataset.v!==fecha.value){$('chipFechaTxt').dataset.v=fecha.value;pintarFecha();pintarSaludo()}},700);
+/* CAPTURA: botones − / + */
+const q=$('qty');const mover=d=>{const v=Math.max(0,(parseInt(q.value,10)||0)+d);q.value=v||'';fire(q,'input')};$('qtyMenos').onclick=()=>mover(-1);$('qtyMas').onclick=()=>mover(1);
+/* CAPTURA: etiqueta del motivo */
+new MutationObserver(()=>{const t=$('reasonInfo').textContent.replace('●','').trim();$('reasonInfo').textContent!==t&&($('reasonInfo').textContent=t);$('reasonInfo').classList.toggle('hidden',!t||t==='Clasificación pendiente');$('reasonInfo').style.color=/No justificada/.test(t)?'var(--ambarTexto)':'';$('reasonInfo').style.background=/No justificada/.test(t)?'var(--ambarFondo)':''}).observe($('reasonInfo'),{childList:true,characterData:true,subtree:true});
+/* REVISAR Y GUARDAR: pantalla propia */
+function pendientes(){try{return batchItems.filter(x=>x.status!=='synced')}catch(e){return[]}}
+function verRevision(si){$('vistaCaptura').classList.toggle('hidden',si);$('capture').classList.toggle('revisando',si);$('vistaRevision').classList.toggle('hidden',!si);if(si){pintarTotales();scrollTo(0,0)}pintarBarra()}
+$('volverCaptura').onclick=()=>verRevision(false);
+function pintarTotales(){const p=pendientes(),todos=(()=>{try{return batchItems}catch(e){return[]}})();const por={};for(const x of p)por[x.unidad||'']=(por[x.unidad||'']||0)+Number(x.cantidad||0);
+$('totArt').textContent=p.length+' artículo'+(p.length===1?'':'s')+' por guardar';$('totPzas').textContent=Object.entries(por).map(([u,n])=>n+' '+u).join(' · ');
+const o=p[0]||todos[todos.length-1];$('revisionSub').textContent=o?(o.cultivo_nombre||'')+' · '+fechaLarga(o.fecha_merma):'Tu lista está vacía';
+$('clearSaved').classList.toggle('hidden',!todos.some(x=>x.status==='synced'))}
 const barra=document.createElement('button');barra.type='button';barra.className='barraLista hidden';document.body.append(barra);
-function pintarBarra(){const n=parseInt(($('batchTotal').textContent||'0'),10)||0;const enCaptura=!$('capture').classList.contains('hidden')&&!$('app').classList.contains('hidden');
-const save=$('saveBtn').getBoundingClientRect();const visible=save.top<innerHeight-60&&save.bottom>0;
-barra.classList.toggle('hidden',!(n>0&&enCaptura&&!visible));barra.innerHTML='<span><span class="num">'+n+'</span>en la lista</span><span>Revisar y guardar →</span>'}
-barra.onclick=()=>$('saveBtn').scrollIntoView({behavior:'smooth',block:'center'});
-new MutationObserver(pintarBarra).observe($('batchTotal'),{childList:true,characterData:true,subtree:true});
+function pintarBarra(){const n=pendientes().length,todos=(()=>{try{return batchItems.length}catch(e){return 0}})();const enCaptura=!$('capture').classList.contains('hidden')&&!$('app').classList.contains('hidden')&&!$('vistaCaptura').classList.contains('hidden');
+barra.classList.toggle('hidden',!(todos>0&&enCaptura));barra.innerHTML=n?'<span><span class="num">'+n+'</span>en la lista</span><span>Revisar y guardar →</span>':'<span>Lista guardada</span><span>Ver lista →</span>';
+document.body.classList.toggle('conBarra',!barra.classList.contains('hidden'))}
+barra.onclick=()=>verRevision(true);
+const alCambiarLista=()=>{pintarBarra();pintarTotales()};
+new MutationObserver(alCambiarLista).observe($('batchItems'),{childList:true,subtree:true});
 new MutationObserver(pintarBarra).observe($('capture'),{attributes:true,attributeFilter:['class']});
-addEventListener('scroll',pintarBarra,{passive:true});addEventListener('resize',pintarBarra);
-/* Iniciales del usuario y hoja con su color */
+new MutationObserver(pintarBarra).observe($('app'),{attributes:true,attributeFilter:['class']});
+/* CIERRE: días con estado */
+const cd=$('closeDate');const DS=['dom','lun','mar','mié','jue','vie','sáb'];let estadoDias={},porDia={};
+async function cargarEstados(){try{if(typeof db==='undefined'||!db||!user)return;const hasta=cd.max||hoyISO(),desde=cd.min||hasta;
+const [c,m]=await Promise.all([db.from('cierres_diarios').select('fecha_merma').eq('supervisor_id',user.id).gte('fecha_merma',desde).lte('fecha_merma',hasta),db.from('movimientos_merma').select('fecha_merma,cantidad,unidad').eq('supervisor_id',user.id).eq('es_prueba',false).gte('fecha_merma',desde).lte('fecha_merma',hasta).range(0,4999)]);
+if(c.error||m.error)return;estadoDias={};porDia={};for(const x of m.data){(porDia[x.fecha_merma]=porDia[x.fecha_merma]||[]).push(x);estadoDias[x.fecha_merma]='abierto'}for(const x of c.data)estadoDias[x.fecha_merma]='cerrado';pintarDias();pintarResumen()}catch(e){}}
+function pintarDias(){const box=$('diasCierre');box.replaceChildren();if(!cd.max)return;const hoy=new Date(cd.max+'T12:00:00');
+for(let k=7;k>=0;k--){const d=new Date(hoy);d.setDate(hoy.getDate()-k);const f=iso(d),e=estadoDias[f]||'vacio';const b=document.createElement('button');b.type='button';b.className=cd.value===f?'on':'';
+const punto={cerrado:'var(--acento)',abierto:'var(--ambarPunto)',vacio:'var(--linea3)'}[e];b.innerHTML='<span>'+DS[d.getDay()]+'</span><b>'+d.getDate()+'</b><i style="background:'+(cd.value===f?'rgba(255,255,255,.85)':punto)+'"></i>';
+b.setAttribute('aria-label',fechaLarga(f)+', '+{cerrado:'cerrado',abierto:'abierto con capturas',vacio:'sin capturas'}[e]);b.onclick=()=>{cd.value=f;fire(cd,'change');pintarDias();$('checkClose').click()};box.append(b)}}
+function pintarResumen(){const f=cd.value;if(!f)return;$('cierreTitulo').textContent=fechaLarga(f);const e=estadoDias[f]||'vacio';const est=$('cierreEstado');est.textContent={cerrado:'Cerrado',abierto:'Abierto',vacio:'Sin capturas'}[e];est.className='pill'+(e==='abierto'?' ambar':e==='vacio'?' gris':'');
+const rows=porDia[f]||[];$('cierreMov').textContent=rows.length;const por={};for(const x of rows)por[x.unidad||'']=(por[x.unidad||'']||0)+Number(x.cantidad||0);const u=Object.keys(por);
+$('cierreCant').textContent=u.length===1?por[u[0]]:u.length?Object.values(por).reduce((a,b)=>a+b,0):0;$('cierreCantTxt').textContent=u.length===1?(u[0]==='pza'||u[0]==='PZA'?'piezas':u[0]):u.length?'unidades (mixtas)':'piezas';
+const d=new Date(f+'T12:00:00');$('confirmClose').textContent='Cerrar jornada del '+d.getDate()+' '+d.toLocaleDateString('es-MX',{month:'short'}).replace('.','')}
+new MutationObserver(()=>{pintarDias();pintarResumen()}).observe(cd,{attributes:true,attributeFilter:['max','value','min']});cd.addEventListener('change',()=>{pintarDias();pintarResumen()});
+let tCierre;new MutationObserver(()=>{clearTimeout(tCierre);tCierre=setTimeout(()=>{if(/CIERRE CONFIRMADO|JORNADA CERRADA/.test($('closeMsg').textContent))cargarEstados();else pintarResumen()},300)}).observe($('closeMsg'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(()=>{if(!$('close').classList.contains('hidden'))cargarEstados()}).observe($('close'),{attributes:true,attributeFilter:['class']});
+/* Iniciales y hoja de cuenta con color */
 const av=$('avatarBtn');
-function pintarAvatar(){const n=$('cuenta').textContent;const dentro=!$('app').classList.contains('hidden');av.classList.toggle('hidden',!dentro);av.textContent=ini(n);av.setAttribute('aria-label',n+': mi cuenta y color')}
+function pintarAvatar(){const n=$('cuenta').textContent;const dentro=!$('app').classList.contains('hidden');av.classList.toggle('hidden',!dentro);av.textContent=ini(n);av.setAttribute('aria-label',n+': mi cuenta y color');pintarBarra()}
 new MutationObserver(pintarAvatar).observe($('cuenta'),{childList:true,characterData:true,subtree:true});new MutationObserver(pintarAvatar).observe($('app'),{attributes:true,attributeFilter:['class']});pintarAvatar();
 const hoja=$('hojaCuenta');
 function pintarTemas(){const g=$('temasGrid');g.replaceChildren();let actual='salvia';try{actual=localStorage.getItem('temaMerma')||'salvia'}catch(e){}
@@ -553,4 +665,5 @@ $('hojaSalir').onclick=()=>{hoja.classList.add('hidden');$('logoutBtn').click()}
 addEventListener('keydown',e=>{if(e.key==='Escape')hoja.classList.add('hidden')});
 })();
 </script>
+
 </body></html>
