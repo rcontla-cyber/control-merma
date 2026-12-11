@@ -102,10 +102,12 @@ nav button.active{color:var(--acento);font-weight:600;background:transparent}
 .pin-dots{display:flex;justify-content:center;gap:14px;margin:16px 0 20px}
 .pin-dots span{width:14px;height:14px;border:1.5px solid var(--linea3);border-radius:100%;background:transparent;transition:background .12s,transform .12s}
 .pin-dots span.filled{background:var(--acento);border-color:var(--acento);transform:scale(1.06)}
-.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:0 auto}
-.pin-pad button{font-size:22px;font-weight:500;min-height:58px;border-radius:14px;background:var(--superficie);border:0;box-shadow:var(--sombra)}
-.pin-pad button:active{background:var(--chip);transform:scale(.97)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,72px);justify-content:center;gap:14px 26px;margin:0 auto}
+.pin-pad button{width:72px;height:72px;min-height:72px;padding:0;font-size:26px;font-weight:500;border-radius:50%;background:var(--superficie);border:0;box-shadow:var(--sombra);transition:background .35s ease,opacity .35s ease,transform .35s ease,filter .35s ease;-webkit-tap-highlight-color:transparent;user-select:none}
+.pin-pad button:active,.pin-pad button.toque{background:var(--acentoSuave);opacity:.55;transform:scale(.94);filter:blur(.6px);transition-duration:.06s}
 .pin-pad button.utility{font-size:13px;background:transparent;box-shadow:none;color:var(--suave2)}
+.pin-pad button.utility:active,.pin-pad button.utility.toque{background:var(--chip)}
+@media(max-width:360px){.pin-pad{grid-template-columns:repeat(3,64px);gap:12px 20px}.pin-pad button{width:64px;height:64px;min-height:64px}}
 .pin-pad button:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
 .pin-phase{font-size:12px;font-weight:600;color:var(--acento);letter-spacing:.3px}
 .pin-alert{color:var(--suave);font-size:12px;margin:12px 0 0}
@@ -513,6 +515,8 @@ const i=document.createElement('span');i.className='ini';i.textContent=ini(o.tex
 if(on){const c=document.createElement('span');c.className='marcaOk';c.innerHTML=svg('<path d="M5 12l5 5 9-10"/>',' width="20" height="20" stroke="currentColor"');b.append(c)}
 b.onclick=()=>{sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));pintarNombres()};lista.append(b)}}
 new MutationObserver(pintarNombres).observe(sel,{childList:true,attributes:true,attributeFilter:['disabled']});sel.addEventListener('change',pintarNombres);pintarNombres();
+/* Efecto de difuminado al tocar las teclas del PIN (también en iPhone) */
+$('pinPad').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;b.classList.add('toque');setTimeout(()=>b.classList.remove('toque'),180)});
 /* Botones − / + para la cantidad */
 const q=$('qty'),paso=document.createElement('div');paso.className='paso';q.parentNode.insertBefore(paso,q);
 const menos=document.createElement('button'),mas=document.createElement('button');menos.type=mas.type='button';menos.textContent='−';mas.textContent='+';menos.setAttribute('aria-label','Restar uno');mas.setAttribute('aria-label','Sumar uno');
