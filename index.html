@@ -176,6 +176,15 @@ nav button.active{color:var(--acento);font-weight:600;background:transparent}
 .resumenCierre .status{margin:0}
 #closeSummary .item{background:transparent;padding:9px 0}
 .otraFecha{margin-top:14px;color:var(--suave);font-size:13px}.otraFecha summary{cursor:pointer;padding:8px 0}
+.ruleta{position:relative;margin:4px 0 6px}
+.ruleta .nombres{height:192px;overflow-y:auto;scroll-snap-type:y mandatory;padding:68px 0;margin:0;gap:8px;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 34%,#000 66%,transparent 100%)}
+.ruleta .nombres::-webkit-scrollbar{display:none}
+.ruleta .nombres button{scroll-snap-align:center;flex:none;transition:transform .15s,opacity .15s}
+.ruleta .nombres button:not(.on){opacity:.75}
+.ruleta.pocos .nombres{height:auto;padding:0;-webkit-mask-image:none;mask-image:none;overflow:visible}
+.ruleta.pocos .nombres button:not(.on){opacity:1}
+.ruleta:not(.pocos)::after{content:"";position:absolute;left:0;right:0;top:50%;height:58px;transform:translateY(-50%);border-radius:16px;pointer-events:none;box-shadow:inset 0 0 0 1.5px var(--linea)}
+.pistaRuleta{text-align:center;font-size:12px;color:var(--suave);margin:0 0 14px}
 .pin-phase:empty,.pin-instruction:empty{display:none}
 body.conBarra main{padding-bottom:150px}
 .grid>*,.users-grid>*{min-width:0}
@@ -585,14 +594,20 @@ document.querySelectorAll('#nav button[data-tab]').forEach(b=>{const k=b.dataset
 const con=$('conectividad');const fila=con.parentElement;
 const pintarCon=()=>fila.classList.toggle('hidden',!/Sin conexión/.test(con.textContent));
 new MutationObserver(pintarCon).observe(con,{childList:true,characterData:true,subtree:true});pintarCon();
-/* ACCESO: lista de nombres (el menú desplegable sigue existiendo, oculto) */
-const sel=$('pinUser'),lista=document.createElement('div');lista.className='nombres';sel.insertAdjacentElement('afterend',lista);sel.classList.add('hidden');
+/* ACCESO: ruleta de nombres (el menú desplegable sigue existiendo, oculto) */
+const sel=$('pinUser'),ruleta=document.createElement('div');ruleta.className='ruleta';const lista=document.createElement('div');lista.className='nombres';lista.setAttribute('role','listbox');lista.setAttribute('aria-label','Toca o desliza hasta tu nombre');ruleta.append(lista);
+const pista=document.createElement('p');pista.className='pistaRuleta';pista.textContent='Desliza para ver a todos y toca tu nombre';
+sel.insertAdjacentElement('afterend',ruleta);ruleta.insertAdjacentElement('afterend',pista);sel.classList.add('hidden');
 const lbl=document.querySelector('label[for=pinUser]');if(lbl)lbl.classList.add('hidden');
-function pintarNombres(){lista.replaceChildren();for(const o of sel.options){if(!o.value)continue;const b=document.createElement('button');b.type='button';b.disabled=sel.disabled;const on=sel.value===o.value;b.className=on?'on':'';b.setAttribute('aria-pressed',on);
-const i=document.createElement('span');i.className='ini';i.textContent=ini(o.textContent);const n=document.createElement('span');n.textContent=o.textContent;b.append(i,n);
-if(on){const c=document.createElement('span');c.className='marcaOk';c.innerHTML=svg('<path d="M5 12l5 5 9-10"/>',' width="20" height="20" stroke="currentColor"');b.append(c)}
-b.onclick=()=>{sel.value=o.value;fire(sel,'change');pintarNombres()};lista.append(b)}}
-new MutationObserver(pintarNombres).observe(sel,{childList:true,attributes:true,attributeFilter:['disabled']});sel.addEventListener('change',pintarNombres);pintarNombres();
+const marca=svg('<path d="M5 12l5 5 9-10"/>',' width="20" height="20" stroke="currentColor"');
+function elegirNombre(v,centrar){if(sel.disabled)return;if(sel.value!==v){sel.value=v;fire(sel,'change')}marcarNombres();if(centrar){const b=lista.querySelector('[data-v="'+CSS.escape(v)+'"]');if(b)lista.scrollTo({top:b.offsetTop-lista.clientHeight/2+b.offsetHeight/2,behavior:'smooth'})}}
+function marcarNombres(){for(const b of lista.children){const on=b.dataset.v===sel.value;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.disabled=sel.disabled;const m=b.querySelector('.marcaOk');if(m)m.style.visibility=on?'visible':'hidden'}}
+function pintarNombres(){lista.replaceChildren();const ops=[...sel.options].filter(o=>o.value);for(const o of ops){const b=document.createElement('button');b.type='button';b.dataset.v=o.value;b.setAttribute('role','option');
+const i=document.createElement('span');i.className='ini';i.textContent=ini(o.textContent);const n=document.createElement('span');n.className='nom';n.textContent=o.textContent;const c=document.createElement('span');c.className='marcaOk';c.innerHTML=marca;b.append(i,n,c);
+b.onclick=()=>elegirNombre(o.value,true);lista.append(b)}
+ruleta.classList.toggle('pocos',ops.length<=3);pista.classList.toggle('hidden',ops.length<=3);marcarNombres()}
+let tRuleta;lista.addEventListener('scroll',()=>{clearTimeout(tRuleta);tRuleta=setTimeout(()=>{if(ruleta.classList.contains('pocos'))return;const c=lista.scrollTop+lista.clientHeight/2;let mejor=null,d=1e9;for(const b of lista.children){const m=b.offsetTop+b.offsetHeight/2;if(Math.abs(m-c)<d){d=Math.abs(m-c);mejor=b}}if(mejor)elegirNombre(mejor.dataset.v,false)},140)},{passive:true});
+new MutationObserver(pintarNombres).observe(sel,{childList:true});new MutationObserver(marcarNombres).observe(sel,{attributes:true,attributeFilter:['disabled']});sel.addEventListener('change',marcarNombres);pintarNombres();
 $('pinPad').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;b.classList.add('toque');setTimeout(()=>b.classList.remove('toque'),180)});
 /* CAPTURA: saludo */
 function pintarSaludo(){const n=$('cuenta').textContent.trim();$('saludo').textContent='Hola'+(n&&n!=='Sin sesión'?', '+n.split(/\s+/)[0]:'');$('saludoFecha').textContent=fechaLarga(hoyISO())}
