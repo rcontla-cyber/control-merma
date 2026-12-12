@@ -1,4 +1,4 @@
-# Control de Merma — Viva Orgánica
+# Control de Materiales (antes Control de Merma) — Viva Orgánica
 
 Instrucciones para Claude Code. Léelas completas antes de hacer cualquier cambio.
 

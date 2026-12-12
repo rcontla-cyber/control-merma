@@ -1,7 +1,7 @@
 {
-  "name": "Control de Merma",
-  "short_name": "Control de Merma",
-  "description": "Sistema de registro y control de merma",
+  "name": "Control de Materiales",
+  "short_name": "Materiales VO",
+  "description": "Merma, inventario de subalmacén y materiales de empaque de Viva Orgánica",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
