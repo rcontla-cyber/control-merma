@@ -1175,7 +1175,7 @@ $('kOrigen').onchange=()=>cargar();
 $('apiProbar').onclick=async()=>{const b=$('apiProbar'),pre=$('apiMuestra');if(!online()){status('apiMsg','Necesitas internet.','warn');return}b.disabled=true;pre.classList.add('hidden');status('apiMsg','Conectando con la API…');
  try{await ensureRealSession();const{data,error}=await db.functions.invoke('cartas-material',{body:{action:'diagnostico'}});
   let d=data;if(error){try{d=await error.context.json()}catch(e){d={error:error.message}}}
-  if(d?.diagnostico){const ok=d.estado>=200&&d.estado<300;status('apiMsg',(d.clave_configurada?'Clave configurada ('+d.auth+'). ':'Falta la clave en Supabase. ')+'La API respondió '+d.estado+(ok?': conexión correcta.':d.estado===401||d.estado===403?': no autorizado (revisa la clave o el tipo de autorización).':'.'),ok?'good':'warn');if(d.muestra){pre.textContent=d.muestra;pre.classList.remove('hidden')}}
+  if(d?.diagnostico){const ok=d.estado>=200&&d.estado<300;status('apiMsg',(d.clave_configurada?'':'Falta la clave en Supabase. ')+'La API respondió '+d.estado+(ok?': conexión correcta'+(d.registros!=null?' · '+Number(d.registros).toLocaleString('es-MX')+' registros':'')+' · '+d.tamano_mb+' MB en '+d.segundos+' s.':d.estado===401||d.estado===403?': no autorizado (revisa usuario y contraseña).':'.'),ok?'good':'warn');const txt=(d.campos?'Campos: '+d.campos.join(', ')+'\n\nEjemplo de los primeros registros:\n':'')+(d.muestra||'');if(txt){pre.textContent=txt;pre.classList.remove('hidden')}}
   else status('apiMsg',(d?.error||'Sin respuesta')+(d?.detalle?' · '+d.detalle:''),'bad');
  }catch(e){status('apiMsg','No se pudo probar: '+err(e),'bad')}finally{b.disabled=false}};
 })();
