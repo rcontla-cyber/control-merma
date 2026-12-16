@@ -1006,29 +1006,45 @@ try{db&&db.auth.onAuthStateChange((evento)=>{if(evento==='PASSWORD_RECOVERY'){co
 .kColZona{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}.kColBarra{width:70%;max-width:34px;background:var(--acento);border-radius:6px 6px 2px 2px;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;transition:height .5s ease}.kColNJ{background:var(--ambarPunto);width:100%}
 .kLeyenda{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--suave2);margin-top:10px}.kLeyenda span{display:inline-flex;align-items:center;gap:6px}.kPunto{width:10px;height:10px;border-radius:3px;background:var(--acento);display:inline-block}.kPuntoNJ{background:var(--ambarPunto)}
 .kLinea{width:100%;height:auto;display:block;overflow:visible}.kTrazo{fill:none;stroke:var(--acento);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.kPto{fill:var(--superficie);stroke:var(--acento);stroke-width:2.5}.kPtoPico{fill:var(--ambarPunto);stroke:var(--superficie);stroke-width:2.5}.kProm{stroke:var(--linea3);stroke-width:1.5;stroke-dasharray:4 4}.kPromTxt{font-size:10.5px;fill:var(--suave)}.kEje{font-size:10.5px;fill:var(--suave)}.kPicoTxt{font-size:12px;font-weight:700;fill:var(--ambarTexto)}.kPicoNota{font-size:13px;color:var(--suave2);margin-top:6px;padding:10px 12px;background:var(--ambarFondo);border-radius:12px}.kPicoNota b{color:var(--ambarTexto)}
+.kCab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px}.kCab h3{margin:0}
+.kSeg{display:inline-flex;background:var(--chip);border-radius:10px;padding:3px;gap:2px;flex:none}.kSeg button{border:0;background:transparent;min-height:30px;padding:4px 11px;border-radius:8px;font-size:12.5px;color:var(--suave2)}.kSeg button.on{background:var(--superficie);color:var(--acento2);font-weight:600;box-shadow:var(--sombra)}.kSegUni{margin:4px 0 10px;flex-wrap:wrap}
+.kItem{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px;margin:0 -8px;width:calc(100% + 16px);border-radius:12px;color:inherit;font:inherit;cursor:pointer;transition:background .2s}.kItem:hover{background:var(--fondo)}.kItem.on{background:var(--acentoSuave);box-shadow:inset 0 0 0 1.5px var(--acento)}
+.kbarras{gap:4px!important}
+.kFiltros{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:10px 12px;background:var(--acentoSuave);border-radius:14px;position:sticky;top:6px;z-index:3;box-shadow:var(--sombra)}.kChip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;border-radius:16px;border:1px solid var(--acento);background:var(--superficie);color:var(--acento2);font-size:12.5px;font-weight:600}.kX{font-size:11px;opacity:.7}.kLimpiar{border:0;background:transparent;color:var(--suave2);text-decoration:underline;font-size:12.5px;min-height:32px;margin-left:auto}
+.kTile.kTexto strong{font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kPtoSel{fill:var(--acento2);stroke:var(--superficie);stroke-width:3}.kSelTxt{font-size:12px;font-weight:700;fill:var(--acento2)}.kHit{fill:transparent;cursor:pointer;outline:none}.kHit:focus-visible{stroke:var(--acento);stroke-width:2}
+.kCumple summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px}.kCumple summary::-webkit-details-marker{display:none}.kCumple summary h3{margin:0}.kCumple summary::after{content:'▾';position:absolute;right:18px;top:18px;color:var(--suave)}.kCumple{position:relative}.kCumple[open] summary{margin-bottom:10px}.kCumple[open] summary::after{content:'▴'}
+.kMas{margin:8px 0 0}body:has(#avisoPruebas) .kFiltros{top:62px}.kPuntoPico{background:var(--ambarPunto);border-radius:50%}.kRaya{width:16px;height:0;border-top:2px dashed var(--linea3);display:inline-block}
 .kSplit{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--chip)}.kSplitJ{background:var(--acento);transition:width .5s}.kSplitN{background:var(--ambarPunto);transition:width .5s}
 </style>
 <script>
-/* Indicadores (KPIs) para coordinadores. Solo administradores. Solo lectura: no modifica datos. */
+/* Indicadores (KPIs) para coordinadores. Solo administradores. Solo lectura: no modifica datos.
+   Interactivo: tocar un material, un motivo o un punto de la gráfica filtra toda la pantalla. */
 (function(){'use strict';
 const $=id=>document.getElementById(id);
 const esAdmin=()=>profile?.rol==='administrador';
 const fmt=(n,d=0)=>Number(n||0).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
-const pesos=n=>'$'+fmt(n,n>=1000?0:2);
+const pesos=n=>'$'+fmt(n,Math.abs(n)>=1000?0:2);
 const pct=(a,b)=>b?Math.round(a*100/b):0;
-const UNI={PZA:'pzas',MILL:'millares',MTS:'m',KGS:'kg'};
+const UNI={PZA:'pzas',MILL:'millares',MTS:'m',KGS:'kg'},UNIL={PZA:'Piezas',MILL:'Millares',MTS:'Metros',KGS:'Kilos'};
 const isoU=d=>d.toISOString().slice(0,10);
 const sumarDias=(f,n)=>{const d=new Date(f+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return isoU(d)};
 const lunes=f=>{const d=new Date(f+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return isoU(d)};
 const martes=f=>{const d=new Date(f+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()-2+7)%7));return isoU(d)};
 const fechaCorta=f=>new Date(f+'T12:00:00Z').toLocaleDateString('es-MX',{day:'numeric',month:'short',timeZone:'UTC'}).replace('.','');
-const diaLocal=ts=>{const v={};new Intl.DateTimeFormat('en-US',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ts)).forEach(x=>v[x.type]=x.value);return v.year+'-'+v.month+'-'+v.day};
+const diaSem=f=>new Date(f+'T12:00:00Z').toLocaleDateString('es-MX',{weekday:'short',timeZone:'UTC'}).replace('.','');
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-function tarjeta(titulo,nota){const c=el('div','card kpiCard');c.append(el('h3',null,titulo));if(nota)c.append(el('p','small kpiNota',nota));return c}
-function vacio(c,t){c.append(el('div','status',t||'Sin datos en este periodo.'));return c}
-/* Barra horizontal: etiqueta, valor y detalle */
-function barras(lista,max,opc={}){const box=el('div','kbarras');for(const x of lista){const f=el('div','kbarra');const top=el('div','kbarraTop');top.append(el('span','kbarraNom',x.nom),el('b',null,x.txt));const pista=el('div','kpista');const r=el('div','krelleno'+(x.tono?' '+x.tono:''));r.style.width=Math.max(2,Math.round((x.v||0)*100/(max||1)))+'%';pista.append(r);f.append(top,pista);if(x.sub)f.append(el('div','kbarraSub',x.sub));box.append(f)}return box}
-let ocupado=false,ultimo=null;
+function tarjeta(titulo,nota){const c=el('div','card kpiCard');const h=el('div','kCab');h.append(el('h3',null,titulo));c.append(h);if(nota)c.append(el('p','small kpiNota',nota));return c}
+function vacio(c,t){c.append(el('div','status',t||'Sin datos con estos filtros.'));return c}
+function selector(opciones,actual,alCambiar){const g=el('div','kSeg');g.setAttribute('role','group');for(const[v,t]of opciones){const b=el('button',v===actual?'on':'',t);b.type='button';b.setAttribute('aria-pressed',v===actual);b.onclick=()=>alCambiar(v);g.append(b)}return g}
+/* Fila tocable con barra */
+function fila(x,max,activa,alTocar){const b=el('button','kItem'+(activa?' on':''));b.type='button';b.setAttribute('aria-pressed',!!activa);
+  const top=el('div','kbarraTop');top.append(el('span','kbarraNom',x.nom),el('b',null,x.txt));const pista=el('div','kpista');const r=el('div','krelleno'+(x.tono?' '+x.tono:''));r.style.width=Math.max(2,Math.round((x.v||0)*100/(max||1)))+'%';pista.append(r);
+  b.append(top,pista);if(x.sub)b.append(el('div','kbarraSub',x.sub));b.onclick=alTocar;return b}
+let ocupado=false,D=null;
+const sel={mat:null,matNom:'',mot:null,ini:null,fin:null,per:''};
+const vista={mat:'pesos',uni:null,mot:'veces',escala:'semana',origen:'pesos'};
+function limpiarSel(){sel.mat=null;sel.mot=null;sel.ini=null;sel.fin=null}
 async function todas(tabla,cols,filtros){const out=[];for(let s=0;s<50000;s+=1000){let q=db.from(tabla).select(cols);for(const[k,op,v]of filtros)q=q[op](k,v);const r=await q.order('id',{ascending:true}).range(s,s+999);if(r.error)throw r.error;out.push(...r.data);if(r.data.length<1000)return out}throw Error('El periodo tiene demasiados registros. Reduce las fechas.')}
 async function costos(){try{const r=await db.from('costos_materiales').select('material_codigo,costo_unitario');if(r.error)return new Map();return new Map(r.data.map(x=>[x.material_codigo,Number(x.costo_unitario)]))}catch(e){return new Map()}}
 async function equipoSemana(s){try{const r=await db.rpc('inventario_estado_equipo',{p_semana:s});return r.error?[]:r.data}catch(e){return[]}}
@@ -1050,82 +1066,95 @@ async function cargar(){if(ocupado||!esAdmin())return;const a=$('kDesde').value,
       Promise.all(semanas.map(async s=>({s,eq:await equipoSemana(s)})))]);
     const nombres=new Map((nom.data||[]).map(x=>[x.id,x.nombre]));for(const w of inv)for(const x of w.eq)if(!nombres.has(x.usuario_id))nombres.set(x.usuario_id,x.nombre);
     const origenes=new Map([...(cr.data||[]),...(ar.data||[])].map(x=>[x.id,x.nombre]));
-    ultimo={a,b,movs,cierres,nombres,origenes,cost,inv,o};pintar(ultimo);
-    status('kMsg',movs.length?'Datos del '+fechaCorta(a)+' al '+fechaCorta(b)+'. Se excluyen registros de prueba.':'No hay merma registrada en este periodo.',movs.length?'good':'warn');
+    for(const m of movs){m._v=cost.has(m.material_codigo)?cost.get(m.material_codigo)*m.cantidad:null}
+    D={a,b,movs,cierres,nombres,origenes,cost,inv,o,hayCostos:cost.size>0};limpiarSel();vista.uni=null;render();
+    status('kMsg',movs.length?'Datos del '+fechaCorta(a)+' al '+fechaCorta(b)+'. Toca un material, un motivo o un punto de la gráfica para filtrar.':'No hay merma registrada en este periodo.',movs.length?'good':'warn');
   }catch(e){status('kMsg','No se pudieron calcular los indicadores: '+err(e),'bad')}finally{ocupado=false;box.classList.remove('kCargando')}}
-function pintar({a,b,movs,cierres,nombres,origenes,cost,inv,o}){const box=$('kContenido');box.replaceChildren();
-  const hoy=day();const nombre=id=>nombres.get(id)||'Usuario sin nombre';
-  const valor=m=>cost.has(m.material_codigo)?cost.get(m.material_codigo)*m.cantidad:null;
-  const conCosto=movs.filter(m=>valor(m)!==null),hayCostos=cost.size>0;
-  const totalPesos=conCosto.reduce((s,m)=>s+valor(m),0),noJust=movs.filter(m=>!m.justificada).length;
-  /* Cumplimiento de cierre: días con captura (antes de hoy) que quedaron cerrados */
-  const cerrados=new Set(cierres.map(c=>c.supervisor_id+'|'+c.fecha_merma));const dias=new Map();
-  for(const m of movs){if(m.fecha_merma>=hoy)continue;const k=m.supervisor_id+'|'+m.fecha_merma;dias.set(k,cerrados.has(k))}
-  const diasTot=dias.size,diasCer=[...dias.values()].filter(Boolean).length;
-  /* Tarjetas de resumen */
+function render(){if(!D)return;const y=scrollY;pintar();requestAnimationFrame(()=>scrollTo(0,y))}
+function pasa(m,ign){return (ign==='mat'||!sel.mat||m.material_codigo===sel.mat)&&(ign==='mot'||!sel.mot||m.motivo_descripcion===sel.mot)&&(ign==='per'||!sel.ini||(m.fecha_merma>=sel.ini&&m.fecha_merma<=sel.fin))}
+function pintar(){const box=$('kContenido');box.replaceChildren();const{movs,hayCostos,origenes,a,b,o}=D;
+  const ver=movs.filter(m=>pasa(m));const conCosto=ver.filter(m=>m._v!==null);const totalP=conCosto.reduce((s,m)=>s+m._v,0);
+  const usarP=hayCostos&&movs.filter(m=>m._v!==null).length>=movs.length*0.8;
+  /* Filtros activos */
+  if(sel.mat||sel.mot||sel.ini){const f=el('div','kFiltros');f.append(el('span','small','Filtrando:'));
+    const chip=(t,quitar)=>{const c=el('button','kChip');c.type='button';c.append(document.createTextNode(t),el('span','kX','✕'));c.setAttribute('aria-label','Quitar filtro '+t);c.onclick=()=>{quitar();render()};f.append(c)};
+    if(sel.mat)chip(sel.matNom,()=>{sel.mat=null});if(sel.mot)chip(sel.mot,()=>{sel.mot=null});if(sel.ini)chip(sel.per,()=>{sel.ini=sel.fin=null});
+    const t=el('button','kLimpiar','Quitar todo');t.type='button';t.onclick=()=>{limpiarSel();render()};f.append(t);box.append(f)}
+  /* Resumen */
+  const porMat=agrupar(ver,m=>m.material_codigo,m=>m.material_nombre||m.material_codigo);const porMot=agrupar(ver,m=>m.motivo_descripcion||'Sin motivo',m=>m.motivo_descripcion||'Sin motivo');
+  const matTop=[...porMat.values()].sort((x,y)=>usarP?y.p-x.p:y.n-x.n)[0];const motTop=[...porMot.values()].sort((x,y)=>y.n-x.n)[0];
+  const nj=ver.filter(m=>!m.justificada),njP=nj.filter(m=>m._v!==null).reduce((s,m)=>s+m._v,0);
   const res=el('div','kResumen');const tile=(t,v,s,tono)=>{const d=el('div','metric kTile'+(tono?' '+tono:''));d.append(el('span',null,t),el('strong',null,v));if(s)d.append(el('small',null,s));res.append(d)};
-  tile('Registros de merma',fmt(movs.length),movs.length?fmt(new Set(movs.map(m=>m.material_codigo)).size)+' materiales distintos':'');
-  tile('No justificada',pct(noJust,movs.length)+'%',fmt(noJust)+' registros',pct(noJust,movs.length)>=30?'kMal':'');
-  tile('Días cerrados',diasTot?pct(diasCer,diasTot)+'%':'—',diasTot?fmt(diasCer)+' de '+fmt(diasTot)+' días con captura':'Sin días para evaluar',diasTot&&pct(diasCer,diasTot)<90?'kMal':'');
-  tile('Merma en dinero',hayCostos?pesos(totalPesos):'Sin costos',hayCostos?(conCosto.length<movs.length?'Faltan costos de '+fmt(new Set(movs.filter(m=>valor(m)===null).map(m=>m.material_codigo)).size)+' materiales':'Todos los materiales con costo'):'Carga los costos para verlo');
+  tile('Merma en dinero',hayCostos?pesos(totalP):'Sin costos',hayCostos?(conCosto.length<ver.length?'Faltan costos de '+fmt(new Set(ver.filter(m=>m._v===null).map(m=>m.material_codigo)).size)+' materiales':fmt(new Set(ver.map(m=>m.material_codigo)).size)+' materiales'):'Carga los costos para verlo');
+  tile(usarP?'Material que más cuesta':'Material más mermado',matTop?matTop.nom:'—',matTop?(usarP?pesos(matTop.p)+' · '+pct(matTop.p,totalP)+'% del total':fmt(matTop.q)+' '+(UNI[matTop.u]||matTop.u)):'','kTexto');
+  tile('Motivo más repetido',motTop?motTop.nom:'—',motTop?fmt(motTop.n)+' veces · '+pct(motTop.n,ver.length)+'%':'','kTexto');
+  tile('No justificada',usarP?pct(njP,totalP)+'%':pct(nj.length,ver.length)+'%',usarP?pesos(njP)+' del total':fmt(nj.length)+' veces',(usarP?pct(njP,totalP):pct(nj.length,ver.length))>=30?'kMal':'');
   box.append(res);
-  /* Gráfica de puntos: qué semana mermamos más */
-  {const semP=new Map();for(let s=lunes(a);s<=b;s=sumarDias(s,7))semP.set(s,{n:0,p:0});for(const m of movs){const x=semP.get(lunes(m.fecha_merma));if(x){x.n++;const v=valor(m);if(v!==null)x.p+=v}}
-   const usaP=hayCostos&&conCosto.length>=movs.length*0.8;const pts=[...semP.entries()].map(([s,x])=>({s,v:usaP?x.p:x.n}));
-   const c=tarjeta('¿Qué semana mermamos más?',usaP?'Valor de la merma por semana, en pesos. El punto grande es la semana más alta.':'Registros de merma por semana. El punto grande es la semana más alta.');if(b>=lunes(day()))c.querySelector('.kpiNota').textContent+=' La última semana sigue en curso.';
-   if(!movs.length||pts.length<2)vacio(c,pts.length<2?'Elige un periodo de al menos dos semanas para ver la tendencia.':null);else{
-    const W=340,H=190,iz=8,de=8,ar=28,ab=30,max=Math.max(1,...pts.map(p=>p.v)),pico=pts.reduce((x,y)=>y.v>x.v?y:x),prom=pts.reduce((t,p)=>t+p.v,0)/pts.length;
-    const X=i=>iz+(W-iz-de)*(pts.length===1?.5:i/(pts.length-1)),Y=v=>ar+(H-ar-ab)*(1-v/max);const NS='http://www.w3.org/2000/svg';const mk=(t,at)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);return e};
-    const svg=mk('svg',{viewBox:'0 0 '+W+' '+H,class:'kLinea',role:'img','aria-label':'Merma por semana. Semana más alta: '+fechaCorta(pico.s)});
-    svg.append(mk('line',{x1:iz,x2:W-de,y1:Y(prom),y2:Y(prom),class:'kProm'}));const tp=mk('text',{x:W-de,y:Y(prom)-5,'text-anchor':'end',class:'kPromTxt'});tp.textContent='Promedio '+(usaP?pesos(prom):fmt(prom,0));svg.append(tp);
-    svg.append(mk('polyline',{points:pts.map((p,i)=>X(i)+','+Y(p.v)).join(' '),class:'kTrazo'}));
-    const paso=Math.ceil(pts.length/7);pts.forEach((p,i)=>{const esPico=p===pico;const cir=mk('circle',{cx:X(i),cy:Y(p.v),r:esPico?7:4.5,class:esPico?'kPtoPico':'kPto'});const ti=mk('title',{});ti.textContent='Semana del '+fechaCorta(p.s)+': '+(usaP?pesos(p.v):fmt(p.v)+' registros');cir.append(ti);svg.append(cir);
-      if(esPico){const t=mk('text',{x:Math.min(Math.max(X(i),40),W-40),y:Y(p.v)-12,'text-anchor':'middle',class:'kPicoTxt'});t.textContent=usaP?pesos(p.v):fmt(p.v);svg.append(t)}
-      if(i%paso===0||i===pts.length-1){const t=mk('text',{x:X(i),y:H-10,'text-anchor':i===0?'start':i===pts.length-1?'end':'middle',class:'kEje'});t.textContent=fechaCorta(p.s);svg.append(t)}});
-    c.append(svg);const nota=el('div','kPicoNota');nota.append(el('b',null,'Semana del '+fechaCorta(pico.s)),document.createTextNode(' fue la más alta: '+(usaP?pesos(pico.v):fmt(pico.v)+' registros')+(prom?', '+Math.round((pico.v/prom-1)*100)+'% arriba del promedio.':'.')));c.append(nota)}
-   box.append(c)}
-  /* 1. Cumplimiento del supervisor */
-  const sup=new Map();const S=id=>{if(!sup.has(id))sup.set(id,{id,dias:0,cer:0,post:0,tarde:0,regs:0,nj:0,invOk:0,invTarde:0,invNo:0,invTot:0});return sup.get(id)};
-  for(const[k,c]of dias){const s=S(k.split('|')[0]);s.dias++;if(c)s.cer++}
-  for(const m of movs){const s=S(m.supervisor_id);s.regs++;if(!m.justificada)s.nj++;if(m.posterior_al_cierre)s.post++;if(m.capturado_en&&diaLocal(m.capturado_en)>m.fecha_merma)s.tarde++}
-  for(const w of inv){const vencida=new Date()>new Date(w.s+'T10:00:00-07:00');for(const x of w.eq){if(x.rol==='administrador')continue;const s=S(x.usuario_id);if(x.estado==='entregado'){s.invTot++;if(x.tarde||new Date(x.entregado_en)>new Date(w.s+'T10:00:00-07:00'))s.invTarde++;else s.invOk++}else if(vencida){s.invTot++;s.invNo++}}}
-  const c1=tarjeta('Cumplimiento por supervisor','Cierre: días con merma capturada que el supervisor cerró (no cuenta hoy). Capturadas otro día: merma registrada un día después de que pasó. Inventario: entregas del martes antes de las 10 am.');
-  const lista=[...sup.values()].sort((x,y)=>((x.dias?pct(x.cer,x.dias):101)-(y.dias?pct(y.cer,y.dias):101))||nombre(x.id).localeCompare(nombre(y.id)));
-  if(!lista.length)vacio(c1);else{const t=el('div','kTabla');for(const s of lista){const fila=el('div','kFila');const p=s.dias?pct(s.cer,s.dias):null;
-    const izq=el('div','kFilaNom');izq.append(el('b',null,nombre(s.id)));
-    const det=[];if(s.dias)det.push('Cerró '+s.cer+' de '+s.dias+' días');if(s.post)det.push(s.post+' después del cierre');if(s.tarde)det.push(s.tarde+' capturadas otro día');if(s.invTot)det.push('Inventario: '+s.invOk+' a tiempo'+(s.invTarde?', '+s.invTarde+' tarde':'')+(s.invNo?', '+s.invNo+' sin entregar':''));
-    izq.append(el('span','small',det.join(' · ')||'Sin actividad en el periodo'));
-    const der=el('div','kSemaforo '+(p===null?'':p>=90?'kBien':p>=70?'kRegular':'kMal'),p===null?'—':p+'%');fila.append(izq,der);t.append(fila)}c1.append(t)}
-  box.append(c1);
-  /* 2. Qué se merma */
-  const porMat=new Map();for(const m of movs){let x=porMat.get(m.material_codigo);if(!x){x={nom:m.material_nombre||m.material_codigo,cod:m.material_codigo,u:m.unidad,n:0,q:0,p:0,cp:true};porMat.set(m.material_codigo,x)}x.n++;x.q+=m.cantidad;const v=valor(m);if(v===null)x.cp=false;else x.p+=v}
-  const ordenPesos=hayCostos&&conCosto.length>=movs.length*0.8;
-  const mats=[...porMat.values()].sort((x,y)=>ordenPesos?(y.p-x.p):(y.n-x.n||y.q-x.q)).slice(0,10);
-  const c2=tarjeta('Top 10 materiales con más merma',ordenPesos?'Ordenado por valor en pesos.':'Ordenado por número de registros. Al cargar costos se ordena por pesos.');
-  if(!mats.length)vacio(c2);else c2.append(barras(mats.map(x=>({nom:x.nom,v:ordenPesos?x.p:x.n,txt:ordenPesos?pesos(x.p):fmt(x.n)+' reg.',sub:x.cod+' · '+fmt(x.q)+' '+(UNI[x.u]||x.u)+(hayCostos&&x.cp&&!ordenPesos?' · '+pesos(x.p):'')})),ordenPesos?mats[0].p:mats[0].n));
-  box.append(c2);
-  if(!o){const porO=new Map();for(const m of movs){const k=m.area_id||m.cultivo_id;let x=porO.get(k);if(!x){x={nom:(m.area_id?'Área · ':'')+(origenes.get(k)||k),n:0,nj:0,p:0};porO.set(k,x)}x.n++;if(!m.justificada)x.nj++;const v=valor(m);if(v!==null)x.p+=v}
-    const ors=[...porO.values()].sort((x,y)=>y.n-x.n);const c3=tarjeta('Merma por cultivo y área');
-    if(!ors.length)vacio(c3);else c3.append(barras(ors.map(x=>({nom:x.nom,v:x.n,txt:fmt(x.n)+' reg.',sub:pct(x.nj,x.n)+'% no justificada'+(hayCostos?' · '+pesos(x.p):''),tono:pct(x.nj,x.n)>=30?'kMal':''})),ors[0].n));box.append(c3)}
-  /* Tendencia semanal */
-  const sem=new Map();for(let s=lunes(a);s<=b;s=sumarDias(s,7))sem.set(s,{n:0,nj:0});for(const m of movs){const x=sem.get(lunes(m.fecha_merma));if(x){x.n++;if(!m.justificada)x.nj++}}
-  const c4=tarjeta('Tendencia por semana','Registros por semana (lunes a domingo). La parte ámbar es la merma no justificada.');const semL=[...sem.entries()];const maxS=Math.max(1,...semL.map(([,x])=>x.n));
-  if(!movs.length)vacio(c4);else{const g=el('div','kColumnas');for(const[s,x]of semL){const col=el('div','kCol');const v=el('b',null,x.n?fmt(x.n):'');const zona=el('div','kColZona');const barra=el('div','kColBarra');barra.style.height=Math.round(x.n*100/maxS)+'%';const nj=el('div','kColNJ');nj.style.height=(x.n?Math.round(x.nj*100/x.n):0)+'%';barra.append(nj);zona.append(barra);col.append(v,zona,el('span',null,fechaCorta(s)));g.append(col)}c4.append(g);const ley=el('div','kLeyenda');const l1=el('span');l1.append(el('i','kPunto'),document.createTextNode('Justificada'));const l2=el('span');l2.append(el('i','kPunto kPuntoNJ'),document.createTextNode('No justificada'));ley.append(l1,l2);c4.append(ley)}
-  box.append(c4);
-  /* 3. Por qué se merma */
-  const c5=tarjeta('Justificada vs no justificada');if(!movs.length)vacio(c5);else{const pj=pct(movs.length-noJust,movs.length);const split=el('div','kSplit');const sj=el('div','kSplitJ');sj.style.width=pj+'%';const sn=el('div','kSplitN');sn.style.width=(100-pj)+'%';split.append(sj,sn);const ley=el('div','kLeyenda');const l1=el('span');l1.append(el('i','kPunto'),document.createTextNode('Justificada '+pj+'% ('+fmt(movs.length-noJust)+')'));const l2=el('span');l2.append(el('i','kPunto kPuntoNJ'),document.createTextNode('No justificada '+(100-pj)+'% ('+fmt(noJust)+')'));ley.append(l1,l2);c5.append(split,ley);
-    if(hayCostos){const pn=conCosto.filter(m=>!m.justificada).reduce((s,m)=>s+valor(m),0);c5.append(el('p','small','En dinero: '+pesos(totalPesos-pn)+' justificada y '+pesos(pn)+' no justificada.'))}}
-  box.append(c5);
-  const porMot=new Map();for(const m of movs){const k=m.motivo_descripcion||'Sin motivo';let x=porMot.get(k);if(!x){x={nom:k,n:0,j:m.justificada,p:0};porMot.set(k,x)}x.n++;const v=valor(m);if(v!==null)x.p+=v}
-  const mots=[...porMot.values()].sort((x,y)=>y.n-x.n).slice(0,8);const c6=tarjeta('Motivos más frecuentes','En ámbar los motivos no justificados.');
-  if(!mots.length)vacio(c6);else c6.append(barras(mots.map(x=>({nom:x.nom,v:x.n,txt:fmt(x.n)+' reg.',sub:(x.j?'Justificado':'No justificado')+' · '+pct(x.n,movs.length)+'% del total'+(hayCostos?' · '+pesos(x.p):''),tono:x.j?'':'kAmbar'})),mots[0].n));
-  box.append(c6);
-  const njSup=[...sup.values()].filter(s=>s.nj).sort((x,y)=>y.nj-x.nj);const c7=tarjeta('Merma no justificada por supervisor','Ayuda a ver dónde enfocar capacitación o seguimiento.');
-  if(!njSup.length)vacio(c7,'No hay merma no justificada en este periodo.');else c7.append(barras(njSup.map(s=>({nom:nombre(s.id),v:s.nj,txt:fmt(s.nj)+' reg.',sub:pct(s.nj,s.regs)+'% de sus registros','tono':'kAmbar'})),njSup[0].nj));
-  box.append(c7);
-  /* 4. Dinero */
-  if(!hayCostos){const c8=tarjeta('Merma en dinero');c8.append(el('div','status warn','Todavía no hay costos de materiales cargados. Cuando se carguen, aquí verás el valor de la merma y los materiales que más dinero pierden.'));box.append(c8)}
+  box.append(cuando(usarP));box.append(queMerma(ver,porMat,totalP,usarP));box.append(porque(ver,porMot,totalP,usarP));
+  if(!o)box.append(donde(ver,usarP,totalP));
+  box.append(cumplimiento());
 }
+function agrupar(lista,clave,nombre){const g=new Map();for(const m of lista){const k=clave(m);let x=g.get(k);if(!x){x={k,nom:nombre(m),u:m.unidad,n:0,q:0,p:0,sinP:0,just:m.justificada,mots:new Map(),mats:new Map()};g.set(k,x)}x.n++;x.q+=m.cantidad;if(m._v===null)x.sinP++;else x.p+=m._v;const mo=m.motivo_descripcion||'Sin motivo';x.mots.set(mo,(x.mots.get(mo)||0)+1);const ma=m.material_nombre||m.material_codigo;x.mats.set(ma,(x.mats.get(ma)||0)+(m._v??0))}return g}
+const mayor=mp=>[...mp.entries()].sort((x,y)=>y[1]-x[1])[0]?.[0];
+/* ¿Cuándo nos cuesta más? */
+function cuando(usarP){const{a,b}=D;const base=D.movs.filter(m=>pasa(m,'per'));const dia=vista.escala==='dia';
+  const c=tarjeta('¿Cuándo nos cuesta más?');c.querySelector('.kCab').append(selector([['semana','Semana'],['dia','Día']],vista.escala,v=>{vista.escala=v;sel.ini=sel.fin=null;render()}));
+  c.append(el('p','small kpiNota',(usarP?'Valor de la merma':'Cantidad de veces que se registró merma')+(dia?' por día.':' por semana (lunes a domingo).')+' Toca un punto para ver solo ese periodo.'+(b>=(dia?day():lunes(day()))?' El último periodo sigue en curso.':'')));
+  const pts=[];if(dia){for(let s=a;s<=b;s=sumarDias(s,1))pts.push({s,f:s,v:0,n:0})}else{for(let s=lunes(a);s<=b;s=sumarDias(s,7))pts.push({s,f:sumarDias(s,6),v:0,n:0})}
+  const idx=new Map(pts.map((p,i)=>[p.s,i]));for(const m of base){const i=idx.get(dia?m.fecha_merma:lunes(m.fecha_merma));if(i!=null){pts[i].n++;pts[i].v+=usarP?(m._v||0):1}}
+  if(!base.length||pts.length<2)return vacio(c,pts.length<2?'Elige un periodo más largo para ver la tendencia.':null);
+  const W=340,H=200,iz=10,de=10,ar=30,ab=30,max=Math.max(1,...pts.map(p=>p.v)),pico=pts.reduce((x,y)=>y.v>x.v?y:x),prom=pts.reduce((t,p)=>t+p.v,0)/pts.length;
+  const X=i=>iz+(W-iz-de)*(i/(pts.length-1)),Y=v=>ar+(H-ar-ab)*(1-v/max);const NS='http://www.w3.org/2000/svg';const mk=(t,at)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);return e};
+  const etiqueta=p=>dia?diaSem(p.s)+' '+fechaCorta(p.s):'Semana del '+fechaCorta(p.s);const valTxt=v=>usarP?pesos(v):fmt(v)+' veces';
+  const svg=mk('svg',{viewBox:'0 0 '+W+' '+H,class:'kLinea',role:'img','aria-label':'Merma por '+(dia?'día':'semana')+'. Más alta: '+etiqueta(pico)});
+  svg.append(mk('line',{x1:iz,x2:W-de,y1:Y(prom),y2:Y(prom),class:'kProm'}));
+  svg.append(mk('polyline',{points:pts.map((p,i)=>X(i)+','+Y(p.v)).join(' '),class:'kTrazo'}));
+  const hits=[];const paso=Math.ceil(pts.length/(dia?6:7));const r=dia&&pts.length>40?2.5:4.5;
+  pts.forEach((p,i)=>{const elegido=sel.ini===p.s;const esPico=p===pico;
+    svg.append(mk('circle',{cx:X(i),cy:Y(p.v),r:elegido?8:esPico?7:r,class:elegido?'kPtoSel':esPico?'kPtoPico':'kPto'}));
+    const hit=mk('circle',{cx:X(i),cy:Y(p.v),r:Math.max(10,(W/pts.length)/2),class:'kHit',tabindex:0,role:'button','aria-label':etiqueta(p)+': '+valTxt(p.v)});const ti=mk('title',{});ti.textContent=etiqueta(p)+': '+valTxt(p.v);hit.append(ti);hits.push(hit);
+    const tocar=()=>{if(sel.ini===p.s){sel.ini=sel.fin=null}else{sel.ini=p.s;sel.fin=p.f;sel.per=dia?diaSem(p.s)+' '+fechaCorta(p.s):'Sem. '+fechaCorta(p.s)}render()};hit.addEventListener('click',tocar);hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tocar()}});
+    if(esPico&&!elegido){const t=mk('text',{x:Math.min(Math.max(X(i),40),W-40),y:Y(p.v)-12,'text-anchor':'middle',class:'kPicoTxt'});t.textContent=usarP?pesos(p.v):fmt(p.v);svg.append(t)}
+    if(elegido){const t=mk('text',{x:Math.min(Math.max(X(i),40),W-40),y:Y(p.v)-13,'text-anchor':'middle',class:'kSelTxt'});t.textContent=usarP?pesos(p.v):fmt(p.v);svg.append(t)}
+    if((i%paso===0&&pts.length-1-i>=paso*0.6)||i===pts.length-1){const t=mk('text',{x:X(i),y:H-10,'text-anchor':i===0?'start':i===pts.length-1?'end':'middle',class:'kEje'});t.textContent=fechaCorta(p.s);svg.append(t)}});
+  hits.forEach(h=>svg.append(h));
+  c.append(svg);const ley=el('div','kLeyenda');const l1=el('span');l1.append(el('i','kPunto kPuntoPico'),document.createTextNode('Más alto'));const l2=el('span');l2.append(el('i','kRaya'),document.createTextNode('Promedio '+(usarP?pesos(prom):fmt(prom,0))));ley.append(l1,l2);c.append(ley);const nota=el('div','kPicoNota');nota.append(el('b',null,etiqueta(pico)),document.createTextNode(' fue '+(dia?'el día':'la semana')+' más '+(dia?'alto':'alta')+': '+valTxt(pico.v)+(prom?', '+Math.round((pico.v/prom-1)*100)+'% arriba del promedio.':'.')));c.append(nota);return c}
+/* ¿Qué estamos mermando? */
+function queMerma(ver,porMat,totalP,usarP){const modo=usarP?vista.mat:'cantidad';
+  const c=tarjeta('¿Qué estamos mermando?');if(D.hayCostos)c.querySelector('.kCab').append(selector([['pesos','Dinero'],['cantidad','Cantidad']],modo,v=>{vista.mat=v;render()}));
+  let lista=[...porMat.values()];
+  if(modo==='cantidad'){const unis=[...new Set(lista.map(x=>x.u))];if(!unis.includes(vista.uni))vista.uni=unis.sort((x,y)=>lista.filter(z=>z.u===y).length-lista.filter(z=>z.u===x).length)[0];
+    if(unis.length>1){const g=selector(unis.map(u=>[u,UNIL[u]||u]),vista.uni,v=>{vista.uni=v;render()});g.classList.add('kSegUni');c.append(g)}
+    lista=lista.filter(x=>x.u===vista.uni).sort((x,y)=>y.q-x.q)}else lista.sort((x,y)=>y.p-x.p);
+  c.append(el('p','small kpiNota',modo==='pesos'?'Ordenado por lo que cuesta. Toca un material para ver cuándo y por qué se merma.':'Ordenado por cantidad mermada'+(D.hayCostos?'. Compara con "Dinero": lo que más se merma no siempre es lo que más cuesta.':'. Toca un material para filtrar.')));
+  if(!lista.length)return vacio(c);const top=lista.slice(0,10);const max=modo==='pesos'?top[0].p:top[0].q;const box=el('div','kbarras');
+  for(const x of top){const cu=D.cost.get(x.k);const sub=[x.k,fmt(x.q)+' '+(UNI[x.u]||x.u)];if(modo==='cantidad'&&D.hayCostos&&!x.sinP)sub.push(pesos(x.p));if(modo==='pesos'&&cu!=null)sub.push(pesos(cu)+' c/u');sub.push('Motivo: '+mayor(x.mots));
+    box.append(fila({nom:x.nom,v:modo==='pesos'?x.p:x.q,txt:modo==='pesos'?pesos(x.p):fmt(x.q)+' '+(UNI[x.u]||x.u),sub:sub.join(' · ')},max,sel.mat===x.k,()=>{if(sel.mat===x.k)sel.mat=null;else{sel.mat=x.k;sel.matNom=x.nom.length>28?x.nom.slice(0,27)+'…':x.nom}render()}))}
+  c.append(box);if(lista.length>10)c.append(el('p','small kMas','Y '+(lista.length-10)+' materiales más con menor '+(modo==='pesos'?'costo':'cantidad')+'.'));return c}
+/* ¿Por qué se merma? */
+function porque(ver,porMot,totalP,usarP){const modo=usarP?vista.mot:'veces';
+  const c=tarjeta('¿Por qué se merma?');if(D.hayCostos)c.querySelector('.kCab').append(selector([['veces','Veces'],['pesos','Dinero']],modo,v=>{vista.mot=v;render()}));
+  c.append(el('p','small kpiNota','Motivos '+(modo==='veces'?'que más se repiten':'que más dinero cuestan')+'. En ámbar los no justificados. Toca uno para filtrar.'));
+  const lista=[...porMot.values()].sort((x,y)=>modo==='veces'?y.n-x.n:y.p-x.p).slice(0,8);if(!lista.length)return vacio(c);const max=modo==='veces'?lista[0].n:lista[0].p;const box=el('div','kbarras');
+  for(const x of lista){const sub=[(x.just?'Justificado':'No justificado'),pct(x.n,ver.length)+'% de las veces'];if(usarP&&modo==='veces')sub.push(pesos(x.p));if(modo==='pesos')sub.push(fmt(x.n)+' veces');const mm=mayor(x.mats);if(mm&&!sel.mat)sub.push('Sobre todo: '+(mm.length>30?mm.slice(0,29)+'…':mm));
+    box.append(fila({nom:x.nom,v:modo==='veces'?x.n:x.p,txt:modo==='veces'?fmt(x.n)+' veces':pesos(x.p),sub:sub.join(' · '),tono:x.just?'':'kAmbar'},max,sel.mot===x.k,()=>{sel.mot=sel.mot===x.k?null:x.k;render()}))}
+  c.append(box);return c}
+/* ¿Dónde? */
+function donde(ver,usarP,totalP){const g=new Map();for(const m of ver){const k=m.area_id||m.cultivo_id;let x=g.get(k);if(!x){x={k,tipo:m.area_id?'area':'cultivo',nom:(m.area_id?'Área · ':'')+(D.origenes.get(k)||k),n:0,p:0};g.set(k,x)}x.n++;x.p+=m._v||0}
+  const lista=[...g.values()].sort((x,y)=>usarP?y.p-x.p:y.n-x.n);const c=tarjeta('¿Dónde se merma?','Toca un cultivo o área para ver solo ese.');if(!lista.length)return vacio(c);const max=usarP?lista[0].p:lista[0].n;const box=el('div','kbarras');
+  for(const x of lista)box.append(fila({nom:x.nom,v:usarP?x.p:x.n,txt:usarP?pesos(x.p):fmt(x.n)+' veces',sub:usarP?pct(x.p,totalP)+'% del dinero':pct(x.n,ver.length)+'% de las veces'},max,false,()=>{$('kOrigen').value=x.tipo+':'+x.k;cargar()}));c.append(box);return c}
+/* Cumplimiento: cierres e inventario (no depende de los filtros de material/motivo) */
+function cumplimiento(){const{movs,cierres,nombres,inv}=D;const hoy=day();const nombre=id=>nombres.get(id)||'Usuario sin nombre';
+  const cerrados=new Set(cierres.map(c=>c.supervisor_id+'|'+c.fecha_merma));const sup=new Map();const S=id=>{if(!sup.has(id))sup.set(id,{id,dias:0,cer:0,ok:0,tarde:0,no:0});return sup.get(id)};
+  const dias=new Map();for(const m of movs){if(m.fecha_merma>=hoy)continue;dias.set(m.supervisor_id+'|'+m.fecha_merma,cerrados.has(m.supervisor_id+'|'+m.fecha_merma))}for(const[k,cer]of dias){const s=S(k.split('|')[0]);s.dias++;if(cer)s.cer++}
+  for(const w of inv){const lim=new Date(w.s+'T10:00:00-07:00'),venc=new Date()>lim;for(const x of w.eq){if(x.rol==='administrador')continue;const s=S(x.usuario_id);if(x.estado==='entregado'){if(x.tarde||new Date(x.entregado_en)>lim)s.tarde++;else s.ok++}else if(venc)s.no++}}
+  const det=el('details','card kpiCard kCumple');const sm=el('summary');const totD=[...sup.values()].reduce((t,s)=>t+s.dias,0),totC=[...sup.values()].reduce((t,s)=>t+s.cer,0);
+  sm.append(el('h3',null,'Cumplimiento de supervisores'),el('span','small',(totD?pct(totC,totD)+'% de días cerrados':'Sin días para evaluar')+' · toca para ver'));det.append(sm);
+  det.append(el('p','small kpiNota','Cierre: días con merma capturada que se cerraron (no cuenta hoy). Inventario: entrega del martes antes de las 10 am.'));
+  const lista=[...sup.values()].filter(s=>s.dias||s.ok||s.tarde||s.no).sort((x,y)=>((x.dias?pct(x.cer,x.dias):101)-(y.dias?pct(y.cer,y.dias):101))||nombre(x.id).localeCompare(nombre(y.id)));
+  if(!lista.length)return vacio(det);const t=el('div','kTabla');for(const s of lista){const f=el('div','kFila');const p=s.dias?pct(s.cer,s.dias):null;const iz=el('div','kFilaNom');iz.append(el('b',null,nombre(s.id)));
+    const d=[];if(s.dias)d.push('Cerró '+s.cer+' de '+s.dias+(s.dias===1?' día':' días'));if(s.ok||s.tarde||s.no)d.push('Inventario: '+[s.ok?s.ok+' a tiempo':'',s.tarde?s.tarde+' tarde':'',s.no?s.no+' sin entregar':''].filter(Boolean).join(', '));iz.append(el('span','small',d.join(' · ')));
+    f.append(iz,el('div','kSemaforo '+(p===null?'':p>=90?'kBien':p>=70?'kRegular':'kMal'),p===null?'—':p+'%'));t.append(f)}det.append(t);return det}
 /* Eventos */
 $('kRapidos').addEventListener('click',e=>{const bt=e.target.closest('button[data-r]');if(bt)rango(bt.dataset.r==='mes'?'mes':Number(bt.dataset.r))});
 $('kAplicar').onclick=()=>{document.querySelectorAll('#kRapidos button').forEach(b=>b.classList.remove('on'));cargar()};
