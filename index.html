@@ -1235,12 +1235,11 @@ function pintarLista(){const box=$('solLista');box.replaceChildren();
   for(const x of items){const f=document.createElement('div');f.className='solItem';const i=document.createElement('div');const b=document.createElement('b');b.textContent=x.material_codigo+' · '+Number(x.cantidad).toLocaleString('es-MX')+' '+(UNI[x.unidad]||x.unidad);const s=document.createElement('span');s.className='small';s.textContent=x.material_nombre;i.append(b,s);
     const q=document.createElement('button');q.type='button';q.className='solQuitar';q.textContent='Quitar';q.setAttribute('aria-label','Quitar '+x.material_codigo);q.onclick=()=>{items=items.filter(y=>y!==x);guardarLocal();pintarLista()};f.append(i,q);box.append(f)}
   $('solVacio').classList.toggle('hidden',items.length>0);$('solEnviar').disabled=enviando||!items.length;$('solEnviar').textContent=items.length?'Guardar y enviar por WhatsApp ('+items.length+')':'Guardar y enviar por WhatsApp'}
-function nombreBonito(n){return String(n||'').toLowerCase().split(/\s+/).map(w=>/\d/.test(w)||w.length<=2?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' ')}
-function textoWA(r,lista,nota){const f=new Date(r.fecha+'T12:00:00Z').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).replace('.','');const fc=f.charAt(0).toUpperCase()+f.slice(1);
-  const turno=r.turno==='segunda'?' · 2ª':'';
-  const l=['📦 *SOLICITUD DE MATERIAL*','Folio *'+r.folio+'*'+turno,'👤 '+(profile?.nombre||''),'🕙 '+fc+' · '+r.hora,'───────────────'];
-  lista.forEach((x,i)=>{l.push('*'+(i+1)+'.* '+x.material_codigo+' — *'+Number(x.cantidad).toLocaleString('es-MX')+' '+(UNI[x.unidad]||x.unidad)+'*');l.push('      '+nombreBonito(x.material_nombre));if(i<lista.length-1)l.push('')});
-  l.push('───────────────');if(nota)l.push('📝 '+nota);l.push(lista.length+(lista.length===1?' material':' materiales'));return l.join('\n')}
+function textoWA(r,lista,nota){const f=new Date(r.fecha+'T12:00:00Z').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).replace('.','');
+  const turno=r.turno==='primera'?'1ª solicitud':r.turno==='segunda'?'2ª solicitud':'Fuera de horario';
+  const l=['*Solicitud de material* · '+r.folio,'','Solicita: '+(profile?.nombre||''),f+' · '+r.hora+' · '+turno,''];
+  lista.forEach(x=>{l.push('• '+x.material_codigo+' · '+x.material_nombre+' — *'+Number(x.cantidad).toLocaleString('es-MX')+' '+(UNI[x.unidad]||x.unidad)+'*');l.push('')});
+  if(nota)l.push('Nota: '+nota);else l.pop();return l.join('\n')}
 function abrirWA(txt){const url='https://wa.me/?text='+encodeURIComponent(txt);const w=window.open(url,'_blank');if(!w)location.href=url}
 async function enviar(){if(enviando||!items.length)return;if(!online()){status('solMsg','Necesitas internet para guardar la solicitud. Tu lista se queda en este teléfono.','bad');return}
   enviando=true;pintarLista();status('solMsg','Guardando solicitud…');
