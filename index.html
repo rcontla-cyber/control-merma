@@ -331,7 +331,7 @@ const err=e=>e?.message||String(e);
 const online=()=>navigator.onLine;
 function day(){const vals={};new Intl.DateTimeFormat('en-US',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).forEach(x=>vals[x.type]=x.value);return `${vals.year}-${vals.month}-${vals.day}`}
 function daysAgo(n){const x=new Date(day()+'T12:00:00Z');x.setUTCDate(x.getUTCDate()-n);return x.toISOString().slice(0,10)}
-function validDate(d){return !!d&&d>=daysAgo(7)&&d<=day()}
+function validDate(d){return !!d&&d>=daysAgo(14)&&d<=day()}
 function opt(sel,id,label){const e=document.createElement('option');e.value=id;e.textContent=label;sel.append(e)}
 function t(el,text){el.textContent=String(text??'')}
 function itemBox(target,title,lines,badge,cls){const box=document.createElement('div');box.className='item';const row=document.createElement('div');row.className='row';const bold=document.createElement('strong');t(bold,title);row.append(bold);if(badge){const b=document.createElement('span');b.className='pill '+cls;t(b,badge);row.append(b)}box.append(row);for(const line of lines){const p=document.createElement('div');p.className='small';t(p,line);box.append(p)}target.append(box)}
@@ -343,7 +343,7 @@ const get=id=>transaction('readonly',s=>s.get(id));
 const forUser=async()=>user?(await getAll()).filter(x=>x.userId===user.id):[];
 function refreshConnection(){t($('conectividad'),online()?'● Conexión disponible':'● Sin conexión');$('conectividad').style.color=online()?'var(--acento)':'var(--ambarTexto)'}
 function initClient(){if(!window.supabase)throw Error('No se cargó la biblioteca Supabase. Abre la app con internet después de instalarla.');const key=DEFAULT_PUBLISHABLE_KEY;if(!key){configureKeyUI();throw Error('Configura la clave pública de Supabase una sola vez en este dispositivo.');}db=window.supabase.createClient(SUPABASE_URL,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}
-function setIdentity(u,p){user=u;profile=p;selected=null;catalogs=null;t($('userName'),p.nombre+' · '+p.rol);t($('cuenta'),p.nombre);$('login').classList.add('hidden');$('app').classList.remove('hidden');$('nav').classList.remove('hidden');$('date').value=day();$('closeDate').value=day();for(const id of ['date','closeDate']){$(id).min=daysAgo(7);$(id).max=day()}const canCapture=['supervisor','administrador','preempaque'].includes(p.rol);$('navCapture').classList.toggle('hidden',!canCapture);$('navRecords').classList.toggle('hidden',!canCapture);$('navClose').classList.toggle('hidden',!canCapture);$('navInventory').classList.toggle('hidden',!canCapture);$('navPrepack').classList.toggle('hidden',!['preempaque','administrador'].includes(p.rol));$('navUsers').classList.toggle('hidden',p.rol!=='administrador');$('navKpis').classList.toggle('hidden',p.rol!=='administrador');if(canCapture){renderCatalogs();restoreBatch();tab(p.rol==='preempaque'?'prepack':'capture')}else tab('prepack')}
+function setIdentity(u,p){user=u;profile=p;selected=null;catalogs=null;t($('userName'),p.nombre+' · '+p.rol);t($('cuenta'),p.nombre);$('login').classList.add('hidden');$('app').classList.remove('hidden');$('nav').classList.remove('hidden');$('date').value=day();$('closeDate').value=day();for(const id of ['date','closeDate']){$(id).min=daysAgo(14);$(id).max=day()}const canCapture=['supervisor','administrador','preempaque'].includes(p.rol);$('navCapture').classList.toggle('hidden',!canCapture);$('navRecords').classList.toggle('hidden',!canCapture);$('navClose').classList.toggle('hidden',!canCapture);$('navInventory').classList.toggle('hidden',!canCapture);$('navPrepack').classList.toggle('hidden',!['preempaque','administrador'].includes(p.rol));$('navUsers').classList.toggle('hidden',p.rol!=='administrador');$('navKpis').classList.toggle('hidden',p.rol!=='administrador');if(canCapture){renderCatalogs();restoreBatch();tab(p.rol==='preempaque'?'prepack':'capture')}else tab('prepack')}
 async function login(){if(!online()){status('loginMsg','Debes tener internet para iniciar sesión.','bad');return}$('loginBtn').disabled=true;try{initClient();const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});if(error)throw error;const r=await db.from('perfiles').select('nombre,rol,activo').eq('id',data.user.id).single();if(r.error)throw r.error;if(!r.data?.activo||r.data.rol!=='administrador')throw Error('Esta pantalla es exclusiva para administradores.');localStorage.setItem(keyKey,$('key').value.trim()||localStorage.getItem(keyKey)||'');$('pass').value='';setIdentity(data.user,r.data);await fetchCatalogs();}catch(e){status('loginMsg',err(e),'bad');if(db)try{await db.auth.signOut()}catch{}}finally{$('loginBtn').disabled=false}}
 function configureKeyUI(){$('key').value=DEFAULT_PUBLISHABLE_KEY;$('configKey').classList.add('hidden');$('changeKey').classList.add('hidden')}
 async function restore(){
@@ -1070,7 +1070,7 @@ async function cargar(){if(ocupado||!esAdmin())return;const a=$('kDesde').value,
     const inicioInv=await inicioInventario();const semanas=[];for(let s=martes(a<inicioInv?inicioInv:a);s<=b;s=sumarDias(s,7))if(s>=inicioInv)semanas.push(s);
     const [movs,cierres,nom,cr,ar,cost,inv]=await Promise.all([
       todas('movimientos_merma','id,supervisor_id,fecha_merma,cultivo_id,area_id,material_codigo,material_nombre,cantidad,unidad,motivo_descripcion,justificada,posterior_al_cierre,capturado_en',filtros),
-      todas('cierres_diarios','id,supervisor_id,fecha_merma',[['fecha_merma','gte',a],['fecha_merma','lte',b]]),
+      todas('cierres_diarios','id,supervisor_id,fecha_merma,confirmado_en',[['fecha_merma','gte',sumarDias(a,-6)],['fecha_merma','lte',b]]),
       db.rpc('nombres_supervisores_reporte'),db.from('cultivos').select('id,nombre'),db.from('areas_merma').select('id,nombre'),costos(),
       Promise.all(semanas.map(async s=>({s,eq:await equipoSemana(s)})))]);
     const nombres=new Map((nom.data||[]).map(x=>[x.id,x.nombre]));for(const w of inv)for(const x of w.eq)if(!nombres.has(x.usuario_id))nombres.set(x.usuario_id,x.nombre);
@@ -1108,8 +1108,8 @@ function pintar(){const box=$('kContenido');box.replaceChildren();const{movs,hay
 function agrupar(lista,clave,nombre){const g=new Map();for(const m of lista){const k=clave(m);let x=g.get(k);if(!x){x={k,nom:nombre(m),u:m.unidad,n:0,q:0,p:0,sinP:0,just:m.justificada,mots:new Map(),mats:new Map()};g.set(k,x)}x.n++;x.q+=m.cantidad;if(m._v===null)x.sinP++;else x.p+=m._v;const mo=m.motivo_descripcion||'Sin motivo';x.mots.set(mo,(x.mots.get(mo)||0)+1);const ma=m.material_nombre||m.material_codigo;x.mats.set(ma,(x.mats.get(ma)||0)+(m._v??0))}return g}
 const mayor=mp=>[...mp.entries()].sort((x,y)=>y[1]-x[1])[0]?.[0];
 /* ¿Cuándo nos cuesta más? */
-function cuando(usarP){const{a,b}=D;const base=D.movs.filter(m=>pasa(m,'per'));const dia=vista.escala==='dia';
-  const c=tarjeta('¿Cuándo nos cuesta más?');c.querySelector('.kCab').append(selector([['semana','Semana'],['dia','Día']],vista.escala,v=>{vista.escala=v;sel.ini=sel.fin=null;render()}));
+function cuando(usarP){const{a,b}=D;const base=D.movs.filter(m=>pasa(m,'per'));const dia=false;
+  const c=tarjeta('¿Cuándo nos cuesta más?');
   c.append(el('p','small kpiNota',(usarP?'Costo de la merma':'Veces que se registró merma')+(dia?' por día.':' por semana (lunes a domingo).')+' Toca un punto para ver solo ese periodo.'+(b>=(dia?day():lunes(day()))?' El último periodo sigue en curso.':'')));
   const pts=[];if(dia){for(let s=a;s<=b;s=sumarDias(s,1))pts.push({s,f:s,v:0,n:0})}else{for(let s=lunes(a);s<=b;s=sumarDias(s,7))pts.push({s,f:sumarDias(s,6),v:0,n:0})}
   const idx=new Map(pts.map((p,i)=>[p.s,i]));for(const m of base){const i=idx.get(dia?m.fecha_merma:lunes(m.fecha_merma));if(i!=null){pts[i].n++;pts[i].v+=usarP?(m._v||0):1}}
@@ -1164,16 +1164,18 @@ function solicitudesCard(){const{sols,nombres}=D;const nombre=id=>nombres.get(id
   for(const x of [...sup.values()].sort((p,q)=>(q.por_omision+q.fuera_de_horario)-(p.por_omision+p.fuera_de_horario)||nombre(p.id).localeCompare(nombre(q.id)))){const f=el('div','kFila');const iz=el('div','kFilaNom');iz.append(el('b',null,nombre(x.id)),el('span','small',x.n+(x.n===1?' solicitud':' solicitudes')+' · '+([x.por_omision?x.por_omision+' por omisión':'',x.fuera_de_horario?x.fuera_de_horario+' fuera de horario':''].filter(Boolean).join(' · ')||'todas a tiempo')));const p=pct(x.a_tiempo,x.n);f.append(iz,el('div','kSemaforo '+(p>=90?'kBien':p>=70?'kRegular':'kMal'),p+'%'));t.append(f)}
   c.append(t);return c}
 /* Cumplimiento: cierres e inventario (no depende de los filtros de material/motivo) */
-function cumplimiento(){const{movs,cierres,nombres,inv}=D;const hoy=day();const nombre=id=>nombres.get(id)||'Usuario sin nombre';
-  const cerrados=new Set(cierres.map(c=>c.supervisor_id+'|'+c.fecha_merma));const sup=new Map();const S=id=>{if(!sup.has(id))sup.set(id,{id,dias:0,cer:0,ok:0,tarde:0,no:0});return sup.get(id)};
-  const dias=new Map();for(const m of movs){if(m.fecha_merma>=hoy)continue;dias.set(m.supervisor_id+'|'+m.fecha_merma,cerrados.has(m.supervisor_id+'|'+m.fecha_merma))}for(const[k,cer]of dias){const s=S(k.split('|')[0]);s.dias++;if(cer)s.cer++}
-  for(const w of inv){const lim=new Date(w.s+'T10:00:00-07:00'),venc=new Date()>lim;for(const x of w.eq){if(x.rol==='administrador')continue;const s=S(x.usuario_id);if(x.estado==='entregado'){if(x.tarde||new Date(x.entregado_en)>lim)s.tarde++;else s.ok++}else if(venc)s.no++}}
-  const det=el('details','card kpiCard kCumple');const sm=el('summary');const totD=[...sup.values()].reduce((t,s)=>t+s.dias,0),totC=[...sup.values()].reduce((t,s)=>t+s.cer,0);
-  sm.append(el('h3',null,'Cumplimiento de supervisores'),el('span','small',(totD?pct(totC,totD)+'% de días cerrados':'Sin días para evaluar')+' · toca para ver'));det.append(sm);
-  det.append(el('p','small kpiNota','Cierre: días con merma capturada que se cerraron (no cuenta hoy). Inventario: entrega del martes antes de las 10 am.'));
-  const lista=[...sup.values()].filter(s=>s.dias||s.ok||s.tarde||s.no).sort((x,y)=>((x.dias?pct(x.cer,x.dias):101)-(y.dias?pct(y.cer,y.dias):101))||nombre(x.id).localeCompare(nombre(y.id)));
-  if(!lista.length)return vacio(det);const t=el('div','kTabla');for(const s of lista){const f=el('div','kFila');const p=s.dias?pct(s.cer,s.dias):null;const iz=el('div','kFilaNom');iz.append(el('b',null,nombre(s.id)));
-    const d=[];if(s.dias)d.push('Cerró '+s.cer+' de '+s.dias+(s.dias===1?' día':' días'));if(s.ok||s.tarde||s.no)d.push('Inventario: '+[s.ok?s.ok+' a tiempo':'',s.tarde?s.tarde+' tarde':'',s.no?s.no+' sin entregar':''].filter(Boolean).join(', '));iz.append(el('span','small',d.join(' · ')));
+function cumplimiento(){const{movs,cierres,nombres,inv}=D;const hoy=day();const nombre=id=>nombres.get(id)||'Usuario sin nombre';const lunHoy=lunes(hoy);
+  const sup=new Map();const S=id=>{if(!sup.has(id))sup.set(id,{id,sem:0,ok:0,ret:0,sin:0,iok:0,itarde:0,ino:0});return sup.get(id)};
+  const semanas=new Map();for(const m of movs){const L=lunes(m.fecha_merma);if(L>=lunHoy)continue;semanas.set(m.supervisor_id+'|'+L,true)}
+  for(const k of semanas.keys()){const[id,L]=k.split('|');const fin=sumarDias(L,6);const cs=cierres.filter(c=>c.supervisor_id===id&&c.fecha_merma>=L&&c.fecha_merma<=fin);const lim=new Date(sumarDias(L,7)+'T12:00:00-07:00');const s=S(id);
+    if(cs.length){s.sem++;const t=Math.max(...cs.map(c=>new Date(c.confirmado_en||0).getTime()));if(t<=lim.getTime())s.ok++;else s.ret++}else if(new Date()>lim){s.sem++;s.sin++}}
+  for(const w of inv){const lim=new Date(w.s+'T10:00:00-07:00'),venc=new Date()>lim;for(const x of w.eq){if(x.rol==='administrador')continue;const s=S(x.usuario_id);if(x.estado==='entregado'){if(x.tarde||new Date(x.entregado_en)>lim)s.itarde++;else s.iok++}else if(venc)s.ino++}}
+  const det=el('details','card kpiCard kCumple');const sm=el('summary');const totS=[...sup.values()].reduce((t,s)=>t+s.sem,0),totOk=[...sup.values()].reduce((t,s)=>t+s.ok,0);
+  sm.append(el('h3',null,'Cumplimiento de supervisores'),el('span','small',(totS?pct(totOk,totS)+'% de semanas entregadas a tiempo':'Sin semanas para evaluar')+' · toca para ver'));det.append(sm);
+  det.append(el('p','small kpiNota','Merma: la semana (lunes a domingo) se entrega el lunes siguiente antes de las 12:00 pm; después es retardo. Inventario: martes antes de las 10 am.'));
+  const lista=[...sup.values()].filter(s=>s.sem||s.iok||s.itarde||s.ino).sort((x,y)=>((x.sem?pct(x.ok,x.sem):101)-(y.sem?pct(y.ok,y.sem):101))||nombre(x.id).localeCompare(nombre(y.id)));
+  if(!lista.length)return vacio(det);const t=el('div','kTabla');for(const s of lista){const f=el('div','kFila');const p=s.sem?pct(s.ok,s.sem):null;const iz=el('div','kFilaNom');iz.append(el('b',null,nombre(s.id)));
+    const d=[];if(s.sem)d.push('Merma: '+[s.ok?s.ok+' a tiempo':'',s.ret?s.ret+' con retardo':'',s.sin?s.sin+' sin entregar':''].filter(Boolean).join(', '));if(s.iok||s.itarde||s.ino)d.push('Inventario: '+[s.iok?s.iok+' a tiempo':'',s.itarde?s.itarde+' tarde':'',s.ino?s.ino+' sin entregar':''].filter(Boolean).join(', '));iz.append(el('span','small',d.join(' · ')));
     f.append(iz,el('div','kSemaforo '+(p===null?'':p>=90?'kBien':p>=70?'kRegular':'kMal'),p===null?'—':p+'%'));t.append(f)}det.append(t);return det}
 /* Eventos */
 $('kRapidos').addEventListener('click',e=>{const bt=e.target.closest('button[data-r]');if(!bt)return;rango(bt.dataset.r==='mes'?'mes':Number(bt.dataset.r))});
@@ -1273,4 +1275,42 @@ setInterval(()=>{if(view==='solicitud')pintarHorario()},60000);
 .solTag{flex:none;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:10px}.solTag.ok{background:var(--acentoSuave);color:var(--acento2)}.solTag.amb{background:var(--ambarFondo);color:var(--ambarTexto)}.solTag.roj{background:var(--rojoFondo);color:var(--rojoTexto)}
 #solNota{width:100%;min-height:56px;resize:vertical;font:inherit;font-size:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--linea);background:var(--fondo);color:var(--tinta)}
 #solEnviar{background:#1f7a4d;color:#fff}#solEnviar:disabled{opacity:.5}
+</style><script>
+/* Merma semanal: un registro por semana (lunes a domingo). Todas las capturas usan como fecha el LUNES de la semana.
+   Entrega (cierre de semana): lunes siguiente antes de las 12:00 pm; después cuenta como retardo. */
+(function(){'use strict';
+const $=id=>document.getElementById(id);
+const sumar=(f,n)=>{const d=new Date(f+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const lunesDe=f=>{const d=new Date(f+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)};
+const corta=f=>new Date(f+'T12:00:00Z').toLocaleDateString('es-MX',{day:'numeric',month:'short',timeZone:'UTC'}).replace('.','');
+window.semanaTxt=l=>'Semana del '+corta(l)+' al '+corta(sumar(l,6));
+window.limiteSemana=l=>new Date(sumar(l,7)+'T12:00:00-07:00');
+let semana=null;
+const anterior=()=>sumar(lunesDe(day()),-7),actual=()=>lunesDe(day());
+function aplicar(l){semana=l;$('date').min=daysAgo(14);$('date').value=l;$('date').dispatchEvent(new Event('change'));
+  const ch=$('chipSemana');ch.querySelector('span').textContent=semanaTxt(l);ch.title=l===anterior()?'Semana pasada · toca para cambiar a esta semana':'Esta semana · toca para cambiar a la semana pasada';
+  const lim=limiteSemana(l),tarde=new Date()>lim;$('semanaAviso').textContent=(l===anterior()?'Semana pasada':'Esta semana')+' · entrega lunes '+corta(sumar(l,7))+' antes de 12:00 pm'+(tarde?' (ya es retardo)':'');$('semanaAviso').className='semanaAviso'+(tarde?' tarde':'')}
+async function elegirInicial(){const esLunes=new Date(day()+'T12:00:00Z').getUTCDay()===1;let l=esLunes?anterior():actual();if(esLunes)try{if(user&&online()){const r=await db.from('cierres_diarios').select('id').eq('supervisor_id',user.id).eq('fecha_merma',l).maybeSingle();if(r.data)l=actual()}}catch(e){}aplicar(l)}
+/* Chip de semana en Captura */
+const chipF=$('chipFecha');chipF.classList.add('hidden');
+const chip=document.createElement('button');chip.type='button';chip.id='chipSemana';chip.className='chip chipFecha';chip.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Semana</span>';
+chip.onclick=()=>aplicar(semana===anterior()?actual():anterior());chipF.insertAdjacentElement('afterend',chip);
+const aviso=document.createElement('p');aviso.id='semanaAviso';aviso.className='semanaAviso';chipF.parentElement.insertAdjacentElement('afterend',aviso);
+/* Cierre de semana: reutiliza checkClose/confirmClose con la fecha del lunes */
+const sec=$('close');sec.querySelector('h2').textContent='Cierre de semana';sec.querySelector('.sectionTitle').textContent='Entrega tu merma de la semana';
+for(const sel of ['#diasCierre','.leyenda','.otraFecha'])sec.querySelector(sel)?.classList.add('hidden');
+$('confirmClose').textContent='Cerrar semana';{const bc=$('confirmClose');let fijando=false;new MutationObserver(()=>{if(fijando)return;const l=$('closeDate').value;const t=l?'Cerrar '+semanaTxt(l).toLowerCase():'Cerrar semana';if(bc.textContent!==t){fijando=true;bc.textContent=t;fijando=false}}).observe(bc,{childList:true,characterData:true,subtree:true})}{const fila=$('cierreTitulo').parentElement;fila.classList.add('hidden');const nf=document.createElement('div');nf.className='row';nf.innerHTML='<strong id="semTitulo" style="font-size:16px">—</strong><span id="semEstado" class="pill"></span>';fila.insertAdjacentElement('afterend',nf)}
+const p=sec.querySelector('p.small');if(p)p.innerHTML='La semana se entrega el <b style="color:var(--tinta)">lunes siguiente antes de las 12:00 pm</b>. Después cuenta como <b style="color:var(--tinta)">retardo</b>. Lo que captures después del cierre queda como adicional.';
+const sel=document.createElement('div');sel.className='segSemana';sec.querySelector('.sectionTitle').insertAdjacentElement('afterend',sel);
+function pintarCierre(l){sel.replaceChildren();for(const[v,t]of[[anterior(),'Semana pasada'],[actual(),'Esta semana']]){const b=document.createElement('button');b.type='button';b.className=v===l?'on':'';b.innerHTML='';const s1=document.createElement('b');s1.textContent=t;const s2=document.createElement('span');s2.textContent=corta(v)+' – '+corta(sumar(v,6));b.append(s1,s2);b.onclick=()=>abrirCierre(v);sel.append(b)}
+  const lim=limiteSemana(l);$('semTitulo').textContent=semanaTxt(l);const tarde=new Date()>lim;const e=$('semEstado');e.textContent=tarde?'Ya es retardo':'Entrega: lun '+corta(sumar(l,7))+' antes de 12:00 pm';e.className='pill'+(tarde?' pillTarde':'')}
+function abrirCierre(l){$('closeDate').min=daysAgo(14);$('closeDate').value=l;pintarCierre(l);checkClose()}
+const tabSem=tab;tab=function(n){tabSem(n);if(n==='capture'||(n==='merma'))elegirInicial();if(view==='close')abrirCierre(semana||anterior())};
+
+})();
+</script>
+<style>
+.semanaAviso{font-size:12.5px;color:var(--suave);margin:-6px 2px 12px}.semanaAviso.tarde{color:var(--rojoTexto);font-weight:600}
+.segSemana{display:flex;gap:8px;margin:0 0 14px}.segSemana button{flex:1;display:flex;flex-direction:column;gap:2px;align-items:flex-start;border:1px solid var(--linea);background:var(--superficie);border-radius:14px;padding:10px 12px;text-align:left}.segSemana button b{font-size:14px}.segSemana button span{font-size:12px;color:var(--suave)}.segSemana button.on{border-color:var(--acento);background:var(--acentoSuave)}.segSemana button.on b{color:var(--acento2)}
+.pillTarde{background:var(--rojoFondo)!important;color:var(--rojoTexto)!important}
 </style></body></html>
