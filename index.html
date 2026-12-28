@@ -1351,4 +1351,18 @@ async function cargarSemana(){const l=$('date').value;if(!l||!user)return;$('cap
 $('date').addEventListener('change',()=>setTimeout(cargarSemana,50));
 })();
 </script>
-<style>.capSemana summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;position:relative;padding-right:22px}.capSemana summary::-webkit-details-marker{display:none}.capSemana summary::after{content:'▾';position:absolute;right:0;top:0;color:var(--suave)}.capSemana[open] summary::after{content:'▴'}.capSemana[open] summary{margin-bottom:8px}#clearSaved{display:none}#chipFecha.hidden{display:none!important}</style></body></html>
+<style>.capSemana summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;position:relative;padding-right:22px}.capSemana summary::-webkit-details-marker{display:none}.capSemana summary::after{content:'▾';position:absolute;right:0;top:0;color:var(--suave)}.capSemana[open] summary::after{content:'▴'}.capSemana[open] summary{margin-bottom:8px}#clearSaved{display:none}#chipFecha.hidden{display:none!important}</style><script>
+/* Captura: semana en su propio renglón y mensajes claros de qué falta */
+(function(){'use strict';const $=id=>document.getElementById(id);
+const chips=$('chipsOrigen'),fila=chips.parentElement,sem=$('chipSemana'),aviso=$('semanaAviso');
+const lbl=document.createElement('p');lbl.className='lblOrigen';lbl.id='lblOrigen';lbl.textContent='¿De qué cultivo o área?';fila.insertAdjacentElement('beforebegin',lbl);
+const fs=document.createElement('div');fs.className='filaSemana';aviso.insertAdjacentElement('beforebegin',fs);fs.append(sem,aviso);
+function falta(){const o=origenActual();if(!o.id)return['origen','Elige arriba el cultivo o área (toca uno de los botones).'];
+  if(!selected)return['material','Busca y toca un material de la lista.'];const q=Number($('qty').value);if(!Number.isSafeInteger(q)||q<=0)return['cantidad','Escribe la cantidad (mayor a 0).'];
+  if(!$('reason').value)return['motivo','Elige el motivo.'];if(!validDate($('date').value))return['semana','La semana no es válida; toca la semana para cambiarla.'];return null}
+const add=$('addItem');add.onclick=()=>{const f=falta();document.querySelectorAll('.faltaCampo').forEach(e=>e.classList.remove('faltaCampo'));
+  if(f){status('batchMsg',f[1],'bad');const el={origen:chips,material:$('search'),cantidad:$('qty').closest('.filaCantidad')||$('qty'),motivo:$('reason'),semana:sem}[f[0]];if(el){el.classList.add('faltaCampo');el.scrollIntoView({behavior:'smooth',block:'center'})}if(f[0]==='origen')lbl.classList.add('rojo');return}
+  lbl.classList.remove('rojo');addItem()};
+chips.addEventListener('click',()=>{chips.classList.remove('faltaCampo');lbl.classList.remove('rojo')});
+})();
+</script><style>.lblOrigen{font-size:12.5px;color:var(--suave);margin:0 2px 6px;font-weight:500}.lblOrigen.rojo{color:var(--rojoTexto);font-weight:600}.filaSemana{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:-2px 0 12px}.filaSemana .semanaAviso{margin:0 2px}.faltaCampo{outline:2px solid var(--rojoTexto);outline-offset:3px;border-radius:14px}</style></body></html>
