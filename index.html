@@ -937,6 +937,7 @@ window.revisarAvisoInventario=async function(){if($('app').classList.contains('h
     if(!lineas.length)cerrarHoja()}catch(e){}};
 new MutationObserver(()=>setTimeout(()=>revisarAvisoInventario(),1200)).observe($('app'),{attributes:true,attributeFilter:['class']});
 setInterval(()=>revisarAvisoInventario(),10*60*1000);
+window.excelSemanaInv=excelSemana;
 })();
 </script>
 <script>
@@ -1365,4 +1366,50 @@ const add=$('addItem');add.onclick=()=>{const f=falta();document.querySelectorAl
   lbl.classList.remove('rojo');addItem()};
 chips.addEventListener('click',()=>{chips.classList.remove('faltaCampo');lbl.classList.remove('rojo')});
 })();
-</script><style>.lblOrigen{font-size:12.5px;color:var(--suave);margin:0 2px 6px;font-weight:500}.lblOrigen.rojo{color:var(--rojoTexto);font-weight:600}.filaSemana{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:-2px 0 12px}.filaSemana .semanaAviso{margin:0 2px}.faltaCampo{outline:2px solid var(--rojoTexto);outline-offset:3px;border-radius:14px}</style></body></html>
+</script><style>.lblOrigen{font-size:12.5px;color:var(--suave);margin:0 2px 6px;font-weight:500}.lblOrigen.rojo{color:var(--rojoTexto);font-weight:600}.filaSemana{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:-2px 0 12px}.filaSemana .semanaAviso{margin:0 2px}.faltaCampo{outline:2px solid var(--rojoTexto);outline-offset:3px;border-radius:14px}</style><script>
+/* Reportes por semana: Merma, Inventario y Solicitudes. Reutiliza generateReport/downloadReport y el Excel de inventario. */
+(function(){'use strict';
+const $=id=>document.getElementById(id);
+const sumar=(f,n)=>{const d=new Date(f+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const lunesDe=f=>{const d=new Date(f+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)};
+const sec=$('prepack');sec.querySelector('h2').textContent='Reportes';sec.querySelector('.sectionTitle').textContent='Descarga en Excel lo de cada semana (lunes a domingo)';
+sec.classList.add('repSimple');
+const card=document.createElement('div');card.className='card';card.id='repSemanas';card.innerHTML='<div id="repLista"></div><div id="repMsg" class="status">Elige la semana y el reporte.</div>';
+sec.querySelector('.sectionTitle').insertAdjacentElement('afterend',card);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+async function nombres(){const r=await db.rpc('nombres_supervisores_reporte');return new Map((r.data||[]).map(x=>[x.id,x.nombre]))}
+async function excelMerma(L,b){$('reportStart').value=L;$('reportEnd').value=sumar(L,6);$('reportCrop').selectedIndex=0;$('reportClass').selectedIndex=0;
+  await generateReport();const m=$('reportMsg').textContent;if(typeof reportRows==='undefined'||!reportRows.length){status('repMsg','Merma · '+semanaTxt(L)+': '+m,'warn');return}
+  await downloadReport();status('repMsg','Merma · '+semanaTxt(L)+': Excel descargado ('+reportRows.length+' movimientos).','good')}
+async function excelInv(L){if(!window.excelSemanaInv){status('repMsg','El reporte de inventario no está disponible.','bad');return}
+  await excelSemanaInv(sumar(L,1),(t,k)=>status('repMsg','Inventario · '+semanaTxt(L)+': '+t,k||''))}
+const CL={a_tiempo:'A tiempo',por_omision:'Por omisión',fuera_de_horario:'Fuera de horario'},TU={primera:'1ª',segunda:'2ª',fuera:'Fuera de horario'};
+async function excelSol(L){if(typeof ExcelJS==='undefined'){status('repMsg','No cargó ExcelJS. Verifica internet.','bad');return}
+  const r=await db.from('solicitudes_material').select('folio,fecha,creada_en,turno,clasificacion,nota,supervisor_id,solicitud_material_detalle(material_codigo,material_nombre,unidad,cantidad)').gte('fecha',L).lte('fecha',sumar(L,6)).order('creada_en',{ascending:true}).limit(5000);
+  if(r.error)throw r.error;if(!r.data.length){status('repMsg','Solicitudes · '+semanaTxt(L)+': no hay solicitudes en esta semana.','warn');return}
+  const nom=await nombres();const wb=new ExcelJS.Workbook();wb.creator='Control de Materiales';
+  const hd=ws=>{ws.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};ws.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF2F5443'}};ws.views=[{state:'frozen',ySplit:1}]};
+  const d=wb.addWorksheet('Detalle');d.columns=[{header:'Folio',key:'f',width:13},{header:'Fecha',key:'fe',width:12},{header:'Hora',key:'h',width:8},{header:'Solicitó',key:'s',width:26},{header:'Solicitud',key:'t',width:16},{header:'Horario',key:'c',width:17},{header:'Código',key:'co',width:13},{header:'Material',key:'m',width:46},{header:'Cantidad',key:'q',width:11},{header:'Unidad',key:'u',width:9},{header:'Nota',key:'n',width:30}];hd(d);
+  const porMat=new Map(),porSup=new Map();
+  for(const s of r.data){const hora=new Date(s.creada_en).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:ZONE});const sn=nom.get(s.supervisor_id)||'Sin nombre';
+    let ps=porSup.get(sn);if(!ps){ps={n:0,a_tiempo:0,por_omision:0,fuera_de_horario:0};porSup.set(sn,ps)}ps.n++;ps[s.clasificacion]++;
+    for(const x of s.solicitud_material_detalle||[]){const row=d.addRow({f:s.folio,fe:s.fecha,h:hora,s:sn,t:TU[s.turno]||s.turno,c:CL[s.clasificacion]||s.clasificacion,co:x.material_codigo,m:x.material_nombre,q:x.cantidad,u:x.unidad,n:s.nota||''});row.getCell('q').numFmt='#,##0';
+      if(s.clasificacion!=='a_tiempo')row.getCell('c').font={color:{argb:s.clasificacion==='por_omision'?'FF8A5A00':'FFA32A20'},bold:true};
+      const k=x.material_codigo+'|'+x.unidad;const pm=porMat.get(k)||{co:x.material_codigo,m:x.material_nombre,u:x.unidad,q:0,v:0};pm.q+=x.cantidad;pm.v++;porMat.set(k,pm)}}
+  const rs=wb.addWorksheet('Resumen');rs.columns=[{header:'Código',key:'co',width:13},{header:'Material',key:'m',width:46},{header:'Cantidad solicitada',key:'q',width:18},{header:'Unidad',key:'u',width:9},{header:'Veces solicitado',key:'v',width:16}];hd(rs);
+  for(const x of [...porMat.values()].sort((a,b)=>b.q-a.q))rs.addRow(x).getCell('q').numFmt='#,##0';
+  const hs=wb.addWorksheet('Horario por supervisor');hs.columns=[{header:'Solicitó',key:'s',width:26},{header:'Solicitudes',key:'n',width:12},{header:'A tiempo',key:'a',width:10},{header:'Por omisión',key:'o',width:12},{header:'Fuera de horario',key:'fh',width:16},{header:'% a tiempo',key:'p',width:11}];hd(hs);
+  for(const[sn,x]of[...porSup.entries()].sort())hs.addRow({s:sn,n:x.n,a:x.a_tiempo,o:x.por_omision,fh:x.fuera_de_horario,p:x.n?x.a_tiempo/x.n:0}).getCell('p').numFmt='0%';
+  const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='Solicitudes_semana_'+L+'.xlsx';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  status('repMsg','Solicitudes · '+semanaTxt(L)+': Excel descargado ('+r.data.length+' solicitudes).','good')}
+async function pintar(){const box=$('repLista');if(!['preempaque','administrador'].includes(profile?.rol))return;if(!online()){status('repMsg','Los reportes requieren internet.','warn');return}
+  box.replaceChildren();const hoyL=lunesDe(day());const sems=[];for(let k=0;k<8;k++)sems.push(sumar(hoyL,-7*k));
+  let cz=[];try{await ensureRealSession();const r=await db.from('cierres_diarios').select('supervisor_id,fecha_merma').gte('fecha_merma',sems[sems.length-1]).lte('fecha_merma',sumar(hoyL,6));cz=r.data||[]}catch(e){}
+  for(const L of sems){const n=new Set(cz.filter(c=>c.fecha_merma>=L&&c.fecha_merma<=sumar(L,6)).map(c=>c.supervisor_id)).size;
+    const f=el('div','repSemana');const cab=el('div','repCab');cab.append(el('b',null,semanaTxt(L)+(L===hoyL?' · en curso':'')),el('span','small',n?n+(n===1?' supervisor entregó merma':' supervisores entregaron merma'):'Sin merma entregada'));
+    const bs=el('div','repBtns');for(const[t,fn]of[['Merma',excelMerma],['Inventario',excelInv],['Solicitudes',excelSol]]){const b=el('button','repBtn',t);b.type='button';b.onclick=async()=>{document.querySelectorAll('.repBtn').forEach(x=>x.disabled=true);status('repMsg','Preparando '+t.toLowerCase()+' · '+semanaTxt(L)+'…');try{await fn(L,b)}catch(e){status('repMsg',t+': '+err(e),'bad')}finally{document.querySelectorAll('.repBtn').forEach(x=>x.disabled=false)}};bs.append(b)}
+    f.append(cab,bs);box.append(f)}}
+const tabR=tab;tab=function(n){tabR(n);if(view==='prepack')pintar()};
+})();
+</script>
+<style>.repSimple>.card:not(#repSemanas){display:none!important}.repSemana{padding:12px 0;border-bottom:1px solid var(--linea2)}.repSemana:last-child{border-bottom:0}.repCab{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}.repCab b{font-size:14.5px}.repCab .small{margin:0}.repBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.repBtn{min-height:38px;border-radius:11px;border:1px solid var(--linea);background:var(--superficie);color:var(--acento2);font-weight:600;font-size:13px}.repBtn:disabled{opacity:.5}</style></body></html>
