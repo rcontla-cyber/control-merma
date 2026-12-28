@@ -1189,7 +1189,7 @@ $('kOrigen').onchange=()=>cargar();
    La solicitud se guarda en Supabase (registrar_solicitud_material) y luego se envía por WhatsApp. */
 (function(){'use strict';
 const $=id=>document.getElementById(id);
-const GRUPOS={merma:['capture','records','close'],mas:['kpis','users']};
+const GRUPOS={merma:['capture'],mas:['kpis','users']};
 const ETQ={capture:'Capturar',records:'Mis registros',close:'Cierre',kpis:'Indicadores',users:'Usuarios'};
 let ultimo={merma:'capture',mas:'kpis'};
 const svgI=p=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
@@ -1313,4 +1313,42 @@ const tabSem=tab;tab=function(n){tabSem(n);if(n==='capture'||(n==='merma'))elegi
 .semanaAviso{font-size:12.5px;color:var(--suave);margin:-6px 2px 12px}.semanaAviso.tarde{color:var(--rojoTexto);font-weight:600}
 .segSemana{display:flex;gap:8px;margin:0 0 14px}.segSemana button{flex:1;display:flex;flex-direction:column;gap:2px;align-items:flex-start;border:1px solid var(--linea);background:var(--superficie);border-radius:14px;padding:10px 12px;text-align:left}.segSemana button b{font-size:14px}.segSemana button span{font-size:12px;color:var(--suave)}.segSemana button.on{border-color:var(--acento);background:var(--acentoSuave)}.segSemana button.on b{color:var(--acento2)}
 .pillTarde{background:var(--rojoFondo)!important;color:var(--rojoTexto)!important}
-</style></body></html>
+</style><script>
+/* Merma en una sola pantalla: "Guardar y entregar semana" guarda y cierra la semana en un paso.
+   Debajo, "Capturado esta semana" (plegado) muestra lo ya guardado para evitar duplicados. */
+(function(){'use strict';
+const $=id=>document.getElementById(id);
+const fmtN=n=>Number(n||0).toLocaleString('es-MX');
+const UNI={PZA:'pzas',MILL:'millares',MTS:'m',KGS:'kg'};
+const corta=f=>new Date(f+'T12:00:00Z').toLocaleDateString('es-MX',{day:'numeric',month:'short',timeZone:'UTC'}).replace('.','');
+const btn=$('saveBtn');{let fij=false;const fijar=()=>{if(fij)return;const n=batchItems.filter(x=>x.status!=='synced').length;const t=n?'Guardar y entregar semana ('+n+')':'Guardar y entregar semana';if(btn.textContent!==t){fij=true;btn.textContent=t;fij=false}};new MutationObserver(fijar).observe(btn,{childList:true,characterData:true,subtree:true});fijar()}
+const saveBase=save;
+async function entregar(){
+  const semanas=[...new Set(batchItems.filter(x=>x.status!=='synced').map(x=>x.fecha_merma))];
+  const conf=window.confirm;const n=batchItems.filter(x=>x.status!=='synced').length;
+  window.confirm=()=>conf('¿Guardar '+n+' artículo(s) y entregar la '+(semanas.length===1?semanaTxt(semanas[0]).toLowerCase():'merma')+'?\nLo que agregues después quedará como adicional.');
+  try{await saveBase()}finally{window.confirm=conf}
+  if(batchItems.some(x=>x.status!=='synced'&&semanas.includes(x.fecha_merma)))return; // hubo error o se canceló
+  const msgs=[];
+  for(const l of semanas){try{const c=await db.from('cierres_diarios').select('confirmado_en').eq('supervisor_id',user.id).eq('fecha_merma',l).maybeSingle();
+      let t=c.data?.confirmado_en;if(!t){const r=await db.rpc('confirmar_cierre_diario',{p_fecha_merma:l});if(r.error)throw r.error;t=new Date().toISOString()}
+      const tarde=new Date(t)>limiteSemana(l);msgs.push(semanaTxt(l)+(c.data?' · ya estaba entregada (lo nuevo queda como adicional)':tarde?' entregada con retardo':' entregada a tiempo ✔'))}
+    catch(e){msgs.push(semanaTxt(l)+': se guardó pero no se pudo entregar ('+err(e)+'). Vuelve a tocar el botón.')}}
+  if(msgs.length){clearSaved();status('saveMsg',msgs.join(' · '),msgs.some(m=>/retardo|no se pudo/.test(m))?'warn':'good')}
+  cargarSemana()}
+btn.removeEventListener('click',saveBase);btn.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();entregar()};
+/* Capturado esta semana */
+const det=document.createElement('details');det.id='capSemana';det.className='card capSemana';det.innerHTML='<summary><b id="capSemTit">Capturado esta semana</b><span id="capSemRes" class="small"></span></summary><div id="capSemLista"></div>';
+$('vistaCaptura').append(det);
+async function cargarSemana(){const l=$('date').value;if(!l||!user)return;$('capSemTit').textContent='Capturado · '+semanaTxt(l).replace('Semana del ','');
+  const lista=$('capSemLista');if(!online()){$('capSemRes').textContent='Sin conexión';return}
+  try{const[r,c]=await Promise.all([db.from('movimientos_merma').select('id,material_codigo,material_nombre,cantidad,unidad,motivo_descripcion,posterior_al_cierre,area_id,cultivo_id').eq('supervisor_id',user.id).eq('fecha_merma',l).eq('es_prueba',false).order('creado_en',{ascending:false}).limit(300),db.from('cierres_diarios').select('confirmado_en').eq('supervisor_id',user.id).eq('fecha_merma',l).maybeSingle()]);
+    if(r.error)throw r.error;const ent=c.data?.confirmado_en;const tarde=ent&&new Date(ent)>limiteSemana(l);
+    $('capSemRes').textContent=r.data.length+(r.data.length===1?' registro':' registros')+' · '+(ent?(tarde?'entregada con retardo':'entregada a tiempo')+' el '+new Date(ent).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:ZONE}).replace('.',''):'sin entregar');
+    lista.replaceChildren();if(!r.data.length){const p=document.createElement('p');p.className='small';p.textContent='Todavía no hay merma guardada en esta semana.';lista.append(p);return}
+    for(const m of r.data){const f=document.createElement('div');f.className='solItem';const i=document.createElement('div');const b=document.createElement('b');b.textContent=m.material_codigo+' · '+fmtN(m.cantidad)+' '+(UNI[m.unidad]||m.unidad);const s=document.createElement('span');s.className='small';s.textContent=m.motivo_descripcion+' · '+(m.material_nombre||'');i.append(b,s);f.append(i);if(m.posterior_al_cierre){const t=document.createElement('span');t.className='solTag amb';t.textContent='Adicional';f.append(t)}lista.append(f)}
+  }catch(e){$('capSemRes').textContent='No se pudo consultar: '+err(e)}}
+$('date').addEventListener('change',()=>setTimeout(cargarSemana,50));
+})();
+</script>
+<style>.capSemana summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;position:relative;padding-right:22px}.capSemana summary::-webkit-details-marker{display:none}.capSemana summary::after{content:'▾';position:absolute;right:0;top:0;color:var(--suave)}.capSemana[open] summary::after{content:'▴'}.capSemana[open] summary{margin-bottom:8px}#clearSaved{display:none}#chipFecha.hidden{display:none!important}</style></body></html>
