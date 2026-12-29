@@ -20,7 +20,7 @@ App ya construida y en uso para controlar la merma diaria de materiales de empaq
 
 - Repositorio: https://github.com/rcontla-cyber/control-merma
 - Hosting: Cloudflare Pages. `main` se publica automáticamente a producción. La rama `pruebas` se publica como versión de prueba (Custom branches). Las demás ramas no salen en línea.
-- Edge Functions de Supabase: `acceso-pin` y `gestionar-usuarios`.
+- Edge Functions de Supabase: `acceso-pin`, `gestionar-usuarios` y `cartas-material`.
 
 ## Flujo de trabajo obligatorio
 
@@ -82,9 +82,14 @@ Hay usuarios con asignación especial (por ejemplo, un supervisor solo para un c
 - Pestaña "Solicitud": el supervisor arma la lista (código y cantidad) y la envía por WhatsApp al contacto que él elija.
 - Se registra en `solicitudes_material` con la función `registrar_solicitud_material`. El horario lo calcula el servidor con hora de Mazatlán: antes de 10:00 = 1ª a tiempo; de 10:00 a 14:00 = 2ª a tiempo si ya hubo una, si no 1ª por omisión; desde 14:00 = fuera de horario.
 
+## Cartas de material (en pruebas)
+
+- Pestaña "Cartas": qué materiales lleva cada producto, búsqueda por material y cálculo por bultos. Solo lectura, para todos los roles.
+- Los datos viven en `cartas_material_cache` (un solo renglón). Solo un administrador los actualiza con el botón, que llama a la Edge Function `cartas-material`. El acceso al API está en los secretos `VIVASMART_USUARIO` y `VIVASMART_CLAVE`; nunca en el código.
+
 ## Navegación e indicadores
 
-- Barra inferior: Merma, Solicitud, Inventario, Reportes y Más (Indicadores y Usuarios para administradores).
+- Barra inferior: Merma, Solicitud, Inventario, Reportes y Más (Cartas; Indicadores y Usuarios para administradores). Supervisor y Preempaque ven Cartas directo en la barra.
 - Reportes: lista de semanas (la más reciente arriba) con tres descargas en Excel: merma, inventario y solicitudes.
 - Indicadores (solo administradores): por semana; costo, volumen y frecuencia; merma vs. lo solicitado; cumplimiento de horarios. Los costos viven en `costos_materiales` (solo los leen administradores).
 
