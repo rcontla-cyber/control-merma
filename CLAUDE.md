@@ -53,14 +53,17 @@ Hay usuarios con asignación especial (por ejemplo, un supervisor solo para un c
 
 - Cultivos: Grape, Pepino Persa, Pepino Europeo, Tomate TOV, Zarzamora.
 - Áreas: Preempaque y Postempaque. Un solo turno.
-- Hay dos razones sociales, **CLN** y **Riveros**, cada una con su propio catálogo de materiales. La app los unifica: si coinciden el código y la descripción, queda uno solo. Si el mismo código corresponde a otro material en Riveros, se agrega con prefijo `R-`.
+- Catálogo de materiales: **códigos 2026** (desde dic 2026). Solo están activos los materiales de la lista 2026; los demás (incluidos los antiguos `R-` de Riveros) quedan inactivos y solo aparecen en el historial.
+- La app muestra y busca solo el código nuevo. La columna `materiales.codigo_anterior` y la tabla `codigos_2026` guardan la equivalencia (uso interno: convertir borradores locales de los teléfonos). No borrarlas.
+- `materiales.codigo` es la llave; las tablas que lo usan tienen `on update cascade`, así que cambiar un código mueve su historial.
 
 ## Reglas de negocio (no cambiar sin consultar a Ramon)
 
-- Se pueden capturar movimientos retroactivos hasta 7 días.
-- Sin movimientos no hay cierre.
-- Los movimientos posteriores al cierre son adicionales.
-- Sin cierre, los movimientos no entran en la descarga oficial de Preempaque.
+- La merma es **semanal** (lunes a domingo). Se captura en una sola pantalla y se entrega con "Guardar y entregar semana". Todas las capturas usan la fecha del lunes de esa semana.
+- Límite de entrega: **lunes siguiente a las 12:00 pm**. Después cuenta como retardo.
+- El servidor acepta fechas hasta 14 días atrás.
+- Lo capturado después de entregar la semana es adicional.
+- Sin entrega, los movimientos no entran en la descarga oficial de Preempaque.
 - Las correcciones después del cierre requieren autorización del administrador.
 - Los motivos (~58) no se filtran por material.
 - Un material sin asignación válida se bloquea.
@@ -69,10 +72,21 @@ Hay usuarios con asignación especial (por ejemplo, un supervisor solo para un c
 
 - Es una pestaña dentro de la misma app y usa el mismo catálogo. Hay un solo subalmacén.
 - Cada supervisor (y Preempaque) hace su propio inventario. No es compartido: el reporte junta lo de todos.
-- Inventario cada martes antes de las 10 am. Todos los supervisores activos deben entregar.
+- Inventario cada martes antes de las 10 am (después es retardo). Todos los supervisores activos deben entregar.
 - Avisos: Preempaque y el administrador ven quién no ha entregado, y el supervisor recibe un recordatorio.
 - Reporte en Excel con el mismo formato que el de merma (hojas Detalle y Resumen). El supervisor que capturó aparece en filas, no como columnas.
 - Preempaque puede descargar el reporte, también desde su pestaña Preempaque.
+
+## Solicitud de material
+
+- Pestaña "Solicitud": el supervisor arma la lista (código y cantidad) y la envía por WhatsApp al contacto que él elija.
+- Se registra en `solicitudes_material` con la función `registrar_solicitud_material`. El horario lo calcula el servidor con hora de Mazatlán: antes de 10:00 = 1ª a tiempo; de 10:00 a 14:00 = 2ª a tiempo si ya hubo una, si no 1ª por omisión; desde 14:00 = fuera de horario.
+
+## Navegación e indicadores
+
+- Barra inferior: Merma, Solicitud, Inventario, Reportes y Más (Indicadores y Usuarios para administradores).
+- Reportes: lista de semanas (la más reciente arriba) con tres descargas en Excel: merma, inventario y solicitudes.
+- Indicadores (solo administradores): por semana; costo, volumen y frecuencia; merma vs. lo solicitado; cumplimiento de horarios. Los costos viven en `costos_materiales` (solo los leen administradores).
 
 ## Diseño
 
