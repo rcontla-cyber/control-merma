@@ -4,7 +4,7 @@ Instrucciones para Claude Code. Léelas completas antes de hacer cualquier cambi
 
 ## Qué es esta app
 
-App ya construida y en uso para controlar la merma diaria de materiales de empaque en Viva Orgánica. También incluye el inventario de subalmacén. La usan sobre todo supervisores desde teléfonos Android y iPhone.
+App ya construida y en uso para controlar la merma semanal de materiales de empaque en Viva Orgánica. También incluye el inventario de subalmacén. La usan sobre todo supervisores desde teléfonos Android y iPhone.
 
 - **Responsable operativo del negocio:** Ramon. No es programador: explícale todo en español de México, sencillo y sin tecnicismos.
 - **Responsable técnico:** Claude.
@@ -43,7 +43,7 @@ App ya construida y en uso para controlar la merma diaria de materiales de empaq
 
 - **Supervisor:** entra con nombre + PIN.
 - **Preempaque:** entra con correo y contraseña. Captura merma, consulta y descarga el reporte.
-- **Administrador:** entra con correo y contraseña. Solo la cuenta del administrador principal (Ramon) puede crear o modificar administradores. Puede haber otro administrador solo para manejar usuarios y cultivos.
+- **Administrador:** entra con correo y contraseña. Solo la cuenta del administrador principal (Ramon) puede crear o modificar administradores. El principal se define en la tabla `administradores_principales` (una por Supabase; la lee solo la Edge Function `gestionar-usuarios`). Si se cambia la función o la pantalla de Usuarios, pasar las tres piezas juntas a la oficial. Puede haber otro administrador solo para manejar usuarios y cultivos.
 
 Hay usuarios con asignación especial (por ejemplo, un supervisor solo para un cultivo o solo para un área). Consulta las asignaciones reales en Supabase, no las supongas.
 
