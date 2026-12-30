@@ -493,7 +493,7 @@ async function pinSubmit(){
     const {data:session,error:sessionError}=await db.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});
     if(sessionError||!session?.user||session.user.id!==userId)throw sessionError||Error('La identidad recibida no coincide con el usuario elegido.');
     const r=await db.from('perfiles').select('nombre,rol,activo').eq('id',session.user.id).single();
-    if(r.error||!r.data?.activo||r.data.rol==='administrador')throw Error('Cuenta no autorizada para acceder con PIN.');
+    if(r.error||!r.data?.activo)throw Error('Cuenta no autorizada para acceder con PIN.');
     localStorage.setItem(keyKey,$('key').value.trim()||localStorage.getItem(keyKey)||'');
     pinDigits='';pinOld='';pinNew='';pinChangeTicket=null;pinChangeUserId=null;
     setIdentity(session.user,r.data);await fetchCatalogs();
@@ -581,25 +581,27 @@ function renderUsers(){
   if(u.id!==user.id&&!bloqueado){
    const toggle=document.createElement('button');toggle.textContent=u.activo?'Desactivar':'Reactivar';
    toggle.onclick=()=>toggleUser(u.id,!u.activo);actions.append(toggle);
-    if(u.rol!=='administrador'){const resetPin=document.createElement('button');resetPin.textContent='Generar PIN temporal';resetPin.onclick=()=>resetUserPin(u);actions.append(resetPin)}
+    if(u.rol!=='administrador'||window.soyPrincipal){const resetPin=document.createElement('button');resetPin.textContent='Generar PIN temporal';resetPin.onclick=()=>resetUserPin(u);actions.append(resetPin)}
   }
+  if(u.id===user.id&&window.soyPrincipal&&u.activo){const miPin=document.createElement('button');miPin.textContent='Generar mi PIN';miPin.onclick=()=>resetUserPin(u);actions.append(miPin)}
   card.append(actions);box.append(card);
  }
  const count=document.createElement('p');count.className='users-summary';count.textContent=usuariosCache.length+' cuentas listadas';box.prepend(count);
 }
 async function resetUserPin(u){
-  if(profile?.rol!=='administrador'||u.rol==='administrador')return;
-  const reason=prompt('Motivo para generar PIN temporal de '+u.nombre+':','Alta o recuperación de acceso');
+  if(profile?.rol!=='administrador'||(u.rol==='administrador'&&!window.soyPrincipal))return;
+  const propio=u.id===user.id;
+  const reason=propio?'Administrador genera su propio PIN':prompt('Motivo para generar PIN temporal de '+u.nombre+':','Alta o recuperación de acceso');
   if(reason===null)return;
   if(reason.trim().length<5){alert('Escribe un motivo de al menos 5 caracteres.');return}
-  if(!confirm('¿Generar un PIN temporal para '+u.nombre+'? Se invalidará su PIN anterior.'))return;
+  if(!confirm(propio?'¿Generar tu PIN temporal? Se invalidará tu PIN anterior, si tenías.':'¿Generar un PIN temporal para '+u.nombre+'? Se invalidará su PIN anterior.'))return;
   try{
     await ensureRealSession();
     const {data,error}=await db.functions.invoke('acceso-pin',{body:{action:'reset',user_id:u.id,reason:reason.trim()}});
     if(error){let msg=error.message;try{const x=await error.context.json();msg=x.error||msg}catch{}throw Error(msg)}
     if(!data?.temporary_pin)throw Error(data?.error||'No fue posible generar el PIN');
     // El PIN solo se muestra al administrador una vez; no se persiste en el navegador.
-    alert('PIN TEMPORAL DE '+u.nombre+'\n\n'+data.temporary_pin+'\n\nEntrégalo de manera privada. El supervisor tendrá que cambiarlo al entrar.');
+    alert(propio?('TU PIN TEMPORAL\n\n'+data.temporary_pin+'\n\nLa próxima vez entra con "Acceso con PIN": elige tu nombre, escribe este PIN y la app te pedirá uno nuevo de 6 dígitos. Tu contraseña sigue funcionando con "Soy administrador".'):('PIN TEMPORAL DE '+u.nombre+'\n\n'+data.temporary_pin+'\n\nEntrégalo de manera privada. Tendrá que cambiarlo al entrar.'));
   }catch(e){alert('Error al generar PIN: '+err(e))}
 }
 async function createUser(){
