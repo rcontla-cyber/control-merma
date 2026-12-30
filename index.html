@@ -1466,6 +1466,9 @@ const tabR=tab;tab=function(n){tabR(n);if(view==='prepack')pintar()};
 .cCarta{background:var(--superficie);border:1px solid var(--linea);border-radius:14px;margin-top:10px;overflow:hidden}
 .cCab{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:12px 14px;min-height:56px;color:var(--tinta);border-radius:0}.cCab>span:first-child{flex:1;min-width:0}.cCab b{display:block;font-size:14px;line-height:1.3}.cCab small{color:var(--suave);font-size:12.5px;font-weight:400}.cCab i{font-style:normal;color:var(--suave);transition:transform .2s ease}.cCab[aria-expanded=true] i{transform:rotate(90deg)}
 .cMat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 14px;border-top:1px solid var(--linea2);font-size:13px}.cMat:nth-child(odd){background:var(--fondo)}.cMat b{font-size:13.5px}.cMat .cq{text-align:right;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}.cMat span{color:var(--suave2)}.cMat .ct{text-align:right;color:var(--suave);font-size:12px}.cMat .cn{grid-column:1/-1;background:var(--acentoSuave);color:var(--acento2);border-radius:8px;padding:4px 8px;font-weight:600;justify-self:end}
+.cNuevos{margin-top:12px}.cNuevos .avisoLinea{background:var(--ambarFondo);color:var(--ambarTexto);min-height:48px}.cNuevos .avisoLinea .flecha{transition:transform .2s ease}.cNuevos .avisoLinea[aria-expanded=true] .flecha{transform:rotate(90deg)}
+.cNuevo{padding:12px 0;border-bottom:1px solid var(--linea2)}.cNuevo .cn1{display:flex;align-items:center;gap:10px;margin:0;font-size:14px;font-weight:600;color:var(--tinta);min-height:32px}.cNuevo input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--acento)}.cNuevo .small{margin:0 0 8px 32px}.cNuevo .cn2{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;margin-left:32px}.cNuevo .cn2 textarea,.cNuevo .cn2 select{width:100%;font-size:15px;margin:0}.cNuevo .cn2 textarea{min-height:0;height:auto;resize:none;padding:10px 12px;line-height:1.35;field-sizing:content;font-family:inherit;background:var(--fondo);color:var(--tinta);border:1.5px solid var(--linea);border-radius:12px}.cNuevo.no .cn2{opacity:.45}@media(max-width:420px){.cNuevo .cn2{grid-template-columns:1fr}}
+.cNuevosBtn{display:flex;gap:8px;margin-top:12px}.cNuevosBtn button{flex:1}
 .cPie{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 2px 0}.cPie .small{flex:1 1 180px;margin:0}.cPie .viejo{color:var(--ambarTexto)}
 @media(min-width:700px){.cMat{grid-template-columns:105px minmax(0,1fr) 90px 90px;align-items:center}.cMat .cn{grid-column:auto;justify-self:end}.cMat .cq{grid-column:3;grid-row:1}.cMat .ct{grid-column:4;grid-row:1}.cMat.nec{grid-template-columns:105px minmax(0,1fr) 80px 90px 150px}}
 </style><script>
@@ -1477,9 +1480,9 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const norm=s=>String(s??'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
 const num=(n,d=4)=>Number(n).toLocaleString('es-MX',{maximumFractionDigits:d});
 const UNI={PZA:'pzas',MTS:'m',MILL:'millares',KGS:'kg'},LS='control_cartas_v1',DIA=864e5;
-let D=null,cartas=[],modo='p',lim=20,abierta=null,ocupado=false,cat=null;
+let D=null,cartas=[],modo='p',lim=20,abierta=null,ocupado=false,cat=null,faltan=[],verFaltan=false,guardando=false;
 const sec=el('section','hidden');sec.id='cartas';
-sec.innerHTML='<div class="saludo"><h2>Cartas de material</h2><p class="sectionTitle">Qué materiales lleva cada producto</p></div><div class="card"><div class="cSeg" id="cSeg"><button type="button" data-m="p">Por producto</button><button type="button" data-m="m">Por material</button></div><div class="buscador"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="cBuscar" autocomplete="off" aria-label="Buscar carta"></div><div class="cCalc"><div><label for="cBultos">Bultos a empacar</label><input id="cBultos" type="number" inputmode="numeric" min="1" placeholder="Opcional"></div><div><label for="cPallet">Bultos por pallet</label><input id="cPallet" type="number" inputmode="numeric" min="1" placeholder="Opcional"></div></div></div><p class="small" id="cCuenta" role="status" style="margin:12px 2px 0"></p><div id="cLista"></div><button type="button" id="cMas" class="full secundario hidden" style="margin-top:10px">Mostrar más</button><div class="cPie"><p class="small" id="cFecha"></p><button type="button" id="cAct" class="secundario hidden">Actualizar cartas</button></div><div id="cMsg" class="status hidden"></div>';
+sec.innerHTML='<div class="saludo"><h2>Cartas de material</h2><p class="sectionTitle">Qué materiales lleva cada producto</p></div><div class="card"><div class="cSeg" id="cSeg"><button type="button" data-m="p">Por producto</button><button type="button" data-m="m">Por material</button></div><div class="buscador"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="cBuscar" autocomplete="off" aria-label="Buscar carta"></div><div class="cCalc"><div><label for="cBultos">Bultos a empacar</label><input id="cBultos" type="number" inputmode="numeric" min="1" placeholder="Opcional"></div><div><label for="cPallet">Bultos por pallet</label><input id="cPallet" type="number" inputmode="numeric" min="1" placeholder="Opcional"></div></div></div><div id="cNuevos" class="cNuevos hidden"></div><div id="cNMsg" class="status hidden" role="status"></div><p class="small" id="cCuenta" role="status" style="margin:12px 2px 0"></p><div id="cLista"></div><button type="button" id="cMas" class="full secundario hidden" style="margin-top:10px">Mostrar más</button><div class="cPie"><p class="small" id="cFecha"></p><button type="button" id="cAct" class="secundario hidden">Actualizar cartas</button></div><div id="cMsg" class="status hidden"></div>';
 $('solicitud').insertAdjacentElement('afterend',sec);
 function catalogo(){const l=catalogs?.materials||[];if(cat?.de!==l){cat={de:l,m:new Map(l.map(x=>[x.codigo,x]))}}return cat.m}
 function poner(r){D=r;cartas=r.datos.C.map(([id,p,e,s,ini,fin])=>({id,nom:r.datos.P[p]||'',eti:r.datos.E[e]||'',mats:r.datos.S[s],fin,k:norm(id+' '+r.datos.P[p]+' '+r.datos.E[e])}))}
@@ -1507,6 +1510,30 @@ function pintar(){for(const b of $('cSeg').children){const on=b.dataset.m===modo
     b.onclick=()=>{if(modo==='m'){modo='p';$('cBuscar').value=c.id;lim=20;pintar();scrollTo(0,0);return}abierta=abierta===c.id?null:c.id;pintar()};
     d.append(b);if(on)for(const x of m)d.append(filaMat(x));box.append(d)}
   $('cMas').classList.toggle('hidden',r.length<=lim)}
+/* Materiales que vienen en las cartas y no están en el catálogo. Solo administradores. */
+const LSN='control_cartas_luego';
+const luego=()=>{try{return localStorage.getItem(LSN)===D?.actualizado_en}catch(e){return false}};
+async function revisarNuevos(){if(profile?.rol!=='administrador'||!D||!online())return;
+  try{const r=await db.rpc('cartas_materiales_faltantes');if(r.error)throw r.error;
+    faltan=(r.data||[]).map(x=>{const y=faltan.find(z=>z.codigo===x.codigo);return {...x,si:y?y.si:true,nom:y?y.nom:x.nombre,uni:y?y.uni:'PZA'}});pintarNuevos()}
+  catch(e){faltan=[];pintarNuevos();console.warn('Materiales nuevos:',err(e))}}
+function pintarNuevos(){const box=$('cNuevos');box.replaceChildren();const ver=profile?.rol==='administrador'&&faltan.length>0&&!luego();box.classList.toggle('hidden',!ver);if(!ver)return;
+  const n=faltan.length,b=el('button','avisoLinea');b.type='button';b.setAttribute('aria-expanded',verFaltan);b.append(el('span',null,n===1?'1 material de las cartas no está en el catálogo':n+' materiales de las cartas no están en el catálogo'),el('span','flecha','›'));b.onclick=()=>{verFaltan=!verFaltan;pintarNuevos()};box.append(b);if(!verFaltan)return;
+  const c=el('div','card');c.style.marginTop='8px';c.append(el('p','small','Revisa el nombre y la unidad. Al agregarlos se pueden usar en merma, solicitud e inventario.'));
+  const ok=el('button','primary');ok.type='button';const cuenta=()=>{const k=faltan.filter(x=>x.si).length;ok.textContent=guardando?'Agregando…':k===1?'Agregar 1 al catálogo':'Agregar '+k+' al catálogo';ok.disabled=guardando||!k};
+  for(const x of faltan){const f=el('div','cNuevo'+(x.si?'':' no')),l=el('label','cn1'),k=el('input');k.type='checkbox';k.checked=x.si;k.disabled=guardando;l.append(k,el('span',null,x.codigo));
+    const cs=x.cartas||[];const t=el('p','small',(x.desactivado?'Estaba desactivado · ':'')+(cs.length===1?'Carta ':'Cartas ')+cs.slice(0,3).join(', ')+(cs.length>3?' y '+(cs.length-3)+' más':''));
+    const g=el('div','cn2'),i=el('textarea');i.rows=2;i.value=x.nom;i.maxLength=200;i.setAttribute('aria-label','Nombre de '+x.codigo);i.oninput=()=>{x.nom=i.value};
+    const u=el('select');u.setAttribute('aria-label','Unidad de '+x.codigo);for(const [v,y] of [['PZA','Pieza'],['MTS','Metro'],['KGS','Kilo'],['MILL','Millar']]){const o=el('option',null,y);o.value=v;u.append(o)}u.value=x.uni;u.onchange=()=>{x.uni=u.value};
+    i.disabled=u.disabled=guardando||!x.si;k.onchange=()=>{x.si=k.checked;f.classList.toggle('no',!x.si);i.disabled=u.disabled=!x.si;cuenta()};g.append(i,u);f.append(l,t,g);c.append(f)}
+  const p=el('div','cNuevosBtn'),no=el('button',null,'Ahora no');no.type='button';no.disabled=guardando;no.onclick=()=>{try{localStorage.setItem(LSN,D.actualizado_en)}catch(e){}verFaltan=false;pintarNuevos();status('cNMsg','Te lo vuelvo a mostrar la próxima vez que actualices las cartas.')};
+  ok.onclick=agregarNuevos;cuenta();p.append(no,ok);c.append(p);box.append(c)}
+async function agregarNuevos(){if(guardando)return;const l=faltan.filter(x=>x.si);if(!l.length)return;if(!online()){status('cNMsg','Necesitas internet para agregarlos.','bad');return}
+  const mal=l.find(x=>x.nom.trim().length<3);if(mal){status('cNMsg','Escribe el nombre de '+mal.codigo+'.','bad');return}
+  guardando=true;pintarNuevos();
+  try{const r=await db.rpc('agregar_materiales_de_cartas',{p_items:l.map(x=>({codigo:x.codigo,nombre:x.nom.trim(),unidad:x.uni}))});if(r.error)throw r.error;
+    guardando=false;if(faltan.length===l.length)verFaltan=false;await fetchCatalogs();await revisarNuevos();pintar();status('cNMsg',r.data===1?'Listo: 1 material agregado al catálogo.':'Listo: '+r.data+' materiales agregados al catálogo.','good')}
+  catch(e){guardando=false;pintarNuevos();status('cNMsg','No se agregaron: '+err(e),'bad')}}
 async function cargar(){if(!D){try{const g=JSON.parse(localStorage.getItem(LS));if(g?.datos?.C)poner(g)}catch(e){}}pintar();if(!online()||!db)return;
   try{const v=await db.from('cartas_material_cache').select('actualizado_en').eq('id',1).maybeSingle();if(v.error)throw v.error;if(!v.data||v.data.actualizado_en===D?.actualizado_en)return;
     const r=await db.from('cartas_material_cache').select('datos,total,actualizado_en').eq('id',1).single();if(r.error)throw r.error;poner(r.data);try{localStorage.setItem(LS,JSON.stringify(r.data))}catch(e){}pintar()}
@@ -1515,12 +1542,12 @@ async function actualizar(){if(ocupado||profile?.rol!=='administrador')return;if
   ocupado=true;pintar();status('cMsg','Consultando el sistema de cartas. Puede tardar hasta un minuto…');
   try{const {data,error}=await db.functions.invoke('cartas-material',{body:{}});
     if(error){let m='';try{m=(await error.context.json()).error}catch(e){}throw Error(m||err(error))}
-    const dif=data.antes==null?0:data.total-data.antes;await cargar();status('cMsg','Listo: '+num(data.total)+' cartas vigentes'+(dif?' ('+(dif>0?'+':'')+dif+')':'')+'.','good')}
+    const dif=data.antes==null?0:data.total-data.antes;await cargar();await revisarNuevos();const nv=faltan.length;status('cMsg','Listo: '+num(data.total)+' cartas vigentes'+(dif?' ('+(dif>0?'+':'')+dif+')':'')+'.'+(nv?' Hay '+nv+(nv===1?' material nuevo':' materiales nuevos')+' por agregar, arriba de la lista.':''),nv?'warn':'good')}
   catch(e){status('cMsg',err(e),'bad')}finally{ocupado=false;pintar()}}
 $('cSeg').onclick=e=>{const m=e.target.dataset.m;if(m&&m!==modo){modo=m;$('cBuscar').value='';lim=20;abierta=null;pintar()}};
 $('cBuscar').addEventListener('input',()=>{lim=20;pintar()});for(const i of ['cBultos','cPallet'])$(i).addEventListener('input',pintar);
 $('cMas').onclick=()=>{lim+=40;pintar()};$('cAct').onclick=actualizar;
-window.abrirCartas=()=>{$('cMsg').classList.add('hidden');cargar()};
+window.abrirCartas=()=>{$('cMsg').classList.add('hidden');$('cNMsg').classList.add('hidden');verFaltan=false;pintarNuevos();cargar().then(revisarNuevos)};
 })();
 </script>
 </body></html>
