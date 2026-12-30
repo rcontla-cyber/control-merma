@@ -86,6 +86,7 @@ Hay usuarios con asignación especial (por ejemplo, un supervisor solo para un c
 
 - Pestaña "Cartas": qué materiales lleva cada producto, búsqueda por material y cálculo por bultos. Solo lectura, para todos los roles.
 - Los datos viven en `cartas_material_cache` (un solo renglón). Solo un administrador los actualiza con el botón, que llama a la Edge Function `cartas-material`. El acceso al API está en los secretos `VIVASMART_USUARIO` y `VIVASMART_CLAVE`; nunca en el código. Cada Supabase (pruebas y oficial) tiene los suyos.
+- Materiales nuevos: si una carta trae un material que no está activo en el catálogo, el administrador lo ve en Cartas y lo agrega ahí (funciones `cartas_materiales_faltantes` y `agregar_materiales_de_cartas`; queda registro en `auditoria`).
 - Dos cartas pueden tener el mismo producto y etiqueta: una es fija y la otra editable (para desviaciones de material). Es correcto, no es un duplicado.
 
 ## Navegación e indicadores
