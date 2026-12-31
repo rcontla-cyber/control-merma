@@ -876,7 +876,7 @@ window.VIVA_CONFIG = { apiBase: "https://lzxdklhdtazsrlrrrcgq.supabase.co/functi
 .vp .auditlist p{font-size:.85rem}
 .vp .footer{padding:10px 0}
 .vp .scanboard #camBox{margin:0 15px 8px;color:var(--mid);font-size:.82rem}
-.vp .scanboard video{height:185px;width:100%;background:#172820;border-radius:8px;object-fit:cover}
+.vp .scanboard video{height:min(46vh,340px);width:100%;background:#172820;border-radius:8px;object-fit:cover}
 .vp .scanboard #camBox p{margin:2px 0}
 .vp .scanpad.help{margin:0}
 @media(max-width:780px){.vp .dashgrid{grid-template-columns:1fr}
@@ -1290,7 +1290,7 @@ body{background:var(--paper,#f2f5ec)}
 @media(max-width:820px){.stats{gap:8px}.stat{padding:13px}.filters{flex-wrap:wrap}.filters .grow{flex-basis:100%}.listing{display:none}.mobilelist{display:block}.mrow{display:block;width:100%;padding:14px 18px;background:white;color:var(--ink);text-align:left;border:0;border-bottom:1px solid var(--line)}.mrow:last-child{border-bottom:0}.mrow strong{font-size:.98rem}.mrow p{margin:5px 0 3px;font-size:.91rem}.mrow small{font-size:.8rem;color:var(--mid)}.panelhead,.filters{padding-inline:16px}.resultline{padding-inline:16px}}
 @media(max-width:560px){.bar{min-height:55px}.bar .role{font-size:.78rem}.brand{font-size:1.17rem}.intro{align-items:flex-start;flex-wrap:wrap;margin:23px 0 17px;gap:10px}.intro h1{font-size:2.45rem}.intro p{font-size:.87rem}.intro .button{padding:7px 11px}.stats{grid-template-columns:1fr 1fr;margin-bottom:15px}.stat{padding:12px 14px}.stat strong{margin:4px 0 0}.stat .slabel{font-size:.83rem}.stat small{font-size:.75rem}.filters .pick{flex:1 1 40%}.resultline{font-size:.79rem}.field input,.field select{font-size:16px}.panelhead{gap:8px}.panelhead h2{font-size:1.1rem}.modalbody,.modalhead{padding-inline:15px}.footrow{padding:12px}.access{margin:7vh 14px}.footrow div{gap:4px}}
 [hidden]{display:none!important}
-.compact{padding-bottom:12px}.compact .titleline{margin:16px 0 8px;gap:10px}.titleline h1{font-size:clamp(1.65rem,3.4vw,2.35rem);margin:0;line-height:1.12;letter-spacing:-.055em}.titleline .muted{font-size:.86rem}.bar{min-height:48px}.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:10px 0 12px}.tabs button{background:transparent;border:0;border-bottom:3px solid transparent;padding:7px 15px;font-weight:600;color:var(--mid)}.tabs button[aria-current=page]{border-color:var(--deep);color:var(--deep)}.compactFilters{display:flex;align-items:end;gap:10px;margin:0 0 10px;flex-wrap:wrap}.compactFilters .field{flex:1 1 100px;max-width:280px;font-size:.8rem;gap:2px}.compactFilters .grow{flex:2 1 170px;max-width:none}.compactFilters select,.compactFilters input{min-height:37px;padding:5px 9px}.smallstats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 12px}.smallstats .stat{padding:9px 13px;border-radius:9px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:4px}.smallstats .stat strong{margin:0;font-size:clamp(1.26rem,2.5vw,1.85rem)}.smallstats .stat.green{background:#e8f3e8}.smallstats .slabel{font-size:.85rem}.dashgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.panelhead{padding:12px 15px 8px}.panelhead h2{font-size:1.04rem}.dayschart{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:4px 12px 9px}.daybar{background:transparent;border:0;padding:3px;display:flex;align-items:center;flex-direction:column;gap:3px;min-width:0}.daybar b{font-size:.87rem}.daybar>span{height:68px;display:flex;align-items:flex-end;width:75%;max-width:46px}.daybar i{display:block;width:100%;background:var(--dot);border-radius:3px 3px 0 0}.daybar:hover,.matrixNum:hover{background:#eef3ed}.daybar small{font-size:.79rem;color:var(--mid)}.daypick{border-top:1px solid var(--line);padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.86rem}.daypick select,.inline select{font-size:.86rem;min-height:32px;padding:4px 6px}.matrix{border-collapse:collapse;width:100%;font-size:.88rem}.matrix td,.matrix th{padding:4px 5px;text-align:right;border-top:1px solid var(--line)}.matrix th:first-child{text-align:left;padding-left:14px}.matrix th:last-child,.matrix td:last-child{padding-right:10px}.matrix thead th{color:var(--mid);font-size:.76rem}.matrixNum{border:0;background:transparent;border-radius:4px;padding:2px 5px;font-weight:650;color:var(--tone,var(--ink))}.inventoryRow{width:100%;display:grid;grid-template-columns:1fr 2.4fr 64px;gap:9px;text-align:left;align-items:center;border:0;border-top:1px solid var(--line);background:white;padding:6px 14px;font-size:.88rem}.inventoryRow:hover{background:#f4f8f2}.inventoryRow small{display:block;color:var(--mid);font-size:.76rem}.inventoryRow .badge{justify-self:end}.inline{display:flex;gap:5px;align-items:center}.inline .button{font-size:.78rem;padding:4px}.scanboard{max-width:850px}.scanboard .compactFilters{margin:0;padding:0 15px 8px}.scanform{border-top:1px solid var(--line);padding:10px 15px;display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap}.scanform label{flex:1 1 160px}.scanform .button{min-height:40px}.scanmsg{margin:0 15px 8px;padding:7px 10px;background:#eff3f2;border-radius:6px;color:#274237;font-size:.89rem;overflow-wrap:anywhere}.scanmsg.hit{background:#e3efe4}.scanmsg.review{background:#f4edd9}.scanpad{padding:0 15px}.auditsum{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:9px 15px;border-block:1px solid var(--line)}.auditsum>div{display:flex;flex-direction:column}.auditsum strong{font-size:1.35rem;line-height:1.2}.auditsum small{font-size:.78rem;color:var(--mid)}.auditHead,.auditActions{display:flex;justify-content:space-between;align-items:center;padding:9px 15px;gap:10px}.auditlist{margin:8px 15px}.auditlist>div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:5px 0;font-size:.84rem}.auditlist span{color:var(--mid);text-align:right}.auditlist p{font-size:.85rem}.footer{padding:10px 0}.scanboard #camBox{margin:0 15px 8px;color:var(--mid);font-size:.82rem}.scanboard video{height:185px;width:100%;background:#172820;border-radius:8px;object-fit:cover}.scanboard #camBox p{margin:2px 0}.scanpad.help{margin:0}
+.compact{padding-bottom:12px}.compact .titleline{margin:16px 0 8px;gap:10px}.titleline h1{font-size:clamp(1.65rem,3.4vw,2.35rem);margin:0;line-height:1.12;letter-spacing:-.055em}.titleline .muted{font-size:.86rem}.bar{min-height:48px}.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:10px 0 12px}.tabs button{background:transparent;border:0;border-bottom:3px solid transparent;padding:7px 15px;font-weight:600;color:var(--mid)}.tabs button[aria-current=page]{border-color:var(--deep);color:var(--deep)}.compactFilters{display:flex;align-items:end;gap:10px;margin:0 0 10px;flex-wrap:wrap}.compactFilters .field{flex:1 1 100px;max-width:280px;font-size:.8rem;gap:2px}.compactFilters .grow{flex:2 1 170px;max-width:none}.compactFilters select,.compactFilters input{min-height:37px;padding:5px 9px}.smallstats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 12px}.smallstats .stat{padding:9px 13px;border-radius:9px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:4px}.smallstats .stat strong{margin:0;font-size:clamp(1.26rem,2.5vw,1.85rem)}.smallstats .stat.green{background:#e8f3e8}.smallstats .slabel{font-size:.85rem}.dashgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.panelhead{padding:12px 15px 8px}.panelhead h2{font-size:1.04rem}.dayschart{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:4px 12px 9px}.daybar{background:transparent;border:0;padding:3px;display:flex;align-items:center;flex-direction:column;gap:3px;min-width:0}.daybar b{font-size:.87rem}.daybar>span{height:68px;display:flex;align-items:flex-end;width:75%;max-width:46px}.daybar i{display:block;width:100%;background:var(--dot);border-radius:3px 3px 0 0}.daybar:hover,.matrixNum:hover{background:#eef3ed}.daybar small{font-size:.79rem;color:var(--mid)}.daypick{border-top:1px solid var(--line);padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.86rem}.daypick select,.inline select{font-size:.86rem;min-height:32px;padding:4px 6px}.matrix{border-collapse:collapse;width:100%;font-size:.88rem}.matrix td,.matrix th{padding:4px 5px;text-align:right;border-top:1px solid var(--line)}.matrix th:first-child{text-align:left;padding-left:14px}.matrix th:last-child,.matrix td:last-child{padding-right:10px}.matrix thead th{color:var(--mid);font-size:.76rem}.matrixNum{border:0;background:transparent;border-radius:4px;padding:2px 5px;font-weight:650;color:var(--tone,var(--ink))}.inventoryRow{width:100%;display:grid;grid-template-columns:1fr 2.4fr 64px;gap:9px;text-align:left;align-items:center;border:0;border-top:1px solid var(--line);background:white;padding:6px 14px;font-size:.88rem}.inventoryRow:hover{background:#f4f8f2}.inventoryRow small{display:block;color:var(--mid);font-size:.76rem}.inventoryRow .badge{justify-self:end}.inline{display:flex;gap:5px;align-items:center}.inline .button{font-size:.78rem;padding:4px}.scanboard{max-width:850px}.scanboard .compactFilters{margin:0;padding:0 15px 8px}.scanform{border-top:1px solid var(--line);padding:10px 15px;display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap}.scanform label{flex:1 1 160px}.scanform .button{min-height:40px}.scanmsg{margin:0 15px 8px;padding:7px 10px;background:#eff3f2;border-radius:6px;color:#274237;font-size:.89rem;overflow-wrap:anywhere}.scanmsg.hit{background:#e3efe4}.scanmsg.review{background:#f4edd9}.scanpad{padding:0 15px}.auditsum{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:9px 15px;border-block:1px solid var(--line)}.auditsum>div{display:flex;flex-direction:column}.auditsum strong{font-size:1.35rem;line-height:1.2}.auditsum small{font-size:.78rem;color:var(--mid)}.auditHead,.auditActions{display:flex;justify-content:space-between;align-items:center;padding:9px 15px;gap:10px}.auditlist{margin:8px 15px}.auditlist>div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:5px 0;font-size:.84rem}.auditlist span{color:var(--mid);text-align:right}.auditlist p{font-size:.85rem}.footer{padding:10px 0}.scanboard #camBox{margin:0 15px 8px;color:var(--mid);font-size:.82rem}.scanboard video{height:min(46vh,340px);width:100%;background:#172820;border-radius:8px;object-fit:cover}.scanboard #camBox p{margin:2px 0}.scanpad.help{margin:0}
 @media(max-width:780px){.dashgrid{grid-template-columns:1fr}.smallstats .stat{flex-direction:column;align-items:flex-start;padding:7px 8px}.compact .titleline{margin-top:12px}.smallstats .slabel{font-size:.73rem}.smallstats .slabel i{width:7px;height:7px}.bar{min-height:43px}.dayschart .daybar>span{height:46px}.wrap,.bar{padding-inline:12px}.smallstats{gap:5px;margin:8px 0}.compactFilters{gap:6px}.panelhead{padding:9px 12px 6px}.compactFilters .field{max-width:none}.matrix td,.matrix th{padding-block:3px}.tabs{margin:8px 0}.tabs button{flex:1;font-size:.9rem}.compact .titleline .button{font-size:.81rem;padding:6px 9px}.daypick select,.inline select,.compactFilters select{font-size:16px}.smallstats .stat strong{margin-top:2px}.inventoryRow{grid-template-columns:minmax(80px,.9fr) minmax(0,1.8fr) 50px;gap:4px;padding:6px 8px}.inventoryRow .badge{padding:3px 5px}.scanform label{min-width:125px}.scanform,.scanboard .compactFilters,.auditsum,.auditActions{padding-inline:10px}.auditActions .button{font-size:.78rem}.auditlist>div{align-items:start}.inline select{max-width:143px}}
 
 :root {
@@ -2257,7 +2257,39 @@ async function fromQVW(buffer,asOf){
   window.addEventListener('pagehide',stopCam);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam();});
   /* ---------- recorrido único (en línea) ---------- */
-  let uni=null,porElegir=null,uniVer='',tarjeta='';
+  let uni=null,porElegir=null,uniVer='',tarjeta='',cuadro=null;
+  /* El QR de la etiqueta trae la razón social como clave fija. undefined = no es QR; null = QR sin razón social conocida. */
+  const QR_EMPRESA=[['UTbEUXOzjxU6snQl','AC1 Culiacan'],['f4oTt77sg0zkHZ9O','AC1 Riveros']];
+  const empresaQR=t=>!/rastreo/i.test(t)||t.length<60?undefined:QR_EMPRESA.find(([k])=>t.includes(k))?.[1]??null;
+  function manejarQR(emp){
+    if(porElegir){
+      const x=emp&&porElegir.elegir.find(y=>y.empresa===emp);
+      if(!x){scanMessage('No pude reconocer la razón social en ese QR. Toca la que dice la etiqueta.','review');return;}
+      performUnico('escanear',x.id,{empresa:x.empresa,qr:true});return;
+    }
+    if(!tarjeta||!emp){scanMessage('Ese es el QR. Para registrar la tarima, escanea el código de barras.','review');return;}
+    const x=tarjeta.pallet,otro=tarjeta.otros.find(y=>y.empresa===emp);
+    if(x.empresa===emp){tarjeta.qr=true;pintarTarjeta();}
+    else if(otro)performUnico(tarjeta.duplicate?'escanear':'mover',otro.id,{empresa:otro.empresa,de:x.empresa,qr:true});
+    else if(x.kind!=='fuera')scanMessage('El QR dice '+corta(emp)+', pero ese número solo está en '+corta(x.empresa)+'. Avisa a Coordinación.','review');
+  }
+  /* Lectura de imágenes: usa el lector del celular si existe y, si no, ZXing */
+  async function lectorNativo(){
+    try{const f=await window.BarcodeDetector?.getSupportedFormats();if(f?.includes('code_39')&&f.includes('qr_code'))return new BarcodeDetector({formats:['code_39','code_128','qr_code']});}catch{}
+    return null;
+  }
+  async function decodificar(lienzo,qr,nativo){
+    if(nativo)try{const x=(await nativo.detect(lienzo)).filter(r=>(r.format==='qr_code')===qr).map(r=>r.rawValue);if(x.length)return x;}catch{}
+    const Z=window.ZXing;if(!Z)return [];
+    const h=new Map([[Z.DecodeHintType.POSSIBLE_FORMATS,qr?[Z.BarcodeFormat.QR_CODE]:[Z.BarcodeFormat.CODE_39,Z.BarcodeFormat.CODE_128]],[Z.DecodeHintType.TRY_HARDER,true]]);
+    try{return [new Z.MultiFormatReader().decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(lienzo))),h).getText()];}catch{return [];}
+  }
+  const leerQR=async(c,n)=>{for(const t of await decodificar(c,true,n)){const e=empresaQR(t);if(e)return e;}return null;};
+  const leerBarras=async(c,n)=>{const x=[...new Set((await decodificar(c,false,n)).filter(t=>/^\d{10}$/.test(t)))];return x.length===1?x[0]:'';}; // si hay dos etiquetas a la vista, no adivina
+  function tomarCuadro(){
+    const v=$('camView');if(!v?.videoWidth)return null;
+    const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return c;
+  }
   const corta=x=>String(x).replace(/^AC1\s+/,'');
   const pareja=x=>x.empresa+'|'+x.cultivo;
   const datosUni=()=>{
@@ -2269,8 +2301,11 @@ async function fromQVW(buffer,asOf){
   };
   function showUnico(){
     audit=null;porElegir=null;tarjeta='';revision='';auditFilter='missing';readingQueue=[];uniVer='';
-    $('bodyview').innerHTML=`<section class="panel scanboard"><div class="panelhead"><h2>Recorrido de Post empaque</h2></div><form id="scanform" class="scanform"><label class="field">ID del pallet<input id="scanID" type="text" inputmode="numeric" maxlength="128" placeholder="Escanear o escribir ID" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="button primary" id="record" type="submit">Registrar</button><button class="button" id="camera" type="button">Usar cámara</button></form><div id="camBox" hidden><video id="camView" playsinline muted></video><p>Centra el código del pallet. Al registrar la lectura, apunta a la siguiente etiqueta.</p></div><div id="scancard"></div><div id="scanfeedback" role="status" aria-live="polite"></div><div id="auditview"></div></section>`;
-    $('scanform').onsubmit=ev=>{ev.preventDefault();const id=$('scanID').value;if(trim(id))enqueueReading(id);};
+    $('bodyview').innerHTML=`<section class="panel scanboard"><div class="panelhead"><h2>Recorrido de Post empaque</h2></div><form id="scanform" class="scanform"><label class="field">ID del pallet<input id="scanID" type="text" inputmode="numeric" maxlength="400" placeholder="Escanear o escribir ID" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="button primary" id="record" type="submit">Registrar</button><button class="button" id="camera" type="button">Usar cámara</button></form><div id="camBox" hidden><video id="camView" playsinline muted></video><p>Acerca la etiqueta hasta que se vean el código de barras y el QR. Al registrar, pasa a la siguiente.</p></div><div id="scancard"></div><div id="scanfeedback" role="status" aria-live="polite"></div><div id="auditview"></div></section>`;
+    $('scanform').onsubmit=ev=>{ev.preventDefault();const id=trim($('scanID').value);if(!id)return;
+      const emp=empresaQR(id);if(emp!==undefined){$('scanID').value='';if(!scanBusy)manejarQR(emp);return;}
+      if(porElegir){$('scanID').value='';scanMessage('Primero escanea el QR de esta tarima o toca su razón social.','review');return;}
+      enqueueReading(id);};
     $('camera').onclick=()=>{if(cam||camTracks){stopCam();return;}startCamera();};
     window.__recsHook=async()=>{ // lecturas de otros equipos
       if(tab!=='scan'||!uni||scanBusy||porElegir||!$('auditview'))return;
@@ -2282,7 +2317,7 @@ async function fromQVW(buffer,asOf){
   function pintarTarjeta(){
     const c=$('scancard');if(!c)return;
     if(porElegir){
-      c.innerHTML=`<div class="uniCard ask" role="alert"><h3>${e(porElegir.id)} está repetido</h3><p>${porElegir.elegir[0].kind==='en_piso'?'Las dos están en piso.':'Las dos ya tienen manifiesto.'} ¿Cuál tienes enfrente?</p><div class="uniOps">${porElegir.elegir.map((x,i)=>`<button type="button" data-op="${i}">${ficha(x)}${x.leida?'<em>Ya escaneada</em>':''}</button>`).join('')}</div><button type="button" class="link" id="uniCancel">Cancelar lectura</button></div>`;
+      c.innerHTML=`<div class="uniCard ask" role="alert"><h3>${e(porElegir.id)} está repetido</h3><p>${porElegir.elegir[0].kind==='en_piso'?'Las dos están en piso.':'Las dos ya tienen manifiesto.'} Escanea el <b>QR</b> de la etiqueta o toca lo que dice en <b>Shipper</b>.</p><div class="uniOps">${porElegir.elegir.map((x,i)=>`<button type="button" data-op="${i}">${ficha(x)}${x.leida?'<em>Ya escaneada</em>':''}</button>`).join('')}</div><button type="button" class="link" id="uniCancel">Cancelar lectura</button></div>`;
       for(const b of c.querySelectorAll('[data-op]'))b.onclick=()=>{const x=porElegir.elegir[Number(b.dataset.op)];performUnico('escanear',x.id,{empresa:x.empresa});};
       c.scrollIntoView({block:'center'});
       $('uniCancel').onclick=()=>{porElegir=null;tarjeta='';pintarTarjeta();bloqueo();};
@@ -2291,11 +2326,11 @@ async function fromQVW(buffer,asOf){
     if(!tarjeta){c.innerHTML='';return;}
     const {pallet:x,entry,duplicate,otros}=tarjeta,otro=otros[0],bien=x.kind==='en_piso';
     const estado=(duplicate?'Ya escaneada · ':'')+(bien?'En piso':x.kind==='manifestado'?'Ya tiene manifiesto':'No está en el corte');
-    c.innerHTML=`<div class="uniCard ${bien?'ok':'alerta'}"><h3>${estado}</h3><p class="uniId">${e(x.id)}</p>${x.kind==='fuera'?`<span>${entry?.review?'Ya revisada por Coordinación.':'Quedó guardada para revisión.'}</span>`:`<div class="uniFicha">${ficha(x)}</div>`}${bien?'':x.kind==='manifestado'?'<p>Aparece como embarcada pero sigue aquí. Avisa a Coordinación.</p>':''}${otro?`<div class="uniDup"><p>Ese número también existe en <b>${e(corta(otro.empresa))}</b>: ${e(otro.cultivo)}, ${otro.kind==='en_piso'?'en piso':'con manifiesto '+e(otro.folio)}.</p>${otro.leida?'':`<button type="button" class="button" id="uniOtro">${duplicate?'Es la otra, la de ':'No es esta, es la de '}${e(corta(otro.empresa))}</button>`}</div>`:''}</div>`;
+    c.innerHTML=`<div class="uniCard ${bien?'ok':'alerta'}"><h3>${estado}</h3><p class="uniId">${e(x.id)}</p>${x.kind==='fuera'?`<span>${entry?.review?'Ya revisada por Coordinación.':'Quedó guardada para revisión.'}</span>`:`<div class="uniFicha">${ficha(x)}</div>`}${bien?'':x.kind==='manifestado'?'<p>Aparece como embarcada pero sigue aquí. Avisa a Coordinación.</p>':''}${tarjeta.qr?`<p><b>✓ Razón social confirmada con el QR</b></p>`:otro?`<div class="uniDup"><p>Ese número también existe en <b>${e(corta(otro.empresa))}</b>: ${e(otro.cultivo)}, ${otro.kind==='en_piso'?'en piso':'con manifiesto '+e(otro.folio)}. Si tienes duda, escanea el QR.</p>${otro.leida?'':`<button type="button" class="button" id="uniOtro">${duplicate?'Es la otra, la de ':'No es esta, es la de '}${e(corta(otro.empresa))}</button>`}</div>`:''}</div>`;
     if($('uniOtro'))$('uniOtro').onclick=()=>performUnico(duplicate?'escanear':'mover',otro.id,{empresa:otro.empresa,de:x.empresa});
   }
   function bloqueo(){
-    const no=!!audit?.closedAt||!!porElegir||scanBusy&&!draining;
+    const no=!!audit?.closedAt||scanBusy&&!draining;
     for(const k of ['record','scanID'])if($(k))$(k).disabled=no;
     if($('camera'))$('camera').disabled=!!audit?.closedAt;
   }
@@ -2322,15 +2357,18 @@ async function fromQVW(buffer,asOf){
     try{
       const r=await call('/api/recorrido-unico',{op,id,auditKey:auditKey(),...extra});
       if(epoch!==scanEpoch)return;
-      if(r.elegir){porElegir=r;tarjeta='';scanMessage('');stopCam();try{navigator.vibrate?.([120,60,120]);}catch{}return true;}
+      if(r.elegir){porElegir=r;tarjeta='';scanMessage('');try{navigator.vibrate?.([120,60,120]);}catch{}return true;}
       uni={closedAt:r.closedAt,recs:r.recs};audit={closedAt:r.closedAt};porElegir=null;
-      if(r.pallet){tarjeta=r;scanMessage('');if(r.pallet.kind!=='en_piso'||r.otros.length)try{navigator.vibrate?.(150);}catch{}}
+      if(r.pallet){tarjeta=r;r.qr=!!extra.qr;scanMessage('');if(r.pallet.kind!=='en_piso'||r.otros.length)try{navigator.vibrate?.(150);}catch{}}
       else{tarjeta='';scanMessage(op==='cerrar'?'Recorrido cerrado. Puedes descargar el cotejo.':op==='reanudar'?'Recorrido reanudado.':audit.closedAt?'El recorrido está cerrado.':'Listo. Escanea cualquier tarima: la razón social y el cultivo se reconocen solos.');}
       return true;
     }catch(err){if(epoch===scanEpoch){scanMessage(err.message||'No se guardó la lectura. Intenta de nuevo.','review');if(!uni&&$('auditview')){$('auditview').innerHTML='<button id="tryAudit" class="button">Volver a cargar recorrido</button>';$('tryAudit').onclick=()=>performUnico('leer');}}}
     finally{
       scanBusy=false;
-      if(epoch===scanEpoch){for(const b of app.querySelectorAll('[data-tab]'))b.disabled=false;pintarTarjeta();if(uni)pintarUni();bloqueo();if(op!=='leer'&&!porElegir&&!cam&&$('scanID')&&!$('scanID').disabled)$('scanID').focus();}
+      if(epoch===scanEpoch){for(const b of app.querySelectorAll('[data-tab]'))b.disabled=false;pintarTarjeta();if(uni)pintarUni();bloqueo();if(op!=='leer'&&!cam&&$('scanID')&&!$('scanID').disabled)$('scanID').focus({preventScroll:true});
+        // con cámara: si el número se repite, busca el QR en la misma imagen
+        if(op==='escanear'&&!extra.empresa&&cuadro?.id===id&&(porElegir||tarjeta?.otros?.length)){const c=cuadro.lienzo;cuadro=null;const de=tarjeta;leerQR(c,null).then(emp=>{if(emp&&epoch===scanEpoch&&!scanBusy&&(porElegir||tarjeta===de&&de))manejarQR(emp);});}
+        else cuadro=null;}
     }
   }
   function reporteUnico(){
@@ -2442,19 +2480,31 @@ async function fromQVW(buffer,asOf){
   }
   async function startCamera(){
     const epoch=scanEpoch,ticket=++camSerial;
-    if(!navigator.mediaDevices?.getUserMedia||!window.ZXing?.BrowserMultiFormatReader){scanMessage('La cámara no está disponible aquí. Abre el tablero en el navegador o usa lector USB/Bluetooth o captura del ID.','review');return;}
+    if(!navigator.mediaDevices?.getUserMedia||!(window.ZXing?.MultiFormatReader||window.BarcodeDetector)){scanMessage('La cámara no está disponible aquí. Abre el tablero en el navegador o usa lector USB/Bluetooth o captura del ID.','review');return;}
     $('camera').disabled=true;
     try{
-      const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
+      const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
       if(epoch!==scanEpoch||ticket!==camSerial){stream.getTracks().forEach(t=>t.stop());return;}
-      camTracks=stream;const reader=new ZXing.BrowserMultiFormatReader();cam=reader;$('camBox').hidden=false;$('camera').textContent='Detener cámara';
-      let previous='',lastSeen=0;
-      await reader.decodeFromStream(stream,$('camView'),result=>{
-        if(!result||epoch!==scanEpoch||ticket!==camSerial)return;
-        const raw=result.getText(),now=Date.now(),repeat=(raw===previous&&now-lastSeen<1800);
-        previous=raw;lastSeen=now;
-        if(!repeat)enqueueReading(raw);
-      });
+      const v=$('camView');let vivo=true;
+      camTracks=stream;cam={reset(){vivo=false;v.srcObject=null;}};$('camBox').hidden=false;$('camera').textContent='Detener cámara';
+      v.srcObject=stream;await v.play();
+      const nativo=await lectorNativo(),sigue=()=>vivo&&epoch===scanEpoch&&ticket===camSerial;
+      let previo='',visto=0,candidato='';
+      (async()=>{ // un cuadro a la vez: primero el código de barras; el QR solo si hay que elegir razón social
+        while(sigue()){
+          const t0=Date.now();
+          try{
+            const c=(!scanBusy||draining)&&!audit?.closedAt?tomarCuadro():null;
+            if(c&&online&&porElegir){if(!scanBusy){const q=await leerQR(c,nativo);if(q&&sigue()&&porElegir&&!scanBusy)manejarQR(q);}}
+            else if(c){
+              const t=await leerBarras(c,nativo);if(!sigue())break;
+              if(t&&t!==candidato)candidato=t; // dos lecturas iguales antes de aceptar
+              else if(t){const n=Date.now(),repetido=t===previo&&n-visto<1800;previo=t;visto=n;if(!repetido){if(online)cuadro={id:t,lienzo:c};enqueueReading(t);}}
+            }
+          }catch{}
+          await new Promise(r=>setTimeout(r,Math.max(60,160-(Date.now()-t0))));
+        }
+      })();
     }catch(err){if(epoch!==scanEpoch||ticket!==camSerial)return;stopCam();scanMessage(err.name==='NotAllowedError'?'Permite la cámara en el navegador o usa el lector de mano.':'No se pudo iniciar la cámara. Usa el lector de mano o escribe el ID.','review');}
     finally{if(epoch===scanEpoch&&$('camera')&&!scanBusy)$('camera').disabled=!!audit?.closedAt;}
   }
