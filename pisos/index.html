@@ -2296,8 +2296,14 @@ async function fromQVW(buffer,asOf){
     const leidas=new Map();for(const r of uni.recs)for(const x of r.entries)leidas.set(r.empresa+'|'+x.id,{...x,empresa:r.empresa,cultivo:r.cultivo});
     const ver=x=>!uniVer||pareja(x)===uniVer,piso=annotated.filter(ver),enPiso=new Set(snap.rows.map(r=>r.empresa+'|'+r.id));
     const ok=[],faltan=[];for(const r of piso)(leidas.has(r.empresa+'|'+r.id)?ok:faltan).push(r);
-    const otras=[...leidas.entries()].filter(([k,x])=>ver(x)&&!enPiso.has(k)).map(([,x])=>x);
-    return {leidas,piso,ok,faltan,otras};
+    const folios=new Map((snap.manifestados||[]).map(m=>[m[0]+'|'+m[2],m[3]])),otras=[],salieron=[];
+    for(const [k,x] of leidas){
+      if(enPiso.has(k)||x.kind!=='en_piso')x.estado=scanNames[x.kind]||'Lectura';
+      else if(folios.has(k)){x.estado='Localizado y ya embarcado · folio '+folios.get(k);x.salio=true;}
+      else x.estado='Ya no aparece en el sistema';
+      if(ver(x)&&!enPiso.has(k))(x.salio?salieron:otras).push(x);
+    }
+    return {leidas,piso,ok,faltan,otras,salieron};
   };
   function showUnico(){
     audit=null;porElegir=null;tarjeta='';revision='';auditFilter='missing';readingQueue=[];uniVer='';
@@ -2338,8 +2344,8 @@ async function fromQVW(buffer,asOf){
     clearExportReceipt();
     const d=datosUni(),fin=!!uni.closedAt,pend=fin?'No localizadas':'Por escanear';
     const grupos=new Map();for(const r of annotated){const k=pareja(r),g=grupos.get(k)||{k,r,n:0,ok:0};g.n++;if(d.leidas.has(r.empresa+'|'+r.id))g.ok++;grupos.set(k,g);}
-    const lista=auditFilter==='missing'?d.faltan.slice().sort((a,b)=>b.age-a.age||a.id.localeCompare(b.id)).map(r=>({id:r.id,empresa:r.empresa,t:r.cultivo+' · '+r.presentacion+' · '+r.age+(r.age===1?' día':' días')})):(auditFilter==='exception'?d.otras:[...d.leidas.values()].filter(x=>!uniVer||pareja(x)===uniVer)).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(x=>({id:x.id,empresa:x.empresa,t:(scanNames[x.kind]||'Lectura')+' · '+x.cultivo+(x.ref?' · '+x.ref:'')}));
-    $('auditview').innerHTML=`<div class="auditsum">${[[d.piso.length,'Esperadas'],[d.ok.length,'Localizadas'],[d.faltan.length,pend],[d.otras.length,'Con aviso']].map(([n,l])=>`<div><strong>${count(n)}</strong><small>${l}</small></div>`).join('')}</div><div class="auditHead"><b>${fin?'Recorrido cerrado':'Recorrido en curso'}</b><button class="link" id="reloadAudit">Actualizar</button></div><div class="uniGrupos" role="group" aria-label="Avance por razón social y cultivo">${[...grupos.values()].sort((a,b)=>a.k.localeCompare(b.k,'es')).map(g=>`<button type="button" data-g="${e(g.k)}" aria-pressed="${uniVer===g.k}"><span>${e(corta(g.r.empresa))} · ${e(g.r.cultivo)}</span><b>${count(g.ok)} de ${count(g.n)}</b><i style="--v:${g.ok/g.n*100}%"></i></button>`).join('')}</div><div class="auditReports"><label class="field">Mostrar<select id="af"><option value="missing">${pend}</option><option value="recent">Lecturas registradas</option><option value="exception">Con aviso</option></select></label>${exportBar()}</div><div class="auditlist">${lista.slice(0,25).map(a=>`<div><b>${e(a.id)} <small>${e(corta(a.empresa))}</small></b><span>${e(a.t)}</span></div>`).join('')||'<p class="muted">Sin registros en esta vista.</p>'}</div>${lista.length>25?`<p class="scanpad muted help">Se muestran 25 de ${count(lista.length)}. Los reportes incluyen todas.</p>`:''}<div class="auditActions"><button class="button" id="closeAudit">${fin?'Reanudar recorrido':'Finalizar recorrido'}</button></div>`;
+    const lista=auditFilter==='missing'?d.faltan.slice().sort((a,b)=>b.age-a.age||a.id.localeCompare(b.id)).map(r=>({id:r.id,empresa:r.empresa,t:r.cultivo+' · '+r.presentacion+' · '+r.age+(r.age===1?' día':' días')})):(auditFilter==='exception'?d.otras:[...d.leidas.values()].filter(x=>!uniVer||pareja(x)===uniVer)).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(x=>({id:x.id,empresa:x.empresa,t:x.estado+' · '+x.cultivo+(x.ref?' · '+x.ref:'')}));
+    $('auditview').innerHTML=`<div class="auditsum">${[[d.piso.length,'Esperadas'],[d.ok.length,'Localizadas'],[d.faltan.length,pend],[d.otras.length,'Con aviso']].map(([n,l])=>`<div><strong>${count(n)}</strong><small>${l}</small></div>`).join('')}</div>${d.salieron.length?`<p class="scanpad muted help">${count(d.salieron.length)} ${d.salieron.length===1?'tarima localizada ya se embarcó':'tarimas localizadas ya se embarcaron'} después de leerse.</p>`:''}<div class="auditHead"><b>${fin?'Recorrido cerrado':'Recorrido en curso'}</b><button class="link" id="reloadAudit">Actualizar</button></div><div class="uniGrupos" role="group" aria-label="Avance por razón social y cultivo">${[...grupos.values()].sort((a,b)=>a.k.localeCompare(b.k,'es')).map(g=>`<button type="button" data-g="${e(g.k)}" aria-pressed="${uniVer===g.k}"><span>${e(corta(g.r.empresa))} · ${e(g.r.cultivo)}</span><b>${count(g.ok)} de ${count(g.n)}</b><i style="--v:${g.ok/g.n*100}%"></i></button>`).join('')}</div><div class="auditReports"><label class="field">Mostrar<select id="af"><option value="missing">${pend}</option><option value="recent">Lecturas registradas</option><option value="exception">Con aviso</option></select></label>${exportBar()}</div><div class="auditlist">${lista.slice(0,25).map(a=>`<div><b>${e(a.id)} <small>${e(corta(a.empresa))}</small></b><span>${e(a.t)}</span></div>`).join('')||'<p class="muted">Sin registros en esta vista.</p>'}</div>${lista.length>25?`<p class="scanpad muted help">Se muestran 25 de ${count(lista.length)}. Los reportes incluyen todas.</p>`:''}<div class="auditActions"><button class="button" id="closeAudit">${fin?'Reanudar recorrido':'Finalizar recorrido'}</button></div>`;
     $('af').value=auditFilter;$('af').onchange=()=>{auditFilter=$('af').value;pintarUni();};
     for(const b of app.querySelectorAll('[data-g]'))b.onclick=()=>{uniVer=uniVer===b.dataset.g?'':b.dataset.g;pintarUni();};
     $('reloadAudit').onclick=()=>performUnico('leer');bindExports();
@@ -2377,7 +2383,7 @@ async function fromQVW(buffer,asOf){
     const base=x=>({corte:snap.asOf,empresa:x.empresa,cultivo:x.cultivo,id:x.id,recorrido:track});
     if(auditFilter!=='missing'){
       const piso=new Map(annotated.map(r=>[r.empresa+'|'+r.id,r]));
-      for(const [k,x] of d.leidas){if(uniVer&&pareja(x)!==uniVer)continue;const r=piso.get(k);if(auditFilter==='exception'&&r)continue;filas.push({...base(x),fisico:scanNames[x.kind]||'Lectura',ref:x.ref,lectura:x.at,reviso:x.actor,dias:r?r.age:'',bultos:r?r.cajas:''});}
+      for(const [k,x] of d.leidas){if(uniVer&&pareja(x)!==uniVer)continue;const r=piso.get(k);if(auditFilter==='exception'&&(r||x.salio))continue;filas.push({...base(x),fisico:x.estado,ref:x.ref,lectura:x.at,reviso:x.actor,dias:r?r.age:'',bultos:r?r.cajas:''});}
     }else for(const r of d.faltan)filas.push({...base(r),fisico:falta,ref:r.presentacion,lectura:'',reviso:'',dias:r.age,bultos:r.cajas});
     filas.sort((a,b)=>a.empresa.localeCompare(b.empresa,'es')||a.cultivo.localeCompare(b.cultivo,'es')||a.id.localeCompare(b.id));
     const [emp,cul]=uniVer?uniVer.split('|'):['',''],nombre={missing:uni.closedAt?'No localizadas':'Por escanear',recent:'Lecturas registradas',exception:'Con aviso'}[auditFilter];
@@ -3574,6 +3580,13 @@ function buscarPallet(valor){
   if(new Set(lista.map(x=>x.empresa)).size!==lista.length)throw httpErr(400,'ID ambiguo. Captura el código completo con sus ceros iniciales.');
   return {raw,lista};
 }
+/* Una lectura "fuera del corte" se resuelve sola cuando el pallet aparece en un corte más nuevo. */
+function ubicada(empresa,x){
+  if(x.kind!=='fuera'||!S.snap)return null;
+  const ix=indiceGlobal(),raw=String(x.id),lista=(ix.exacto.get(raw)||(/^\d+$/.test(raw)&&ix.corto.get(raw.replace(/^0+(?=\d)/,'')))||[]).filter(y=>empresa===SIN_ID||y.empresa===empresa);
+  if(lista.length<2)return lista[0]||null;
+  return lista.find(y=>S.recs.some(r=>r.empresa===y.empresa&&(r.audit?.entries||[]).some(z=>z.id===y.id&&z.kind!=='fuera')))||null;
+}
 async function apiRecorridoUnico(body){
   if(!canMark())throw httpErr(403,'Tu acceso es solo de consulta.');
   const {op,auditKey}=body;
@@ -3582,7 +3595,17 @@ async function apiRecorridoUnico(body){
   const traer=async()=>{const q=await S.db.collection('recorridos').where('auditKey','==',auditKey).get();S.recs=q.docs.map(d=>({id:d.id,...d.data()}));};
   const doc=(e,c)=>S.recs.find(r=>r.empresa===e&&r.cultivo===c);
   const cerrado=()=>{const p=pares();return p.length>0&&p.every(([e,c])=>doc(e,c)?.audit?.closedAt);};
-  const vista=async()=>({closedAt:cerrado()?S.recs.map(r=>r.audit?.closedAt||'').sort().pop():'',recs:await Promise.all(S.recs.map(async r=>({empresa:r.empresa,cultivo:r.cultivo,entries:(await resolveAudit(r.audit||{entries:[]})).entries})))});
+  const vista=async()=>{
+    const pruebas=new Set((S.revDoc?.items||[]).filter(i=>i.dismissedTest).map(i=>i.k)),movidas=[];
+    const recs=await Promise.all(S.recs.map(async r=>{
+      const entries=(await resolveAudit(r.audit||{entries:[]})).entries.filter(x=>{
+        const y=pruebas.has('fuera|'+norm(r.empresa)+'|'+x.id)?null:ubicada(r.empresa,x);if(!y)return true;
+        movidas.push({empresa:y.empresa,cultivo:y.cultivo,entries:[{...x,id:y.id,kind:'en_piso',ref:y.presentacion||''}]});return false;
+      });
+      return {empresa:r.empresa,cultivo:r.cultivo,entries};
+    }));
+    return {closedAt:cerrado()?S.recs.map(r=>r.audit?.closedAt||'').sort().pop():'',recs:[...movidas,...recs]};
+  };
   const una=(o,e,c,extra)=>apiRecorrido({op:o,empresa:e,cultivo:c,auditKey,...extra});
   const guardar=async x=>{
     if(cerrado())throw httpErr(409,'El recorrido está cerrado. Reanúdalo antes de escanear.');
@@ -3616,7 +3639,7 @@ function reviewRows(){
   const mine=r=>S.role!=='supervisor'||norm(r.cultivo)===norm(S.crop);
   const out=[];
   for(const r of S.snap.rows)if(r.posterior&&mine(r)){const k='posterior|'+norm(r.empresa)+'|'+r.id,it=items.get(k);out.push({k,kind:'posterior',id:r.id,empresa:r.empresa,cultivo:r.cultivo,fecha:r.fecha,at:S.meta?.at||'',actor:S.meta?.by||'',review:it?it.review:null,dismissedTest:false});}
-  for(const rec of S.recs)if(mine(rec))for(const x of rec.audit?.entries||[])if(x.kind==='fuera'){const k='fuera|'+norm(rec.empresa)+'|'+x.id,it=items.get(k);out.push({k,kind:'fuera',doc:rec.id,id:x.id,empresa:rec.empresa,cultivo:rec.cultivo,at:x.at,actor:x.actor,review:it?it.review:(x.review||null),dismissedTest:it?!!it.dismissedTest:!!x.dismissedTest});}
+  for(const rec of S.recs)if(mine(rec))for(const x of rec.audit?.entries||[])if(x.kind==='fuera'){const k='fuera|'+norm(rec.empresa)+'|'+x.id,it=items.get(k);if(!it?.review&&!x.review&&ubicada(rec.empresa,x))continue;out.push({k,kind:'fuera',doc:rec.id,id:x.id,empresa:rec.empresa,cultivo:rec.cultivo,at:x.at,actor:x.actor,review:it?it.review:(x.review||null),dismissedTest:it?!!it.dismissedTest:!!x.dismissedTest});}
   return out.sort((a,b)=>(a.kind===b.kind?0:a.kind==='posterior'?-1:1)||String(b.at).localeCompare(String(a.at))||a.id.localeCompare(b.id));
 }
 const pendingReviews=()=>reviewRows().filter(r=>!r.review).length;
