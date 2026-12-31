@@ -1531,6 +1531,7 @@ dialog{color:var(--ink);border-color:var(--line)}.ind p,.cut-stamp,.ind-section>
 @media(max-width:600px){.vp .op-row.cam{grid-template-columns:1fr}}
 </style>
 <style>/* Marcas y kilos */
+.vc .ind-actions .cq-auto{color:var(--mid,#52665e);background:none;border-style:dashed}
 .vp .rowBt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}.vp .rowBt .button{min-height:46px}
 .vc .kpi-kg{display:block;font-size:13px;font-weight:500;letter-spacing:0;color:#52655c;white-space:nowrap}
 .vc .marcas{margin-top:12px}.vc .marcas .ind-section{flex-wrap:wrap;gap:4px 12px}.vc .marcas-ley i:first-child{margin-left:0!important}.vc .marcas-ley i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--g-base);margin:0 5px 0 8px}.vc .marcas i.v{background:#d9705f}
@@ -3559,8 +3560,8 @@ async function publishCut(body){
   const rowChunks=chunk(snapshot.rows.map(enc)),manChunks=chunk(snapshot.manifestados);
   const rowDocs=rowChunks.map((_,i)=>ver+'-r'+i),manDocs=manChunks.map((_,i)=>ver+'-m'+i);
   const total=rowDocs.length+manDocs.length;let done=0;
-  for(let i=0;i<rowChunks.length;i++){await S.db.doc('corte_datos/'+rowDocs[i]).set({rows:rowChunks[i]});toast('Publicando corte… '+(++done)+' de '+total,20000);}
-  for(let i=0;i<manChunks.length;i++){await S.db.doc('corte_datos/'+manDocs[i]).set({refs:manChunks[i]});toast('Publicando corte… '+(++done)+' de '+total,20000);}
+  for(let i=0;i<rowChunks.length;i++){await S.db.doc('corte_datos/'+rowDocs[i]).set({rows:rowChunks[i]});if(!body.auto)toast('Publicando corte… '+(++done)+' de '+total,20000);}
+  for(let i=0;i<manChunks.length;i++){await S.db.doc('corte_datos/'+manDocs[i]).set({refs:manChunks[i]});if(!body.auto)toast('Publicando corte… '+(++done)+' de '+total,20000);}
   const cajas=snapshot.rows.reduce((n,r)=>n+r.cajas,0);
   const meta={version:ver,asOf:snapshot.asOf,auditKey,rowDocs,manDocs,tarimas:snapshot.rows.length,bultos:Math.round(cajas*1000)/1000,at:new Date().toISOString(),by:'u:'+S.uid};
   const prevVersion=S.version;S.version=ver; // evita avisarle del corte nuevo a quien lo publica
@@ -3568,10 +3569,9 @@ async function publishCut(body){
   const oldKey=S.meta?.auditKey;
   S.meta=meta;S.version=ver;S.snap={...snapshot,auditKey};
   if(oldKey!==auditKey)subscribeRecs();
-  logEvent(body.operation==='cross'?'cruce':'corte',(body.operation==='cross'?'Cruce de embarques':body.operation==='sistema'?'Corte desde el sistema':'Nuevo corte')+' '+fmtDate(snapshot.asOf)+' '+snapshot.asOf.slice(11,16)+' · '+cnt(snapshot.rows.length)+' tarimas'+(snapshot.rows.some(r=>r.posterior)?' · '+cnt(snapshot.rows.filter(r=>r.posterior).length)+' con empaque posterior al corte':''),[]);
+  logEvent(body.operation==='cross'?'cruce':'corte',(body.operation==='cross'?'Cruce de embarques':body.operation==='sistema'?(body.auto?'Corte automático':'Corte desde el sistema'):'Nuevo corte')+' '+fmtDate(snapshot.asOf)+' '+snapshot.asOf.slice(11,16)+' · '+cnt(snapshot.rows.length)+' tarimas'+(snapshot.rows.some(r=>r.posterior)?' · '+cnt(snapshot.rows.filter(r=>r.posterior).length)+' con empaque posterior al corte':''),[]);
   if(cur)for(const id of [...(cur.rowDocs||[]),...(cur.manDocs||[])]){try{await S.db.doc('corte_datos/'+id).delete();}catch{}}
-  toast('Corte publicado · '+cnt(snapshot.rows.length)+' tarimas');
-  rerenderIfVisible();
+  if(!body.auto){toast('Corte publicado · '+cnt(snapshot.rows.length)+' tarimas');rerenderIfVisible();}
   return {version:ver,auditKey};
 }
 
@@ -3885,7 +3885,7 @@ function renderCuartos(){
   for(const r of scope){b[r.state]++;cajas+=r.cajas;kilos+=Number(r.kilos)||0;bins[Math.min(7,r.age)]++;}
   const cap=capacityFor(CQ.units),{s:ships,c:cached}=shipCount(scope),revs=reviewRows().filter(r=>!r.review),pending=revs.length,nPostAll=revs.filter(r=>r.kind==='posterior').length;
   const occ=cap?n/cap*100:0;
-  const actions=`<div class="ind-actions">${S.admin?`${window.vivaGate?.sistema?`<button id="cqSistema" class="cq-sis">${ICON.refresh}Actualizar desde el sistema</button>`:''}<a href="/pallets#actualizar-corte">${ICON.cal}${window.vivaGate?.sistema?'Subir archivo':'Actualizar corte'}</a><button id="cqConfig" aria-label="Configuración">${ICON.sliders}</button>`:''}<button id="cqRefresh" aria-label="Actualizar indicadores">${ICON.refresh}</button></div>`;
+  const actions=`<div class="ind-actions">${S.admin?`${window.vivaGate?.sistema?`<button id="cqSistema" class="cq-sis">${ICON.refresh}Actualizar desde el sistema</button><button id="cqAuto" class="cq-auto" aria-pressed="${S.config.auto!==false}">Automático cada hora: ${S.config.auto!==false?'sí':'no'}</button>`:''}<a href="/pallets#actualizar-corte">${ICON.cal}${window.vivaGate?.sistema?'Subir archivo':'Actualizar corte'}</a><button id="cqConfig" aria-label="Configuración">${ICON.sliders}</button>`:''}<button id="cqRefresh" aria-label="Actualizar indicadores">${ICON.refresh}</button></div>`;
   const picker=`<div class="unit-picker"><button class="filter-toggle" id="cqUnits" aria-expanded="${CQ.open}" aria-controls="unit-options">${ICON.filter}<b>Unidades</b><span>${esc(CQ.units.length?CQ.units.length===1?CQ.units[0]:CQ.units.length+' unidades':'Todas')}</span>${ICON.chev}</button>${CQ.open?`<fieldset class="unit-options" id="unit-options"><legend>Unidades</legend><label><input type="checkbox" data-all ${CQ.units.length?'':'checked'}>Todas las unidades</label>${units.map((u,i)=>`<label><input type="checkbox" data-u="${i}" ${CQ.units.includes(u)?'checked':''}>${esc(u)}</label>`).join('')}</fieldset>`:''}</div>`;
   const head=`<div class="ind-title"><div><h1>Cuartos fríos</h1><p>Indicadores de ocupación al corte</p></div>${actions}</div><div class="ind-filters">${picker}<label class="ind-crop"><span>Cultivo</span><select id="cqCrop" aria-label="Filtrar por cultivo" ${S.role==='supervisor'?'disabled':''}><option value="">Todos</option>${crops.map(c=>`<option ${c===CQ.crop?'selected':''}>${esc(c)}</option>`).join('')}</select></label><span class="cut-stamp">${S.meta?esc(cutStamp()):'Sin corte publicado'}</span></div>${CQ.units.length?`<div class="unit-chips">${CQ.units.map((u,i)=>`<button data-chip="${i}" aria-label="Quitar ${esc(u)}">${esc(u)} ×</button>`).join('')}<button data-chipall>Quitar unidades</button></div>`:''}`;
   let body;
@@ -3926,7 +3926,8 @@ function bindCuartos(units){
   $id('cqCrop').onchange=ev=>{CQ.crop=ev.target.value;sync();};
   $id('cqRefresh').onclick=async ev=>{const btn=ev.currentTarget;btn.disabled=true;try{await reloadAll();toast('Indicadores actualizados');}catch(err){toast(friendly(err));}finally{btn.disabled=false;}};
   if($id('cqMarcas'))$id('cqMarcas').onclick=()=>{CQ.marcas=!CQ.marcas;renderCuartos();};
-  if($id('cqSistema'))$id('cqSistema').onclick=desdeSistema;
+  if($id('cqSistema'))$id('cqSistema').onclick=()=>desdeSistema();
+  if($id('cqAuto'))$id('cqAuto').onclick=async()=>{const next={...S.config,auto:S.config.auto===false,at:new Date().toISOString(),by:'u:'+S.uid};try{await S.db.doc('config/cuartos').set(next);S.config=next;renderCuartos();toast(next.auto?'Se actualizará sola cada hora mientras uses la app.':'Automático apagado. Actualiza con el botón.');}catch(err){toast(friendly(err));}};
   if($id('cqConfig'))$id('cqConfig').onclick=()=>openCapacity(units);
   if($id('cqPdf'))$id('cqPdf').onclick=()=>exportCuartos('pdf');
   if($id('cqCsv'))$id('cqCsv').onclick=()=>exportCuartos('csv');
@@ -3983,20 +3984,23 @@ function vistaCambios(){
     return `<section class="panel camPanel"><div class="panelhead"><h2>${esc(horaCorte(c.ahora))}</h2><span class="muted">contra ${esc(horaCorte(c.antes))}</span></div><p class="camRes">${esc(resumenCambios(c))}</p>${grupo('Sin explicación',c.sin,x=>fila(x,estadoActual(x)),i===0,'Estaban en piso y ya no aparecen, sin manifiesto y sin ser cachadas. Revisa si fue error de captura.')}${grupo('Cambiaron',c.cambiaron,x=>fila(x,x.que),i===0)}${grupo('Cachadas que salieron',c.reempaque,x=>fila(x,estadoActual(x)),false,'Lo normal es que se hayan reempacado.')}${grupo('Embarcadas',[...folios.entries()],([k,a])=>`<div class="op-row cam"><span><b>Folio ${esc(k)}</b><small>${cnt(a.length)} tarima${a.length===1?'':'s'}</small></span><span><small>${a.map(x=>esc(x.id.replace(/^0+/,''))).join(', ')}</small></span></div>`,false).replace(/(Embarcadas <b>)[^<]*/,'$1'+cnt(c.embarcadas.length))}</section>`;
   }).join('')+'<p class="muted op-note">Se guardan las últimas 10 actualizaciones. El sistema no informa el motivo ni quién modificó; solo quién creó la tarima.</p>';
 }
-async function desdeSistema(){
+async function desdeSistema(auto=false){
+  auto=auto===true;
   if(sisBusy)return;sisBusy=true;const b=$id('cqSistema');if(b)b.disabled=true;
   try{
-    toast('Consultando el sistema…',60000);
-    const {corte,from}=await window.vivaGate.sistema(),base=S.version,anterior=S.snap;$id('toast').hidden=true;
+    if(!auto)toast('Consultando el sistema…',60000);
+    const {corte,from}=await window.vivaGate.sistema(),base=S.version,anterior=S.snap;if(!auto)$id('toast').hidden=true;
     const por=new Map();for(const r of corte.rows)por.set(r.cultivo,(por.get(r.cultivo)||0)+1);
     const viejas=corte.rows.filter(r=>assessment(r,corte.asOf).age>7).length;
-    const ok=await uiConfirm('El sistema reporta '+cnt(corte.rows.length)+' tarimas en piso (sin manifiesto): '+[...por].sort((a,z)=>z[1]-a[1]).map(([c,n])=>c+' '+cnt(n)).join(', ')+'.'+(viejas?' '+cnt(viejas)+' tienen más de 7 días.':'')+' ¿Reemplazar el corte del tablero?','Sí, actualizar');
+    if(auto&&corte.rows.length<anterior.rows.length/2)throw Error('El sistema mandó solo '+cnt(corte.rows.length)+' tarimas y había '+cnt(anterior.rows.length)+'. No se cambió nada; revísalo y actualiza a mano.');
+    const ok=auto||await uiConfirm('El sistema reporta '+cnt(corte.rows.length)+' tarimas en piso (sin manifiesto): '+[...por].sort((a,z)=>z[1]-a[1]).map(([c,n])=>c+' '+cnt(n)).join(', ')+'.'+(viejas?' '+cnt(viejas)+' tienen más de 7 días.':'')+' ¿Reemplazar el corte del tablero?','Sí, actualizar');
     if(!ok){toast('No se cambió el corte');return;}
-    await publishCut({snapshot:corte,version:base,operation:'sistema'});mounted=false;
+    await publishCut({snapshot:corte,version:base,operation:'sistema',auto});if(!auto)mounted=false;
     let cerradas=[];try{cerradas=await cerrarConManifiestos(corte.salidas);}catch(err){console.error(err);}
     let c=null;try{c=compararCortes(anterior,S.snap,from);if(c){const b=c.sin.filter(x=>noExiste(key(x)));c.sin=c.sin.filter(x=>!b.includes(x));if(b.length)c.bajas=b.length;}if(c)await guardarCambios(c);}catch(err){console.error(err);}
+    if(auto){porMontar=true;acomodar();toast('Se actualizó sola · '+cnt(corte.rows.length)+' tarimas'+(c?' · '+resumenCambios(c):'')+(cerradas.length?' · Se cerró '+cerradas.join(', '):''),8000);return;}
     if(c){$id('toast').hidden=true;rerenderIfVisible();if(await uiConfirm('Corte actualizado. Contra el de '+horaCorte(c.antes)+': '+resumenCambios(c)+'.'+(cerradas.length?' Se cerró sola: '+cerradas.join(', ')+'.':''),'Ver detalle','Cerrar'))go('/pallets/operacion#cambios');}
-  }catch(err){toast(err.message||'No se pudo actualizar.',7000);}
+  }catch(err){if(auto)throw err;toast(err.message||'No se pudo actualizar.',7000);}
   finally{sisBusy=false;const x=$id('cqSistema');if(x)x.disabled=false;}
 }
 function exportCuartos(format){
@@ -4022,7 +4026,7 @@ function openCapacity(units){
     ev.preventDefault();const f=ev.target,btn=f.querySelector('.primary');btn.disabled=true;
     const unidades={};for(const i of f.querySelectorAll('[data-cu]')){const v=Math.round(Number(i.value));if(v>0)unidades[units[Number(i.dataset.cu)]]=v;}
     const general=Math.round(Number(f.general.value))||0;
-    try{const next={capacidad:general,unidades,at:new Date().toISOString(),by:'u:'+S.uid};await S.db.doc('config/cuartos').set(next);S.config=next;close();renderCuartos();toast('Capacidad guardada');}
+    try{const next={...(S.config.auto===false?{auto:false}:{}),capacidad:general,unidades,at:new Date().toISOString(),by:'u:'+S.uid};await S.db.doc('config/cuartos').set(next);S.config=next;close();renderCuartos();toast('Capacidad guardada');}
     catch(err){$id('capMsg').textContent=friendly(err);btn.disabled=false;}
   };
 }
@@ -4436,6 +4440,41 @@ async function reloadAll(){
 }
 $id('cutBannerBtn').onclick=async()=>{const b=$id('cutBannerBtn');b.disabled=true;try{await reloadAll();toast('Corte nuevo cargado');}catch(err){toast(friendly(err));}finally{b.disabled=false;}};
 
+/* ---------- Corte automático: solo mientras alguien de Coordinación usa la app ---------- */
+const AUTO={min:60,max:24};let ultimoToque=0,porMontar=false,autoBusy=false;
+for(const t of ['pointerdown','keydown','input','wheel','touchmove'])window.addEventListener(t,()=>{ultimoToque=Date.now();},{capture:true,passive:true});
+const edadCorte=()=>S.snap?.asOf?(Date.parse(horaMx()+':00Z')-Date.parse(S.snap.asOf.slice(0,16)+':00Z'))/6e4:0;
+/* No se interrumpe si hay un cuadro abierto, algo seleccionado o escrito, una carga en edición o se está escaneando. */
+const ocupado=()=>!!document.querySelector('dialog[open]')||V.hash==='#escanear'||!!EM.ed||!!$id('cqOverlay')?.innerHTML||($id('palletActions')&&!$id('palletActions').hidden)||!!$id('query')?.value||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');
+function acomodar(){ // muestra el corte nuevo sin mover la pantalla mientras la persona la está tocando
+  if(!porMontar||ocupado()||Date.now()-ultimoToque<3000)return;
+  porMontar=false;if(current==='pallets'){const y=window.scrollY;mounted=false;mountPallets();window.scrollTo(0,y);}else rerenderIfVisible();
+}
+/* Al cambiar el día el recorrido empieza de cero: se espera si alguien escaneó en las últimas 3 horas. */
+const recorridoVivo=()=>S.snap.asOf.slice(0,10)!==horaMx().slice(0,10)&&S.recs.some(r=>!r.audit?.closedAt&&(r.audit?.entries||[]).some(x=>Date.now()-Date.parse(x.at)<3*36e5));
+async function autoCorte(){
+  acomodar();
+  if(!S.ready||autoBusy||document.hidden)return;
+  if(newCutPending&&!ocupado()&&Date.now()-ultimoToque>=3000){autoBusy=true;try{await reloadAll();}catch{}finally{autoBusy=false;}return;} // otro equipo ya lo actualizó
+  if(!S.admin||sisBusy||newCutPending||S.config?.auto===false||!window.vivaGate?.sistema||!S.snap?.asOf||edadCorte()<AUTO.min||ocupado()||recorridoVivo())return;
+  autoBusy=true;const ref=S.db.doc('corte/auto'),dia=horaMx().slice(0,10);let va=false;
+  try{
+    await withLock('corte-auto',async()=>{
+      const d=await ref.get(),a=d.exists?d.data():{},n=a.dia===dia?a.n||0:0,m=await S.db.doc('corte/actual').get();
+      if(n>=AUTO.max||Date.now()<(a.hasta||0)||(m.exists&&m.data().version!==S.version))return;
+      await ref.set({dia,n:n+1,hasta:Date.now()+36e5});va=true; // si falla, no insiste: espera una hora
+    });
+    if(va)await desdeSistema(true);
+  }catch(err){
+    console.error(err);
+    if(va){let st=0;try{const u=await S.db.doc('sistema/ultima').get();st=u.exists?u.data().status:0;}catch{}
+      const alto=[401,403,413,429].includes(st);if(alto)try{const a=(await ref.get()).data();await ref.set({...a,hasta:Date.parse(dia+'T00:00:00-07:00')+30*36e5});}catch{}
+      toast((err.message||'No se pudo actualizar.')+(alto?' No se vuelve a intentar solo hasta mañana.':' Se intenta otra vez en una hora.'),9000);}
+  }finally{autoBusy=false;}
+}
+setInterval(autoCorte,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoCorte,1200);});
+
 /* ---------- arranque ---------- */
 async function start(){
   const msg=$id('shellMsg');
@@ -4460,7 +4499,7 @@ async function start(){
     const [e,c]=await Promise.all([S.db.doc('piso/estado').get(),S.db.doc('config/cuartos').get()]);
     S.estado=e.exists?e.data():{rev:0,marks:[]};S.config=c.exists?c.data():{};
     clearTimeout(slow);S.ready=true;subscribe();
-    setVirtual(fromRealHash());route();
+    setVirtual(fromRealHash());route();setTimeout(autoCorte,2500);
   }catch(err){clearTimeout(slow);console.error(err);say('No se pudo cargar el corte',friendly(err));}
 }
 start();
