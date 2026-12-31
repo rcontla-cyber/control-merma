@@ -1531,6 +1531,7 @@ dialog{color:var(--ink);border-color:var(--line)}.ind p,.cut-stamp,.ind-section>
 @media(max-width:600px){.vp .op-row.cam{grid-template-columns:1fr}}
 </style>
 <style>/* Marcas y kilos */
+.vp .rowBt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}.vp .rowBt .button{min-height:46px}
 .vc .kpi-kg{display:block;font-size:13px;font-weight:500;letter-spacing:0;color:#52655c;white-space:nowrap}
 .vc .marcas{margin-top:12px}.vc .marcas .ind-section{flex-wrap:wrap;gap:4px 12px}.vc .marcas-ley i:first-child{margin-left:0!important}.vc .marcas-ley i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--g-base);margin:0 5px 0 8px}.vc .marcas i.v{background:#d9705f}
 .vc .marcas-l a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:11px 0;border-top:1px solid #e3e9e1;color:inherit;text-decoration:none}.vc .marcas-l a:hover span{text-decoration:underline}
@@ -1547,6 +1548,13 @@ dialog{color:var(--ink);border-color:var(--line)}.ind p,.cut-stamp,.ind-section>
 .vp .ar-lleva{padding:6px 16px 0}.vp .ar-lleva>p{margin:4px 0;color:var(--mid)}.vp .ar-lleva div{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:center;border-top:1px solid var(--line);min-height:46px;font-size:.92rem}.vp .ar-lleva div button{height:44px;border:0;background:none;color:#a5342a;font-size:1.05rem;cursor:pointer}
 .vp .ar-l{padding:0 16px}.vp .ar-p{display:grid;grid-template-columns:minmax(0,1fr) 44px 50px 44px;gap:5px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.vp .ar-p[hidden]{display:none}.vp .ar-p small,.vp .ar-lleva small{display:block;font-size:.8rem;color:var(--mid)}.vp .ar-p small.v{color:#a5342a}
 .vp .ar-p button{width:44px;height:44px;border:1px solid #bacac0;border-radius:9px;background:#fff;color:var(--deep);font-size:1.25rem;cursor:pointer;padding:0;touch-action:manipulation}.vp .ar-p input{width:50px;height:44px;box-sizing:border-box;text-align:center;font:inherit;font-size:16px;font-weight:700;border:0;background:#eef3ea;border-radius:9px;padding:0;-moz-appearance:textfield}.vp .ar-p input::-webkit-inner-spin-button{display:none}
+.vp .ar-b .ar-tipo{margin-top:2px}.vp .ar-pega{border:0;background:none;padding:0;min-height:40px;text-align:left;font:inherit;font-weight:650;color:var(--deep);text-decoration:underline;cursor:pointer}
+.vp .ar-ch{display:flex;flex-wrap:wrap;gap:6px}.vp .ar-ch button{min-height:44px;padding:0 13px;border:1px solid #bacac0;border-radius:22px;background:#fff;font:inherit;font-weight:650;color:var(--deep);cursor:pointer}.vp .ar-ch small{font-weight:500;opacity:1;color:inherit}.vp .ar-ch button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.vp .ar-or{display:flex;align-items:center;gap:8px;color:var(--mid);font-size:.9rem}.vp .ar-b .ar-or select{width:auto;flex:1}
+.vp .ar-s h3{font-size:1rem;margin:16px 0 0}.vp .ar-s[hidden]{display:none}.vp .ar-s .ar-p:first-of-type{border-top:0}
+.vp .ar-t,.vp .bj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.vp .ar-t small,.vp .bj small{display:block;font-size:.8rem;color:var(--mid)}.vp .ar-t b+small,.vp .bj b+small{display:inline}.vp .ar-t small.v,.vp .bj small.v{color:#a5342a}.vp .ar-t>span:last-child{display:grid;justify-items:stretch;min-width:104px}.vp .ar-t .button{min-height:44px}.vp .ar-t .button[aria-pressed=true]{background:var(--deep);color:#fff}.vp .ar-ne{min-height:40px;border:0;background:none;font:inherit;font-size:.86rem;color:#a5342a;text-decoration:underline;cursor:pointer}.vp .ar-mas{color:var(--mid);font-size:.88rem;border-top:1px solid var(--line);margin:0;padding:12px 0}
+.vp .bj-l{padding:0 16px 8px}.vp .bj-n{margin:0;padding:0 16px 10px;color:var(--mid);font-size:.9rem}.vp .bj-s{margin-top:14px}.vp .bj-v{display:block;font-size:.85rem;color:#27613f}.vp .bj .button{min-height:44px}
+.vp .el-t{margin:0;color:var(--mid)}.vp .el-b{min-height:56px;text-align:left;border:1px solid #bacac0;border-radius:10px;background:#fff;padding:8px 14px;font:inherit;color:var(--deep);cursor:pointer}.vp .el-b small{display:block;color:var(--mid);font-size:.85rem}
 .vp .cg-lee p{margin:2px 0;font-size:.92rem}.vp .cg .ok,.vp .cg-lee .ok{color:#27613f}.vp .cg .no,.vp .cg-lee .no{color:#a5342a}.vp .cg .el{color:#7a5600}
 .vp .cg-nota{margin:0;padding:8px 16px;background:#fdf4d8;color:#5f4500;font-size:.88rem}
 .vp .cg-cj{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 16px 8px}.vp .cg-cj button{min-height:54px;text-align:left;padding:7px 12px;border:1px solid #cfd8cb;border-radius:10px;background:#fff;color:var(--deep);font:inherit;font-weight:650;cursor:pointer}.vp .cg-cj button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
@@ -2076,33 +2084,6 @@ async function fromQVW(buffer,asOf){
     }catch(err){shippingMessage=err.message||'No se pudieron cargar los embarques.';}
     if(tab==='list'&&$('bodyresults'))draw();
   }
-  function shippingForm(){
-    const ids=[...selectedLoads],selected=ids.map(id=>shippingRows.get(id));
-    if(!ids.length)return;
-    open('Programar embarque',`<form id="shippingForm"><details><summary>${ids.length} tarima${ids.length===1?'':'s'} seleccionada${ids.length===1?'':'s'}</summary><ul>${selected.map(p=>`<li>${e(p.folio)} · ${e(p.company)}</li>`).join('')}</ul></details><label class="field">Fecha y hora de carga<input required type="datetime-local" name="shipment"></label><label class="field">Cliente / destino<input required name="destination"></label><p role="status" id="shippingError"></p><button class="button primary">Guardar embarque</button></form>`);
-    const form=$('shippingForm');
-    form.onsubmit=async ev=>{
-      ev.preventDefault();const button=form.querySelector('button');button.disabled=true;
-      try{
-        const fields=new FormData(form);
-        const res=await fetch('/api/cuartos',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'schedule',ids,revision:shippingRevision,shipment:new Date(fields.get('shipment')).toISOString(),destination:fields.get('destination')})});
-        const data=await res.json();if(!res.ok){if(res.status===409){modal.close();await loadShipping();shippingMessage=data.error;draw();return;}throw Error(data.error);}
-        acceptShipping(data);selectedLoads.clear();shippingMessage='Embarque guardado · '+ids.length+' tarima'+(ids.length===1?'':'s');modal.close();draw();
-      }catch(err){$('shippingError').textContent=err.message;button.disabled=false;}
-    };
-  }
-  async function removeShipping(ids){
-    if(!ids.length)return;
-    const label=ids.length===1?'la tarima '+shippingRows.get(ids[0]).folio:ids.length+' tarimas';
-    if(!await window.uiConfirm('¿Quitar el embarque de '+label+'?'))return;
-    try{
-      const response=await fetch('/api/cuartos',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'unschedule',ids,revision:shippingRevision})});
-      const data=await response.json();
-      if(!response.ok){if(response.status===409)await loadShipping();throw Error(data.error);}
-      acceptShipping(data);ids.forEach(id=>selectedLoads.delete(id));shippingMessage='Embarque retirado de '+label+'.';
-    }catch(err){shippingMessage=err.message||'No se pudo quitar el embarque.';}
-    if(tab==='list')draw();
-  }
   let cacheBusy=false,cacheReason='';
   async function setCachado(ids,marked){
     if(cacheBusy||!ids.length)return;
@@ -2117,12 +2098,13 @@ async function fromQVW(buffer,asOf){
     finally{cacheBusy=false;if(tab==='list')draw();}
   }
   function shipLabel(r){
+    const cg=window.__cargaDe?.(key(r));if(cg)return cg;if(oculta(r))return 'Por dar de baja';
     const p=shippingRows.get(key(r)),date=p?.shipment??r.embarque;
     if(!date)return '';
     const when=date.length===10?fmtDate(date):new Date(date).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'});
     return 'Embarque · '+when+(p?.destination?' · '+p.destination:'');
   }
-  const multi=admin||initial.role==='postempaque',canScan=multi;
+  const multi=admin||initial.role==='postempaque',canScan=multi,oculta=r=>!!window.__noExiste?.(key(r));
   const labelRole=initial.roleLabel||(admin?'Coordinación':canScan?'Post empaque':initial.crop);
   const screens=[...(online?[]:[['board','Tablero']]),['list','Consulta'],...(canScan?[['scan','Escanear']]:[])];
   const routes={board:'tablero',list:'inventario',scan:'escanear'};
@@ -2174,7 +2156,7 @@ async function fromQVW(buffer,asOf){
     if($('manage'))$('manage').onclick=()=>{if(scanBusy)return;stopCam();manage();};
     for(const b of app.querySelectorAll('[data-tab]'))b.onclick=()=>setTab(b.dataset.tab);
     if(tab==='scan'){showScan();return;}
-    $('bodyview').innerHTML=`<div class="reportTools"><div class="queryActions"><button class="button filterForAll" id="editFilters" aria-haspopup="dialog">${icon('filter')}<span>Unidades y filtros</span><span class="filterCount" id="filterCount" hidden></span></button>${online&&tab==='list'?'<a id="reviewShortcut" class="button reviewShortcut" href="/pallets/revisiones">Pallets por revisar <b>…</b></a>':''}</div>${exportBar()}</div><div class="scopeSummary" id="scopeSummary"></div>${tab==='list'?`<label class="searchBar">${icon('search')}<input id="query" type="search" aria-label="Buscar pallet" placeholder="Buscar ID, presentación, CM o lote"></label>`:''}<div class="stats smallstats" id="stats"></div><div id="bodyresults"></div>${online?'<div class="extraQueries"><a id="historyLink">Historial de piso</a><a id="loadsLink">Embarques programados</a></div>':''}`;
+    $('bodyview').innerHTML=`<div class="reportTools"><div class="queryActions"><button class="button filterForAll" id="editFilters" aria-haspopup="dialog">${icon('filter')}<span>Unidades y filtros</span><span class="filterCount" id="filterCount" hidden></span></button>${online&&tab==='list'?'<a id="reviewShortcut" class="button reviewShortcut" href="/pallets/revisiones">Pallets por revisar <b>…</b></a>':''}</div>${exportBar()}</div><div class="scopeSummary" id="scopeSummary"></div>${tab==='list'?`<label class="searchBar">${icon('search')}<input id="query" type="search" aria-label="Buscar pallet" placeholder="Buscar ID, presentación, CM o lote"></label>`:''}<div class="stats smallstats" id="stats"></div><div id="bodyresults"></div>${online?'<div class="extraQueries"><a id="historyLink">Historial de piso</a><a id="loadsLink">Cargas</a></div>':''}`;
     if($('reviewShortcut'))refreshReviewCount();
     if(online&&shippingCut!==version)loadShipping();
     $('editFilters').onclick=openFilters;
@@ -2223,7 +2205,7 @@ async function fromQVW(buffer,asOf){
     if(online){
       const params=scopeParams(),query=params.size?'?'+params:'';
       const sinMarca=scopeParams();sinMarca.delete('marca');const nav=app.querySelector('.suiteNav a[href^="/cuartos"]');if(nav)nav.href='/cuartos'+(sinMarca.size?'?'+sinMarca:'');
-      if($('historyLink')){$('historyLink').href='/pallets/operacion'+query+'#historial';$('loadsLink').href='/pallets/operacion'+query+'#embarques';}
+      if($('historyLink')){$('historyLink').href='/pallets/operacion'+query+'#historial';$('loadsLink').href='/pallets/operacion'+query+'#cargas';}
     }
     rememberScreen(false);
   }
@@ -2233,29 +2215,28 @@ async function fromQVW(buffer,asOf){
   }
   function draw(){
     clearExportReceipt();updateFilterLabel();
-    const scope=annotated.filter(inScope);
+    const scope=annotated.filter(r=>inScope(r)&&!oculta(r));
     const sums={all:scope.length,green:0,yellow:0,red:0};for(const r of scope)sums[r.state]++;
     $('stats').innerHTML=['all','green','yellow','red'].map(s=>`<button class="stat ${s}" data-state="${s}" aria-pressed="${tab==='list'&&state===s&&exact===''&&!bucket}"><span class="slabel"><i class="circ"></i>${labels[s]}</span><strong>${count(sums[s])}</strong></button>`).join('');
     for(const b of $('stats').querySelectorAll('button'))b.onclick=()=>listWith(b.dataset.state);
     if(tab==='board'){showBoard(scope);return;}
     const search=norm(query);
-    view=scope.filter(r=>(state==='all'||r.state===state)&&(exact===''||r.age===Number(exact))&&(!bucket||r.age>=7)&&(!search||r.match.includes(search))).sort((a,b)=>b.age-a.age||a.id.localeCompare(b.id)||a.empresa.localeCompare(b.empresa));
+    view=(search?annotated.filter(inScope):scope).filter(r=>(state==='all'||r.state===state)&&(exact===''||r.age===Number(exact))&&(!bucket||r.age>=7)&&(!search||r.match.includes(search))).sort((a,b)=>b.age-a.age||a.id.localeCompare(b.id)||a.empresa.localeCompare(b.empresa));
     page=Math.min(page,Math.max(0,Math.ceil(view.length/pageSize)-1));const start=page*pageSize,slice=view.slice(start,start+pageSize);
     const selectedShipments=[...selectedLoads].filter(id=>shippingRows.get(id)?.shipment);
     const canMark=online&&multi;
     const cached=[...selectedLoads].filter(id=>shippingRows.get(id)?.cachado);
     const pendingCache=[...selectedLoads].filter(id=>!shippingRows.get(id)?.cachado);
-    const cacheTools=selectedLoads.size?`<div class="cacheTools">${pendingCache.length?`<button class="button primary" id="markCache">Marcar cachado (${pendingCache.length})</button>`:''}${cached.length?`<button class="button" id="unmarkCache">Quitar cachado (${cached.length})</button>`:''}${pendingCache.length?`<label>Motivo (opcional)<input id="cacheReason" maxlength="180" value="${e(cacheReason)}"></label>`:''}</div>`:'';
+    const cacheTools=selectedLoads.size?`<div class="cacheTools">${pendingCache.length?`<button class="button" id="markCache">Marcar cachado (${pendingCache.length})</button>`:''}${cached.length?`<button class="button" id="unmarkCache">Quitar cachado (${cached.length})</button>`:''}${pendingCache.length?`<label>Motivo (opcional)<input id="cacheReason" maxlength="180" value="${e(cacheReason)}"></label>`:''}</div>`:'';
     const canPlan=selectedLoads.size&&[...selectedLoads].every(id=>!shippingRows.get(id)?.sourceShipment);
-    $('bodyresults').innerHTML=`<section class="panel"><div class="panelhead"><h2>${count(view.length)} ${view.length===1?'tarima':'tarimas'}</h2><div class="inline desktopAge"><select id="agefilter" aria-label="Antigüedad exacta"><option value="">Cualquier día</option><option value="7+">7 días o más</option>${[...new Set(scope.map(r=>r.age))].sort((a,b)=>a-b).map(n=>`<option value="${n}">${n} ${n===1?'día':'días'}</option>`).join('')}</select>${state!=='all'?`<button id="clear" class="button">${labels[state]} ×</button>`:''}</div></div>${canMark?`<div class="loadTools" id="palletActions">${cacheTools}${admin?`<button id="planLoad" class="button primary" ${canPlan?'':'disabled'}>Programar embarque${selectedLoads.size?' ('+selectedLoads.size+')':''}</button>${selectedShipments.length?`<button class="button" id="removeLoads">Quitar embarque (${selectedShipments.length})</button>`:''}`:''}${selectedLoads.size?'<button id="clearLoad" class="button">Limpiar selección</button>':''}<span role="status">${e(shippingMessage||(selectedLoads.size?'Seleccionadas: '+selectedLoads.size:'Selecciona las tarimas para marcar o quitar cachado.'))}</span>${!shippingRevision&&shippingMessage?'<button id="retryLoads" class="button">Reintentar</button>':''}</div>`:''}<div class="denseList">${slice.map((r,i)=>`<div class="loadRow">${canMark?`<label class="loadCheck"><input type="checkbox" aria-label="Seleccionar pallet ${e(r.id)} de ${e(r.empresa)}" data-load="${start+i}" ${selectedLoads.has(key(r))?'checked':''} ${!shippingRows.has(key(r))||shippingRows.get(key(r)).exited?'disabled':''}></label>`:''}<button class="inventoryRow" data-row="${start+i}"><span class="idCell"><b>${e(r.id)}</b><small>${e(r.empresa)}</small></span><span class="presentationCell">${e(r.presentacion)}<small>${fmtDate(r.fecha)} · ${count(r.cajas)} bultos</small>${r.creo?`<small>Creó ${e(r.creo)}${r.creado?' · '+fmtDate(r.creado.slice(0,10))+' '+e(r.creado.slice(11,16)):''}</small>`:''}${r.posterior?'<small class="loadTag postTag">Empaque posterior al corte</small>':''}${shippingRows.get(key(r))?.cachado?'<small class="loadTag">Cachado</small>':''}${shipLabel(r)?`<small class="loadTag">${e(shipLabel(r))}</small>`:''}</span><span class="badge ${r.state}"><i class="swatch"></i>${r.age} ${r.age===1?'día':'días'}</span></button>${online&&admin&&shippingRows.get(key(r))?.shipment&&!shippingRows.get(key(r)).exited?`<button class="removeOne" data-remove="${start+i}" aria-label="Quitar embarque del pallet ${e(r.id)}">Quitar embarque</button>`:''}</div>`).join('')||'<p class="empty">Sin tarimas con estos filtros.</p>'}</div>${slice.length?`<div class="footrow"><span>${start+1}–${start+slice.length} de ${count(view.length)}</span><div><button class="button" id="prev" ${page?'':'disabled'}>Anterior</button><button class="button" id="next" ${start+slice.length<view.length?'':'disabled'}>Siguiente</button></div></div>`:''}</section>`;
+    $('bodyresults').innerHTML=`<section class="panel"><div class="panelhead"><h2>${count(view.length)} ${view.length===1?'tarima':'tarimas'}</h2><div class="inline desktopAge"><select id="agefilter" aria-label="Antigüedad exacta"><option value="">Cualquier día</option><option value="7+">7 días o más</option>${[...new Set(scope.map(r=>r.age))].sort((a,b)=>a-b).map(n=>`<option value="${n}">${n} ${n===1?'día':'días'}</option>`).join('')}</select>${state!=='all'?`<button id="clear" class="button">${labels[state]} ×</button>`:''}</div></div>${canMark?`<div class="loadTools" id="palletActions">${cacheTools}${selectedLoads.size?`${admin?`<button id="planLoad" class="button primary">Agregar a carga (${selectedLoads.size})</button>`:''}<button id="noEx" class="button">No existe (${selectedLoads.size})</button>`:''}${selectedLoads.size?'<button id="clearLoad" class="button">Limpiar selección</button>':''}<span role="status">${e(shippingMessage||(selectedLoads.size?'Seleccionadas: '+selectedLoads.size:(admin?'Selecciona tarimas para agregarlas a una carga, marcar cachado o avisar que no existen.':'Selecciona tarimas para marcar cachado o avisar que no existen.')))}</span>${!shippingRevision&&shippingMessage?'<button id="retryLoads" class="button">Reintentar</button>':''}</div>`:''}<div class="denseList">${slice.map((r,i)=>`<div class="loadRow">${canMark?`<label class="loadCheck"><input type="checkbox" aria-label="Seleccionar pallet ${e(r.id)} de ${e(r.empresa)}" data-load="${start+i}" ${selectedLoads.has(key(r))?'checked':''} ${!shippingRows.has(key(r))||shippingRows.get(key(r)).exited?'disabled':''}></label>`:''}<button class="inventoryRow" data-row="${start+i}"><span class="idCell"><b>${e(r.id)}</b><small>${e(r.empresa)}</small></span><span class="presentationCell">${e(r.presentacion)}<small>${fmtDate(r.fecha)} · ${count(r.cajas)} bultos</small>${r.creo?`<small>Creó ${e(r.creo)}${r.creado?' · '+fmtDate(r.creado.slice(0,10))+' '+e(r.creado.slice(11,16)):''}</small>`:''}${r.posterior?'<small class="loadTag postTag">Empaque posterior al corte</small>':''}${shippingRows.get(key(r))?.cachado?'<small class="loadTag">Cachado</small>':''}${shipLabel(r)?`<small class="loadTag">${e(shipLabel(r))}</small>`:''}</span><span class="badge ${r.state}"><i class="swatch"></i>${r.age} ${r.age===1?'día':'días'}</span></button></div>`).join('')||'<p class="empty">Sin tarimas con estos filtros.</p>'}</div>${slice.length?`<div class="footrow"><span>${start+1}–${start+slice.length} de ${count(view.length)}</span><div><button class="button" id="prev" ${page?'':'disabled'}>Anterior</button><button class="button" id="next" ${start+slice.length<view.length?'':'disabled'}>Siguiente</button></div></div>`:''}</section>`;
     if($('palletActions')){
       if($('markCache'))$('markCache').onclick=()=>setCachado(pendingCache,true);
       if($('unmarkCache'))$('unmarkCache').onclick=()=>setCachado(cached,false);
       if($('cacheReason'))$('cacheReason').oninput=ev=>{cacheReason=ev.target.value;};
       if(cacheBusy)for(const el of app.querySelectorAll('#palletActions button,#palletActions input,[data-load],[data-remove]'))el.disabled=true;
-      if($('planLoad'))$('planLoad').onclick=shippingForm;
-      if($('removeLoads'))$('removeLoads').onclick=()=>removeShipping(selectedShipments);
-      for(const b of app.querySelectorAll('[data-remove]'))b.onclick=()=>removeShipping([key(view[Number(b.dataset.remove)])]);
+      if($('planLoad'))$('planLoad').onclick=()=>window.__agregarACarga([...selectedLoads]);
+      if($('noEx'))$('noEx').onclick=async()=>{if(await window.__marcarNoExiste([...selectedLoads])){selectedLoads.clear();draw();}};
       if($('retryLoads'))$('retryLoads').onclick=loadShipping;
       if($('clearLoad'))$('clearLoad').onclick=()=>{selectedLoads.clear();cacheReason='';draw();};
       for(const box of app.querySelectorAll('[data-load]'))box.onchange=()=>{
@@ -2329,7 +2310,7 @@ async function fromQVW(buffer,asOf){
   const pareja=x=>x.empresa+'|'+x.cultivo;
   const datosUni=()=>{
     const leidas=new Map();for(const r of uni.recs)for(const x of r.entries)leidas.set(r.empresa+'|'+x.id,{...x,empresa:r.empresa,cultivo:r.cultivo});
-    const ver=x=>!uniVer||pareja(x)===uniVer,piso=annotated.filter(ver),enPiso=new Set(snap.rows.map(r=>r.empresa+'|'+r.id));
+    const ver=x=>!uniVer||pareja(x)===uniVer,piso=annotated.filter(r=>ver(r)&&(!oculta(r)||leidas.has(r.empresa+'|'+r.id))),enPiso=new Set(snap.rows.map(r=>r.empresa+'|'+r.id));
     const ok=[],faltan=[];for(const r of piso)(leidas.has(r.empresa+'|'+r.id)?ok:faltan).push(r);
     const folios=new Map((snap.manifestados||[]).map(m=>[m[0]+'|'+m[2],m[3]])),otras=[],salieron=[],reempacadas=[];
     for(const [k,x] of leidas){
@@ -2653,8 +2634,10 @@ async function fromQVW(buffer,asOf){
   }
 
   function showRow(r){
-    const fields=[['Razón social',r.empresa],...(r.unidad&&r.unidad!==r.empresa?[['Unidad',r.unidad]]:[]),['Cultivo',r.cultivo],['Presentación',r.presentacion],['Código maestro',r.cm||'Sin dato'],['Lote',r.lote||'Sin dato'],['Fecha de empaque',fmtDate(r.fecha)],['Antigüedad al corte',r.age+' días'],...(r.marca?[['Marca',r.marca]]:[]),['Bultos',count(r.cajas)],...(r.kilos?[['Kilos',Number(r.kilos).toLocaleString('es-MX',{maximumFractionDigits:1})+' kg']]:[]),['Secuencias',count(r.secuencias||1)],...(r.creo?[['Creó la tarima',r.creo+(r.creado?' · '+fmtDate(r.creado.slice(0,10))+' '+r.creado.slice(11,16):'')]]:[]),['Embarque programado',shipLabel(r).replace(/^Embarque · /,'')||'Sin fecha informada']];
-    open('Pallet '+r.id,`${badge(r.state)}<p>${count(r.age)} días desde el empaque</p><dl class="facts">${fields.map(([a,b])=>`<dt>${e(a)}</dt><dd>${e(b)}</dd>`).join('')}</dl>${online?`<a class="button roomJump" href="${e('/pallets/operacion'+(scopeParams().size?'?'+scopeParams():'')+'#'+new URLSearchParams({pallet:r.id,empresa:r.empresa}))}">Ver datos de piso</a>`:''}`);
+    const fields=[['Razón social',r.empresa],...(r.unidad&&r.unidad!==r.empresa?[['Unidad',r.unidad]]:[]),['Cultivo',r.cultivo],['Presentación',r.presentacion],['Código maestro',r.cm||'Sin dato'],['Lote',r.lote||'Sin dato'],['Fecha de empaque',fmtDate(r.fecha)],['Antigüedad al corte',r.age+' días'],...(r.marca?[['Marca',r.marca]]:[]),['Bultos',count(r.cajas)],...(r.kilos?[['Kilos',Number(r.kilos).toLocaleString('es-MX',{maximumFractionDigits:1})+' kg']]:[]),['Secuencias',count(r.secuencias||1)],...(r.creo?[['Creó la tarima',r.creo+(r.creado?' · '+fmtDate(r.creado.slice(0,10))+' '+r.creado.slice(11,16):'')]]:[]),['Carga',shipLabel(r).replace(/^Embarque · /,'')||'Sin carga']];
+    open('Pallet '+r.id,`${badge(r.state)}<p>${count(r.age)} días desde el empaque</p><dl class="facts">${fields.map(([a,b])=>`<dt>${e(a)}</dt><dd>${e(b)}</dd>`).join('')}</dl>${online?`<a class="button roomJump" href="${e('/pallets/operacion'+(scopeParams().size?'?'+scopeParams():'')+'#'+new URLSearchParams({pallet:r.id,empresa:r.empresa}))}">Ver datos de piso</a>`:''}${online&&multi?`<div class="rowBt">${admin&&!oculta(r)&&!window.__cargaDe?.(key(r))?'<button class="button primary" id="rowCarga">Agregar a carga</button>':''}<button class="button" id="rowNo">${oculta(r)?'Sí existe':'No existe'}</button></div>`:''}`);
+    if($('rowCarga'))$('rowCarga').onclick=()=>{modal.close();window.__agregarACarga([key(r)]);};
+    if($('rowNo'))$('rowNo').onclick=async()=>{if(await window.__marcarNoExiste([key(r)],!oculta(r))){modal.close();if(tab==='list')draw();}};
   }
   function download(name,content,type){return window.uiSave(name,content,type);
     const blob=content instanceof Blob?content:new Blob([content],{type});
@@ -3456,7 +3439,7 @@ async function withLock(name,fn){
   throw Error('Otra persona está guardando en este momento. Vuelve a intentar.');
 }
 function annotated(){
-  if(S.annotatedFor!==S.snap){S.annotated=S.snap.rows.map(r=>({...r,...assessment(r,S.snap.asOf)}));S.annotatedFor=S.snap;}
+  if(S.annotatedFor!==S.snap||S.annotatedMar!==S.estado){S.annotated=S.snap.rows.filter(r=>!noExiste(key(r))).map(r=>({...r,...assessment(r,S.snap.asOf)}));S.annotatedFor=S.snap;S.annotatedMar=S.estado;}
   return S.annotated;
 }
 
@@ -3537,12 +3520,12 @@ async function apiCuartosPut(body){
   const action=body.action,ids=Array.isArray(body.ids)?body.ids.map(String):[];
   if(!ids.length||ids.length>2000)throw httpErr(400,'Selecciona tarimas válidas.');
   if((action==='schedule'||action==='unschedule')&&!S.admin)throw httpErr(403,'Solo Coordinación programa embarques.');
-  if(action==='cachado'&&!canMark())throw httpErr(403,'Tu acceso es solo de consulta.');
-  if(!['schedule','unschedule','cachado'].includes(action))throw httpErr(400,'Acción inválida.');
+  if((action==='cachado'||action==='noexiste')&&!canMark())throw httpErr(403,'Tu acceso es solo de consulta.');
+  if(!['schedule','unschedule','cachado','noexiste'].includes(action))throw httpErr(400,'Acción inválida.');
   return withLock('piso',async()=>{
     const ref=S.db.doc('piso/estado'),snap=await ref.get(),doc=snap.exists?snap.data():{rev:0,marks:[]};
     let rev=-1;try{rev=JSON.parse(body.revision||'[]')[0];}catch{}
-    if(rev!==(doc.rev||0))throw httpErr(409,'Los embarques cambiaron mientras trabajabas. Revisa la lista y vuelve a intentar.');
+    if(rev!==(doc.rev||0))throw httpErr(409,'Las tarimas cambiaron mientras trabajabas. Revisa la lista y vuelve a intentar.');
     const rows=rowByKey(),marks=new Map((doc.marks||[]).map(m=>[m.k,{...m}]));
     for(const k of ids)if(!rows.has(k))throw httpErr(400,'Una tarima ya no está en el corte. Actualiza la página.');
     const at=new Date().toISOString(),by='u:'+S.uid;
@@ -3552,6 +3535,9 @@ async function apiCuartosPut(body){
       if(!Number.isFinite(when.getTime())||!dest)throw httpErr(400,'Indica fecha de carga y destino.');
       for(const k of ids){const r=rows.get(k);if(r.embarque)throw httpErr(400,'La tarima '+r.id+' ya trae embarque del corte.');const m=marks.get(k)||{k,folio:r.id,empresa:r.empresa};m.shipment=when.toISOString();m.destination=dest;m.at=at;m.by=by;marks.set(k,m);}
       text='Embarque programado · '+fmtWhen(when.toISOString())+' · '+dest+' · '+ids.length+(ids.length===1?' tarima':' tarimas');
+    }else if(action==='noexiste'){
+      for(const k of ids){const r=rows.get(k),m=marks.get(k)||{k,folio:r.id,empresa:r.empresa};if(body.marked)m.noExiste=true;else delete m.noExiste;m.at=at;m.by=by;marks.set(k,m);}
+      text=(body.marked?'Marcó que ya no existe':'Marcó que sí existe')+' · '+ids.slice(0,10).map(idDe).join(', ')+(ids.length>10?' y '+(ids.length-10)+' más':'');
     }else if(action==='unschedule'){
       for(const k of ids){const m=marks.get(k);if(m){delete m.shipment;delete m.destination;m.at=at;m.by=by;}}
       text='Embarque retirado · '+ids.length+(ids.length===1?' tarima':' tarimas');
@@ -3560,7 +3546,7 @@ async function apiCuartosPut(body){
       for(const k of ids){const r=rows.get(k),m=marks.get(k)||{k,folio:r.id,empresa:r.empresa};m.cachado=!!body.marked;if(body.marked||!etiquetaCachado(r))delete m.sinCachado;else m.sinCachado=true;m.reason=body.marked?reason:'';m.at=at;m.by=by;marks.set(k,m);}
       text=(body.marked?'Cachado marcado':'Cachado retirado')+' · '+ids.length+(ids.length===1?' tarima':' tarimas')+(body.marked&&body.reason?' · '+String(body.reason).slice(0,180):'');
     }
-    const kept=[...marks.values()].filter(m=>rows.has(m.k)&&(m.shipment||m.cachado||m.sinCachado));
+    const kept=[...marks.values()].filter(m=>rows.has(m.k)&&(m.shipment||m.cachado||m.sinCachado||m.noExiste));
     const next={rev:(doc.rev||0)+1,cut:S.version,marks:kept};
     await ref.set(next);S.estado=next;
     logEvent(action,text,ids);
@@ -3741,13 +3727,13 @@ const fakeWin=new Proxy(window,{
 function hashName(){
   if(V.path==='/pallets')return V.hash==='#escanear'?'escanear':'inventario';
   if(V.path==='/pallets/revisiones')return 'revisiones';
-  if(V.path==='/pallets/operacion')return V.hash==='#embarques'?'embarques':V.hash==='#cambios'?'cambios':V.hash==='#cargas'?'cargas':'historial';
+  if(V.path==='/pallets/operacion')return V.hash==='#bajas'?'bajas':V.hash==='#cambios'?'cambios':V.hash==='#cargas'?'cargas':'historial';
   return 'cuartos';
 }
 function syncHash(){const n='#'+hashName();if(location.hash!==n){try{history.replaceState(null,'',n);}catch{}}}
 function fromRealHash(){
   const h=location.hash.slice(1);
-  return {inventario:'/pallets#inventario',escanear:'/pallets#escanear','actualizar-corte':'/pallets#actualizar-corte',revisiones:'/pallets/revisiones',historial:'/pallets/operacion#historial',embarques:'/pallets/operacion#embarques',cambios:'/pallets/operacion#cambios',cargas:'/pallets/operacion#cargas'}[h]||'/cuartos';
+  return {inventario:'/pallets#inventario',escanear:'/pallets#escanear','actualizar-corte':'/pallets#actualizar-corte',revisiones:'/pallets/revisiones',historial:'/pallets/operacion#historial',embarques:'/pallets/operacion#cargas',bajas:'/pallets/operacion#bajas',cambios:'/pallets/operacion#cambios',cargas:'/pallets/operacion#cargas'}[h]||'/cuartos';
 }
 let mounted=false,current='';
 function show(view){current=view;for(const [id,v] of [['vCuartos','cuartos'],['vPallets','pallets'],['vOther','other']])$id(id).hidden=v!==view;$id('shellMsg').hidden=true;}
@@ -3793,6 +3779,7 @@ function capacityFor(units){
   if(Number(c.capacidad)>0)return Number(c.capacidad);
   const all=Object.values(per).map(Number).filter(n=>n>0);return all.length?all.reduce((a,b)=>a+b,0):0;
 }
+function enCargas(){let n=0;for(const c of S.cargas||[])if(c.estado!=='embarcada')for(const k of c.cajas)for(const l of lineasDe(k))if(l.uni!=='cajas'&&(!CQ.crop||cgTok(l.cult).every(x=>cgTok(CQ.crop).includes(x))))n+=cgPide(l);return n;}
 function shipCount(rows){const m=new Map((S.estado.marks||[]).map(x=>[x.k,x]));let s=0,c=0;for(const r of rows){const x=m.get(key(r));if(x?.shipment||r.embarque)s++;if(esCachado(r,x))c++;}return {s,c};}
 function cutStamp(){try{const [d,t]=S.snap.asOf.split('T');const [y,m,dd]=d.split('-').map(Number);const [h,mi]=t.split(':').map(Number);return 'Corte '+new Date(y,m-1,dd,h,mi).toLocaleString('es-MX',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});}catch{return 'Corte '+S.snap.asOf;}}
 const ICON={
@@ -3835,8 +3822,8 @@ function renderCuartos(){
     const unitRows=[...new Set(scope.map(unitOf))].map(u=>{const o={u,green:0,yellow:0,red:0,all:0};for(const r of scope)if(unitOf(r)===u){o[r.state]++;o.all++;}return o;}).sort((a,z)=>z.all-a.all);
     const maxUnit=Math.max(1,...unitRows.map(o=>o.all)),peak=Math.max(1,...bins);
     body=`<div class="pulse-pair"><section class="pulse-card"><div class="pulse-head">${ICON.snow}<h2>Ocupación general</h2></div><div class="pulse-body">${ring(cap?[{color:'var(--accent)',len:Math.min(occ,100),off:0}]:[],cap?pf.format(occ)+'%':'—','ocupación')}<div class="pulse-values"><div><span>Tarimas en piso</span><b>${cnt(n)}</b></div><div><span>${CQ.units.length?'Capacidad de la selección':'Capacidad general'}</span><b>${cap?cnt(cap)+' espacios':'Sin configurar'}</b></div>${cap?`<div><span>${n>cap?'Sobre capacidad':'Espacios libres'}</span><b>${cnt(Math.abs(cap-n))}</b></div>`:`<small>${S.admin?'Define la capacidad en Configuración.':'Coordinación no ha definido la capacidad.'}</small>`}</div></div></section><section class="pulse-card age-dial"><h2>Antigüedad en piso</h2><div class="pulse-body">${ring(n?[{color:COLORS.green,len:g,off:0},{color:COLORS.yellow,len:y,off:g},{color:COLORS.red,len:rd,off:g+y}]:[],cnt(n),'tarimas')}<div class="pulse-legend">${['green','yellow','red'].map(s=>`<a href="${esc(palletsLink({edad:s}))}"><i style="background: ${COLORS[s]};"></i><span>${LABELS[s]}</span><b>${cnt(b[s])}</b></a>`).join('')}</div></div></section></div>
-    <div class="pulse-kpis"><div><span>Cajas en piso</span><b>${cnt(cajas)}${kilos?`<small class="kpi-kg">${cnt(Math.round(kilos))} kg</small>`:''}</b></div><div><span>Tarimas con embarque programado</span><b>${cnt(ships)}</b></div><div><span>Tarimas con cachado</span><b>${cnt(cached)}</b></div></div>
-    <section class="reviewPanel"><a class="reviewToggle" data-pending="${pending>0}" href="/pallets/revisiones"><strong>Pallets por revisar${nPostAll?`<small class="rv-sub"> · ${cnt(nPostAll)} con empaque posterior al corte</small>`:''}</strong><b>${cnt(pending)}</b></a></section>${S.cambios?.length&&S.role!=='supervisor'?`<section class="reviewPanel"><a class="reviewToggle" data-pending="${sinExplicarHoy()>0}" href="/pallets/operacion#cambios"><strong>Qué cambió<small class="rv-sub"> · ${esc(resumenCambios(S.cambios[0]))}</small></strong><b>${cnt(sinExplicarHoy())}</b></a></section>`:''}${S.role!=='supervisor'?(()=>{const z=resumenCargas();return `<section class="reviewPanel"><a class="reviewToggle" data-pending="${z.faltan>0}" href="/pallets/operacion#cargas"><strong>Cargas<small class="rv-sub"> · ${esc(z.texto)}${z.faltan?' · '+cgPlural(z.faltan,'producto')+' con faltante':''}</small></strong><b>${cnt(z.n)}</b></a></section>`;})():''}
+    <div class="pulse-kpis"><div><span>Cajas en piso</span><b>${cnt(cajas)}${kilos?`<small class="kpi-kg">${cnt(Math.round(kilos))} kg</small>`:''}</b></div><div><span>${S.role==='supervisor'?'Tarimas con embarque programado':'Tarimas en cargas programadas'}</span><b>${cnt(S.role==='supervisor'?ships:enCargas())}</b></div><div><span>Tarimas con cachado</span><b>${cnt(cached)}</b></div></div>
+    <section class="reviewPanel"><a class="reviewToggle" data-pending="${pending>0}" href="/pallets/revisiones"><strong>Pallets por revisar${nPostAll?`<small class="rv-sub"> · ${cnt(nPostAll)} con empaque posterior al corte</small>`:''}</strong><b>${cnt(pending)}</b></a></section>${S.cambios?.length&&S.role!=='supervisor'?`<section class="reviewPanel"><a class="reviewToggle" data-pending="${sinExplicarHoy()>0}" href="/pallets/operacion#cambios"><strong>Qué cambió<small class="rv-sub"> · ${esc(resumenCambios(S.cambios[0]))}</small></strong><b>${cnt(sinExplicarHoy())}</b></a></section>`:''}${S.role!=='supervisor'?(()=>{const z=resumenCargas();return `<section class="reviewPanel"><a class="reviewToggle" data-pending="${z.faltan>0}" href="/pallets/operacion#cargas"><strong>Cargas<small class="rv-sub"> · ${esc(z.texto)}${z.faltan?' · '+cgPlural(z.faltan,'producto')+' con faltante':''}</small></strong><b>${cnt(z.n)}</b></a></section>`;})()+(()=>{const l=porBaja(),v=l.filter(x=>x.visto).length,w=sospechosas().length;return `<section class="reviewPanel"><a class="reviewToggle" data-pending="${v>0}" href="/pallets/operacion#bajas"><strong>Por dar de baja<small class="rv-sub"> · ${v?cnt(v)+' sí '+(v===1?'existe':'existen')+', se '+(v===1?'escaneó':'escanearon'):w?cnt(w)+' con 15 días o más por revisar':'No cuentan en piso'}</small></strong><b>${cnt(l.length)}</b></a></section>`;})():''}
     <div class="ind-breakdowns pulse-details"><section class="ind-panel"><h2>Antigüedad por cultivo</h2><p>Tarimas por rango de días al corte</p>${cropRows.length?`<table class="pulse-heat"><thead><tr><th>Cultivo</th><th>0–1 días</th><th>2–3 días</th><th>4+ días</th></tr></thead><tbody>${cropRows.map(o=>`<tr><th scope="row"><a href="${esc('/pallets?'+new URLSearchParams([...CQ.units.map(u=>['unidad',u]),['cultivo',o.c]])+'#inventario')}">${esc(o.c)}</a></th>${['green','yellow','red'].map(s=>`<td><a aria-label="${esc(o.c)} · ${LABELS[s]} · ${cnt(o[s])} tarimas" href="${esc('/pallets?'+new URLSearchParams([...CQ.units.map(u=>['unidad',u]),['cultivo',o.c],['edad',s]])+'#inventario')}" style="${tint(o[s],s)}">${cnt(o[s])}</a></td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="ind-empty">Sin tarimas con estos filtros.</p>'}</section>
     <section class="ind-panel unit-comparison"><h2>Inventario por unidad</h2><p>Tarimas y composición por antigüedad</p><div class="pulse-bars">${unitRows.map(o=>{const base=[['unidad',o.u],...(CQ.crop?[['cultivo',CQ.crop]]:[])];return `<div><a href="${esc('/pallets?'+new URLSearchParams(base)+'#inventario')}"><span>${esc(o.u)}</span><b>${cnt(o.all)}</b></a><div class="stack">${['green','yellow','red'].map(s=>`<a aria-label="${esc(o.u)} · ${LABELS[s]} · ${cnt(o[s])} tarimas" href="${esc('/pallets?'+new URLSearchParams([...base,['edad',s]])+'#inventario')}" style="width: ${(o[s]/maxUnit*100).toFixed(4)}%; background: ${COLORS[s]};"></a>`).join('')}</div></div>`;}).join('')||'<p class="ind-empty">Sin tarimas con estos filtros.</p>'}</div></section></div>
     ${marcasPanel(scope)}
@@ -3908,7 +3895,7 @@ function estadoActual(x){
   const m=(S.snap.manifestados||[]).find(m=>m[2]===x.id&&m[0]===x.empresa);return m?'Ya embarcada · folio '+m[3]:'';
 }
 const sinExplicarHoy=()=>{const l=S.cambios||[],dia=l[0]?.ahora.slice(0,10),v=new Set();for(const c of l)if(c.ahora.slice(0,10)===dia)for(const x of c.sin)if(!estadoActual(x))v.add(llaveP(x.empresa,x.id));return v.size;};
-const resumenCambios=c=>[cnt(c.entraron)+(c.entraron===1?' entró':' entraron'),cnt(c.embarcadas.length)+(c.embarcadas.length===1?' se embarcó':' se embarcaron'),c.cambiaron.length?cnt(c.cambiaron.length)+(c.cambiaron.length===1?' cambió':' cambiaron'):'',c.reempaque.length?cnt(c.reempaque.length)+(c.reempaque.length===1?' cachada salió':' cachadas salieron'):'',c.sin.length?cnt(c.sin.length)+' sin explicación':''].filter(Boolean).join(' · ');
+const resumenCambios=c=>[cnt(c.entraron)+(c.entraron===1?' entró':' entraron'),cnt(c.embarcadas.length)+(c.embarcadas.length===1?' se embarcó':' se embarcaron'),c.cambiaron.length?cnt(c.cambiaron.length)+(c.cambiaron.length===1?' cambió':' cambiaron'):'',c.reempaque.length?cnt(c.reempaque.length)+(c.reempaque.length===1?' cachada salió':' cachadas salieron'):'',c.bajas?cnt(c.bajas)+(c.bajas===1?' dada de baja':' dadas de baja'):'',c.sin.length?cnt(c.sin.length)+' sin explicación':''].filter(Boolean).join(' · ');
 const horaCorte=t=>fmtDate(t.slice(0,10))+' '+t.slice(11,16);
 function vistaCambios(){
   const l=S.cambios||[];if(!l.length)return '<section class="panel"><p class="empty">Todavía no hay cambios. Aparecerán la próxima vez que Coordinación actualice desde el sistema.</p></section>';
@@ -3930,7 +3917,7 @@ async function desdeSistema(){
     if(!ok){toast('No se cambió el corte');return;}
     await publishCut({snapshot:corte,version:base,operation:'sistema'});mounted=false;
     let cerradas=[];try{cerradas=await cerrarConManifiestos(corte.salidas);}catch(err){console.error(err);}
-    let c=null;try{c=compararCortes(anterior,S.snap,from);if(c)await guardarCambios(c);}catch(err){console.error(err);}
+    let c=null;try{c=compararCortes(anterior,S.snap,from);if(c){const b=c.sin.filter(x=>noExiste(key(x)));c.sin=c.sin.filter(x=>!b.includes(x));if(b.length)c.bajas=b.length;}if(c)await guardarCambios(c);}catch(err){console.error(err);}
     if(c){$id('toast').hidden=true;rerenderIfVisible();if(await uiConfirm('Corte actualizado. Contra el de '+horaCorte(c.antes)+': '+resumenCambios(c)+'.'+(cerradas.length?' Se cerró sola: '+cerradas.join(', ')+'.':''),'Ver detalle','Cerrar'))go('/pallets/operacion#cambios');}
   }catch(err){toast(err.message||'No se pudo actualizar.',7000);}
   finally{sisBusy=false;const x=$id('cqSistema');if(x)x.disabled=false;}
@@ -4005,8 +3992,61 @@ async function saveReview(row,review,btn,status){
   }catch(err){status.textContent=friendly(err);btn.disabled=false;}
 }
 
+/* ---------- Tarimas que no existen y tarimas exactas en cargas ---------- */
+let marcaCache=null;
+function marcasPiso(){if(marcaCache?.de!==S.estado)marcaCache={de:S.estado,m:new Map((S.estado.marks||[]).map(m=>[m.k,m]))};return marcaCache.m;}
+const noExiste=k=>!!marcasPiso().get(k)?.noExiste;
+const cortoId=id=>String(id).replace(/^0+(?=\d)/,'');
+const idDe=k=>cortoId(JSON.parse(k)[1]);
+const grupoDe=r=>[r.cultivo,r.presentacion,r.marca||''].join('|');
+const llaveSal=x=>{const i=x.p.lastIndexOf('|');return key({empresa:x.p.slice(0,i),id:x.p.slice(i+1)});};
+const cargaDe=(k,sin)=>(S.cargas||[]).find(c=>c.id!==sin&&c.estado!=='embarcada'&&c.cajas.some(j=>lineasDe(j).some(l=>l.ids?.includes(k))));
+window.__noExiste=noExiste;
+window.__cargaDe=k=>{const c=cargaDe(k);return c?'En Carga '+c.num+' del '+fmtDate(c.dia):'';};
+window.__agregarACarga=ks=>{CG.agregar=ks;go('/pallets/operacion'+V.search+'#cargas');};
+async function marcarNoExiste(ks,si=true){
+  if(!ks.length)return false;const uno=ks.length===1;
+  if(si&&!await uiConfirm((uno?'¿La tarima '+idDe(ks[0])+' ya no existe?':'¿Estas '+cnt(ks.length)+' tarimas ya no existen?')+' Deja de contar en piso y pasa a Por dar de baja. No se borra del sistema.','No existe','Cancelar'))return false;
+  try{
+    for(let i=0;;i++){
+      const r=await apiFetch('/api/cuartos',{method:'PUT',body:JSON.stringify({action:'noexiste',ids:ks,marked:si,revision:shippingState(S.estado).revision})}),d=await r.json();
+      if(r.ok)break;
+      if(r.status!==409||i)throw Error(d.error);
+      const f=await S.db.doc('piso/estado').get();S.estado=f.exists?f.data():{rev:0,marks:[]};
+    }
+    if(CG.edit&&si)for(const k of CG.edit.cajas)for(const x of ks)arQuitaId(k,x);
+    window.__palletsHooks?.reloadShipping();toast(si?(uno?'Pasó a Por dar de baja':'Pasaron a Por dar de baja'):'De regreso en piso');return true;
+  }catch(e){toast(e.message||'No se pudo guardar.',7000);return false;}
+}
+window.__marcarNoExiste=marcarNoExiste;
+/* Si alguien escanea una tarima marcada como "no existe", se avisa. */
+function vistaEn(k){
+  const m=marcasPiso().get(k);let t='';
+  for(const r of S.recs)for(const x of r.audit?.entries||[])if(x.at>m.at&&key({empresa:r.empresa,id:x.id})===k&&x.at>t)t=x.at;
+  return t;
+}
+const porBaja=()=>{const f=rowByKey();return [...marcasPiso().values()].filter(m=>m.noExiste&&f.has(m.k)).map(m=>{const r=f.get(m.k);return {k:m.k,m,r,dias:assessment(r,S.snap.asOf).age,visto:vistaEn(m.k)};}).sort((a,b)=>(b.visto>'')-(a.visto>'')||b.dias-a.dias);};
+const sospechosas=()=>annotated().filter(r=>r.age>=15&&!esCachado(r,marcasPiso().get(key(r)))&&!S.recs.some(z=>z.empresa===r.empresa&&(z.audit?.entries||[]).some(x=>x.id===r.id))).sort((a,b)=>b.age-a.age||a.id.localeCompare(b.id));
+const dias=n=>cnt(n)+(n===1?' día':' días');
+function vistaBajas(){
+  const l=porBaja(),s=sospechosas(),p=canMark();
+  const fila=(r,k,extra,b)=>`<div class="bj"><span><b>${esc(cortoId(r.id))}</b> <small class="v">${dias(assessment(r,S.snap.asOf).age)}</small><small>${esc(r.presentacion)}${r.marca?' · '+esc(r.marca):''}</small><small>${esc(r.empresa)}${extra}</small></span>${b}</div>`;
+  return `<section class="panel"><div class="panelhead"><h2>${cnt(l.length)} por dar de baja</h2></div><p class="bj-n">Ya no cuentan en piso ni en cargas. Salen solas de aquí cuando las den de baja en el sistema.</p><div class="bj-l">${l.map(x=>fila(x.r,x.k,' · '+esc(nameOf(x.m.at?x.m.by:''))+(x.visto?`<strong class="bj-v">Se escaneó el ${esc(fmtWhen(x.visto))}: sí existe</strong>`:''),p?`<button class="button" data-si="${esc(x.k)}">Sí existe</button>`:'')).join('')||'<p class="empty">Ninguna por ahora.</p>'}</div>${l.length?'<div class="cg-bt"><button class="button primary" id="bjCopia" style="grid-column:1/-1">Copiar lista para mandarla</button></div>':''}</section>
+  ${s.length?`<section class="panel bj-s"><div class="panelhead"><h2>${cnt(s.length)} por revisar</h2></div><p class="bj-n">Tienen 15 días o más, no son cachadas y nadie las ha escaneado en este recorrido. Búscalas en el cuarto frío antes de marcarlas.</p><div class="bj-l">${s.map(r=>fila(r,key(r),window.__cargaDe(key(r))?' · '+esc(window.__cargaDe(key(r))):'',p?`<button class="button" data-no="${esc(key(r))}">No existe</button>`:'')).join('')}</div></section>`:''}`;
+}
+async function copiarTexto(t,ok){
+  try{await navigator.clipboard.writeText(t);toast(ok);}
+  catch{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();const si=document.execCommand('copy');x.remove();toast(si?ok:'No se pudo copiar en este navegador.');}
+}
+function ligarBajas(pintar){
+  const z=$id('vOther');
+  for(const b of z.querySelectorAll('[data-si]'))b.onclick=async()=>{b.disabled=true;await marcarNoExiste([b.dataset.si],false);pintar();};
+  for(const b of z.querySelectorAll('[data-no]'))b.onclick=async()=>{if(await marcarNoExiste([b.dataset.no]))pintar();};
+  if($id('bjCopia'))$id('bjCopia').onclick=()=>copiarTexto('*Tarimas por dar de baja* ('+fmtDate(S.snap.asOf)+')\n'+porBaja().map(x=>x.r.id+' - '+x.r.empresa+' - '+x.r.presentacion+(x.r.marca?' - '+x.r.marca:'')+' - '+cnt(x.r.cajas)+(x.r.cajas===1?' caja':' cajas')).join('\n'),'Lista copiada. Pégala en WhatsApp o correo.');
+}
+
 /* ---------- Cargas: se arman tocando lo que hay en piso y se cierran con los manifiestos ---------- */
-const CG={edit:null,caja:{},abierta:new Set(),todos:new Set()};
+const CG={edit:null,caja:{},abierta:new Set(),todos:new Set(),avisadas:new Set(),agregar:null};
 const CG_CULT=['europeo','persa','grape','cherry','tov','berenjena','roma','bola','pepino','tomate','bell','morron'];
 const cgTok=s=>norm(s).replace(/(\d)\s*-\s*(\d)/g,'$1/$2').replace(/(\d)([a-z])/g,'$1 $2').split(/[^a-z0-9\/]+/).filter(Boolean);
 const cgTalla=t=>({med:'M',medium:'M',mediano:'M',m:'M',small:'S',chico:'S',sm:'S',s:'S',large:'L',grande:'L',lg:'L',l:'L'})[t]||'';
@@ -4053,7 +4093,7 @@ const cgTitulo=(c,k)=>'Carga '+c.num+(c.full?' Full':'')+(k&&k.n?' Caja '+k.n:''
 const cgCant=l=>l.uni==='cajas'?cnt(l.cant)+' cajas':l.piezas?l.cant+' ('+l.piezas+' dobles)':l.cant+(l.cant===1?' tarima':' tarimas')+(l.cajas?' ('+cnt(l.cajas)+' cajas)':'');
 function mensajeCaja(c,k,negrita=true){
   const b=s=>negrita?'*'+s+'*':s;let t=b(cgTitulo(c,k)),cult='';
-  for(const y of k.clientes){t+='\n'+(y.c?'\n'+b(y.c):'');for(const l of y.lineas){if(l.cult!==cult){t+='\n'+l.cult;cult=l.cult;}t+='\n'+l.nom+(l.marca?' '+l.marca:'')+' - '+cgCant(l);}}
+  for(const y of k.clientes){t+='\n'+(y.c?'\n'+b(y.c):'');for(const l of y.lineas){if(l.cult!==cult){t+='\n'+l.cult;cult=l.cult;}t+='\n'+l.nom+(l.marca?' '+l.marca:'')+' - '+cgCant(l)+(l.ids?': '+l.ids.map(idDe).join(', '):'');}}
   const sueltas=lineasDe(k).reduce((n,l)=>n+(l.uni==='cajas'?l.cant:0),0),e=espacios(k);
   return t+'\n\nTotal '+[e||!sueltas?e+(e===1?' tarima':' tarimas'):'',sueltas?cnt(sueltas)+' cajas':''].filter(Boolean).join(' + ');
 }
@@ -4061,7 +4101,7 @@ function mensajeCaja(c,k,negrita=true){
 function gruposPiso(){
   const marks=new Map((S.estado.marks||[]).map(m=>[m.k,m])),g=new Map();
   for(const r of annotated()){const m=marks.get(key(r))||{};if(esCachado(r,m)||m.shipment)continue;
-    const k=[r.cultivo,r.presentacion,r.marca||''].join('|'),o=g.get(k)||{k,cultivo:r.cultivo,pres:r.presentacion,marca:r.marca||'',n:0,cajas:0,dias:0};o.n++;o.cajas+=r.cajas;o.dias=Math.max(o.dias,r.age);g.set(k,o);}
+    const k=[r.cultivo,r.presentacion,r.marca||''].join('|'),o=g.get(k)||{k,cultivo:r.cultivo,pres:r.presentacion,marca:r.marca||'',n:0,cajas:0,dias:0,min:Infinity};o.n++;o.cajas+=r.cajas;o.dias=Math.max(o.dias,r.age);o.min=Math.min(o.min,r.age);g.set(k,o);}
   return [...g.values()].sort((a,b)=>b.n-a.n||a.k.localeCompare(b.k,'es'));
 }
 const cgSiglas=m=>norm(m).split(/[^a-z0-9]+/).filter(Boolean).map(x=>x[0]).join('');
@@ -4083,11 +4123,15 @@ const cgOrden=(a,b)=>a.dia.localeCompare(b.dia)||a.num-b.num;
 const cgLlave=(c,k,i,h)=>c.id+'/'+k.n+'/'+i+'/'+h;
 const cgPide=l=>l.uni==='cajas'?l.cant:l.piezas||l.cant;
 function surtir(sinId){
-  const todos=gruposPiso(),libre=new Map(todos.map(g=>[g.k,{n:g.n,cajas:g.cajas}])),res=new Map(),hoy=S.snap.asOf.slice(0,10);
+  const todos=gruposPiso(),libre=new Map(todos.map(g=>[g.k,{n:g.n,cajas:g.cajas}])),res=new Map(),hoy=S.snap.asOf.slice(0,10),enP=new Map(annotated().map(r=>[key(r),r]));
+  const salidas=c=>new Set((c.sal||[]).map(llaveSal));
+  for(const c of S.cargas||[])if(c.id!==sinId&&c.estado!=='embarcada'&&c.dia>=diaMenos(hoy,1)){const ya=salidas(c); // las exactas se apartan primero
+    for(const k of c.cajas)for(const l of lineasDe(k))for(const x of l.ids||[]){const r=enP.get(x),o=r&&!ya.has(x)&&!esCachado(r,marcasPiso().get(x))&&libre.get(grupoDe(r));if(o){o.n--;o.cajas-=r.cajas;}}}
   for(const c of [...(S.cargas||[])].sort(cgOrden)){
     if(c.id===sinId)continue;const sal=salioDe(c);
     const vale=c.estado!=='embarcada'&&c.dia>=diaMenos(hoy,1);
     for(const k of c.cajas)k.clientes.forEach((y,i)=>y.lineas.forEach((l,h)=>{
+      if(l.ids){const f=salidas(c),q=l.ids.filter(x=>!f.has(x)),hay=q.filter(x=>enP.has(x)).length,ya=l.ids.length-q.length;res.set(cgLlave(c,k,i,h),{lista:[],delCultivo:[],sel:l.sel,sigla:'',auto:[],pide:q.length,hay,piso:hay,falta:q.length-hay,vale,ya,exactas:true});return;}
       const b=buscarGrupos(l,todos),sel=l.sel||b.auto,u=l.uni==='cajas'?'cajas':'n',ya=sal.get(k.n+'/'+i+'/'+h)||0,pide=Math.max(0,cgPide(l)-ya);
       let hay=0,piso=0,falta=pide;
       for(const g of sel){const o=libre.get(g);if(!o)continue;hay+=o[u];piso+=todos.find(x=>x.k===g)[u];if(vale){const q=Math.min(o[u],falta);o[u]-=q;falta-=q;}else falta-=Math.min(falta,o[u]);}
@@ -4101,6 +4145,7 @@ function cgEstado(x,l){
   if(!x.vale)return x.ya?['el','Salieron '+cnt(x.ya)+' de '+cnt(cgPide(l))]:['',''];
   if(x.ya)return [x.falta?'no':'el','Salieron '+cnt(x.ya)+' de '+cnt(cgPide(l))+(x.falta?' · faltan '+cnt(x.falta)+' en piso':'')];
   const que=l.uni==='cajas'?' cajas':'';
+  if(x.exactas)return x.falta?['no',cnt(x.falta)+' ya no '+(x.falta===1?'está':'están')+' en piso']:['ok','En piso'];
   if(!x.sel.length){const t=x.lista.reduce((n,g)=>n+(que?g.cajas:g.n),0);return !x.lista.length?['no','No hay en piso']:t<x.pide?['no','Hay '+cnt(t)+' de '+cnt(x.pide)+que+' · elige marca']:['el','Hay '+cnt(t)+que+' · elige marca'];}
   const ap=x.piso-x.hay;
   return x.falta?['no','Hay '+cnt(x.hay)+que+' · faltan '+cnt(x.falta)+(ap?' ('+cnt(ap)+' ya apartadas)':'')]:['ok','Hay '+cnt(x.hay)+que];
@@ -4127,16 +4172,23 @@ function repartirSalidas(lista,salidas){
   for(const y of salidas||[]){const k=llave(y);if(!todos.some(g=>g.k===k))todos.push({k,cultivo:y.cultivo,pres:y.presentacion,marca:y.marca||'',n:0,cajas:0,dias:0});}
   const probar=(c,f)=>{
     const ya=salioDe(c),toma=[];
-    const lin=c.cajas.flatMap(k=>k.clientes.flatMap((y,i)=>y.lineas.map((l,h)=>{const q=k.n+'/'+i+'/'+h,b=l.sel?null:buscarGrupos(l,todos);return {q,l,sel:l.sel||b.auto,resta:cgPide(l)-(ya.get(q)||0)};})));
+    const lin=c.cajas.flatMap(k=>k.clientes.flatMap((y,i)=>y.lineas.flatMap((l,h)=>{if(l.ids)return [];const q=k.n+'/'+i+'/'+h,b=l.sel?null:buscarGrupos(l,todos);return {q,l,sel:l.sel||b.auto,resta:cgPide(l)-(ya.get(q)||0)};})));
+    const exactas=(c.sal||[]).filter(x=>f[0]&&x.f===f[0].folio&&x.p.startsWith(f[0].empresa+'|')).length;
     for(const x of f){const t=x.man.slice(11)==='00:00'||x.man.length<16?x.man.slice(0,10)>=c.desde.slice(0,10):x.man>=c.desde;if(!t)continue;
       const z=lin.find(y=>y.resta>0&&y.sel.includes(llave(x)));if(!z)continue;const v=z.l.uni==='cajas'?x.cajas:1;z.resta-=v;toma.push({p:cgId(x),f:x.folio,q:z.q,...(v===1?{}:{v})});}
-    return {toma,completa:lin.length>0&&lin.every(y=>y.resta<=0)};
+    return {toma,exactas};
   };
+  const cerrar=c=>{const ya=salioDe(c);if(c.manual||!(c.sal||[]).length)return;if(c.cajas.every(k=>k.clientes.every((y,i)=>y.lineas.every((l,h)=>(ya.get(k.n+'/'+i+'/'+h)||0)>=cgPide(l))))){c.estado='embarcada';cerradas.push('Carga '+c.num+' del '+fmtDate(c.dia));}};
+  for(const [fk,f] of porFolio){ // primero las tarimas exactas: no hay duda de qué carga son
+    const quedan=f.filter(x=>{const z=key(x);for(const c of abiertas)for(const k of c.cajas)for(const [i,y] of k.clientes.entries())for(const [h,l] of y.lineas.entries())if(l.ids?.includes(z)){(c.sal=c.sal||[]).push({p:cgId(x),f:x.folio,q:k.n+'/'+i+'/'+h});return false;}return true;});
+    if(quedan.length)porFolio.set(fk,quedan);else porFolio.delete(fk);
+  }
+  for(const c of abiertas)cerrar(c);
   for(const f of [...porFolio.values()].sort((a,b)=>a[0].man.localeCompare(b[0].man))){
-    let mejor=null;for(const c of abiertas){if(c.estado==='embarcada')continue;const r=probar(c,f);if(r.toma.length*2>=f.length&&r.toma.length&&(!mejor||r.toma.length>mejor.toma.length))mejor={c,...r};}
+    let mejor=null;for(const c of abiertas){if(c.estado==='embarcada')continue;const r=probar(c,f);if(r.toma.length&&(r.toma.length+r.exactas)*2>=f.length+r.exactas&&(!mejor||r.toma.length>mejor.toma.length))mejor={c,...r};}
     if(!mejor)continue;
     mejor.c.sal=[...(mejor.c.sal||[]),...mejor.toma];
-    if(mejor.completa&&!mejor.c.manual){mejor.c.estado='embarcada';cerradas.push('Carga '+mejor.c.num+' del '+fmtDate(mejor.c.dia));}
+    cerrar(mejor.c);
   }
   return cerradas;
 }
@@ -4153,7 +4205,7 @@ function avisarCargas(lista){ // avisa a los demás cuando llega una carga nueva
 const sigNum=(dia,sin)=>Math.max(0,...(S.cargas||[]).filter(c=>c.dia===dia&&c.id!==sin).map(c=>c.num))+1;
 function cargaNueva(){const dia=new Date().toLocaleDateString('en-CA');return {de:'',dia,num:sigNum(dia),full:false,caja:0,cli:'',cajas:[{n:0,clientes:[]}]};}
 const arCaja=()=>CG.edit.cajas.find(k=>k.n===CG.edit.caja)||CG.edit.cajas[0];
-const arLinea=(g,k=arCaja(),cli=CG.edit.cli)=>k.clientes.find(y=>norm(y.c)===norm(cli))?.lineas.find(l=>l.sel?.length===1&&l.sel[0]===g);
+const arLinea=(g,k=arCaja(),cli=CG.edit.cli)=>k.clientes.find(y=>norm(y.c)===norm(cli))?.lineas.find(l=>!l.ids&&l.sel?.length===1&&l.sel[0]===g);
 function arPoner(g,n){ // g: grupo en piso, n: tarimas o bins
   const k=arCaja(),cli=CG.edit.cli.trim();let y=k.clientes.find(z=>norm(z.c)===norm(cli)),l=arLinea(g.k,k,cli);
   if(!n){if(l){y.lineas=y.lineas.filter(z=>z!==l);k.clientes=k.clientes.filter(z=>z.lineas.length);}return;}
@@ -4162,42 +4214,84 @@ function arPoner(g,n){ // g: grupo en piso, n: tarimas o bins
   if(esBin(g.pres)){l.piezas=n;l.cant=Math.ceil(n/2);}else{l.piezas=0;l.cant=n;}
 }
 function arUsado(g,sinLinea){let n=0;for(const k of CG.edit.cajas)for(const l of lineasDe(k))if(l!==sinLinea&&l.uni!=='cajas'&&(l.sel||[]).length===1&&l.sel[0]===g)n+=cgPide(l);return n;}
+function arQuitaId(k,x){for(const y of k.clientes){for(const l of y.lineas)if(l.ids?.includes(x)){l.ids=l.ids.filter(z=>z!==x);arCuenta(l);}y.lineas=y.lineas.filter(l=>!l.ids||l.ids.length);}k.clientes=k.clientes.filter(y=>y.lineas.length);}
+function arCuenta(l){const n=l.ids.length;if(esBin(l.nom)){l.piezas=n;l.cant=Math.ceil(n/2);}else{l.piezas=0;l.cant=n;}}
+const arTiene=x=>CG.edit.cajas.find(k=>lineasDe(k).some(l=>l.ids?.includes(x)));
+function arPonId(r){ // tarima exacta
+  const x=key(r),k=arCaja(),cli=CG.edit.cli.trim(),g=grupoDe(r);let y=k.clientes.find(z=>norm(z.c)===norm(cli));
+  if(!y)k.clientes.push(y={c:cli,lineas:[]});let l=y.lineas.find(z=>z.ids&&z.sel[0]===g);
+  if(!l)y.lineas.push(l={nom:nomCorto({pres:r.presentacion,cultivo:r.cultivo}),marca:r.marca||'',cult:r.cultivo,uni:'tarimas',cant:0,piezas:0,cajas:0,sel:[g],ids:[]});
+  l.ids.push(x);arCuenta(l);
+}
+function editarCarga(c){const e={...structuredClone(c),de:c.id,cli:c.cajas[0].clientes[0]?.c||''};if(e.full)e.cajas=[1,2].map(n=>e.cajas.find(k=>k.n===n)||{n,clientes:n===1?e.cajas.find(k=>!k.n)?.clientes||[]:[]});e.caja=e.cajas[0].n;return e;}
+const arClientes=()=>[...new Set((S.cargas||[]).concat(CG.edit||[]).flatMap(c=>c.cajas.flatMap(k=>k.clientes.map(y=>y.c))).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')).map(c=>`<option value="${esc(c)}">`).join('');
+function vistaElegir(){
+  const n=CG.agregar.length,b=(id,caja,t,s)=>`<button type="button" class="el-b" data-el="${esc(id)}" data-caja="${caja}"><b>${esc(t)}</b><small>${esc(s)}</small></button>`;
+  const de=(c,id,extra)=>(c.full?[1,2]:[0]).map(k=>{const j=c.cajas.find(x=>x.n===k)||{clientes:[]};return b(id,k,'Carga '+c.num+(c.full?' Full · Caja '+k:''),[extra||fmtDate(c.dia),espacios(j)+' de '+ESPACIOS+' espacios'].join(' · '));}).join('');
+  const ab=(S.cargas||[]).filter(c=>c.estado!=='embarcada'&&c.id!==CG.edit?.de).sort(cgOrden);
+  return `<section class="panel cg-ed"><div class="panelhead"><h2>¿A qué carga ${n===1?'va':'van'}?</h2></div><div class="cg-in"><p class="el-t">${cnt(n)} ${n===1?'tarima':'tarimas'}: ${esc(CG.agregar.slice(0,12).map(idDe).join(', '))}${n>12?' y '+(n-12)+' más':''}</p><label class="field">Cliente<input id="elCli" list="elClis" placeholder="Opcional" autocomplete="off"></label><datalist id="elClis">${arClientes()}</datalist>${CG.edit?de(CG.edit,'*','La que estás armando'):''}${ab.map(c=>de(c,c.id)).join('')}${CG.edit&&!CG.edit.de?'':b('+',0,'Carga nueva','Se abre para que la revises')}<button class="button" id="elNo">Cancelar</button></div></section>`;
+}
+function ligarElegir(pintar){
+  const ks=CG.agregar;$id('elNo').onclick=()=>{CG.agregar=null;go('/pallets'+V.search+'#inventario');};
+  for(const b of $id('vOther').querySelectorAll('[data-el]'))b.onclick=async()=>{
+    const id=b.dataset.el,cli=$id('elCli').value.trim();
+    if(id!=='*'&&CG.edit&&!await uiConfirm('Tienes otra carga sin guardar. ¿Descartarla?','Sí, descartar','Cancelar'))return;
+    if(id==='+')CG.edit=cargaNueva();else if(id!=='*')CG.edit=editarCarga(S.cargas.find(c=>c.id===id));
+    const e=CG.edit,filas=rowByKey();e.caja=Number(b.dataset.caja);if(cli||id!=='*')e.cli=cli;e.modo='tar';let no=0;
+    for(const k of ks){const r=filas.get(k);if(!r||noExiste(k)||arTiene(k)||cargaDe(k,e.de)){no++;continue;}arPonId(r);}
+    CG.agregar=null;pintar();window.scrollTo(0,0);toast((no===ks.length?'Esas tarimas ya estaban en una carga.':'Revisa la carga y guárdala.')+(no&&no<ks.length?' '+cnt(no)+' ya estaban en una carga.':''),7000);
+  };
+}
 function vistaArmar(){
-  const e=CG.edit,{todos}=surtir(e.de),cult=[...new Set(todos.map(g=>g.cultivo))].sort((a,b)=>a.localeCompare(b,'es'));
-  const clientes=[...new Set((S.cargas||[]).concat(e).flatMap(c=>c.cajas.flatMap(k=>k.clientes.map(y=>y.c))).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
-  CG.grupos=[...todos].sort((a,b)=>b.dias-a.dias||b.n-a.n);
+  const e=CG.edit,{todos}=surtir(e.de),tar=e.modo==='tar',cuenta=new Map();for(const g of todos)cuenta.set(g.cultivo,(cuenta.get(g.cultivo)||0)+g.n);
+  const cult=[...cuenta].sort((a,b)=>b[1]-a[1]);if(!cuenta.has(e.cul))e.cul=cult[0]?.[0]||'';
+  const orden=(tar?e.ordenT:e.orden)||(tar?'nuevo':'mas'),val={mas:g=>-g.n,nuevo:g=>g.min,viejo:g=>-g.dias}[orden]||(()=>0);
+  CG.grupos=[...todos].sort((a,b)=>val(a)-val(b)||b.n-a.n);
+  const pres=new Map();CG.grupos.forEach((g,i)=>{const k=g.cultivo+'|'+g.pres,p=pres.get(k)||{g,l:[],n:0,dias:0,min:Infinity};p.l.push(i);p.n+=g.n;p.dias=Math.max(p.dias,g.dias);p.min=Math.min(p.min,g.min);pres.set(k,p);});
+  const secc=[...pres.values()].sort((a,b)=>val(a)-val(b)||b.n-a.n);
   return `<section class="panel cg-ed"><div class="panelhead"><h2>${e.de?'Editar carga':'Armar carga'}</h2></div><div class="ar-top"><label class="field">Carga<input type="number" id="arNum" min="1" inputmode="numeric" value="${e.num}"></label><label class="field">Día<input type="date" id="arDia" value="${esc(e.dia)}"></label><div class="ar-tipo" role="group" aria-label="Tipo de carga"><button type="button" data-full="0" aria-pressed="${!e.full}">Sencillo</button><button type="button" data-full="1" aria-pressed="${e.full}">Full</button></div></div>
   <div class="ar-pos">${e.full?`<div class="cg-cj">${e.cajas.map(k=>`<button type="button" data-ac="${k.n}" aria-pressed="${k.n===e.caja}">Caja ${k.n}<small data-esp="${k.n}"></small></button>`).join('')}</div>`:`<p class="cg-tot" style="margin:0 16px;border:0"><span>Lleva</span><b data-esp="0"></b></p>`}</div>
   <div class="ar-lleva" id="arLleva" aria-live="polite"></div>
-  <div class="ar-b"><button type="button" class="button" id="arPega" aria-expanded="${!!e.pega}">Pegar pedido de Ventas</button>${e.pega?'<label class="field">Texto del pedido<textarea id="arTxt" rows="7" placeholder="FQP&#10;Europeo&#10;12ct Med - 6 tarimas"></textarea></label><button type="button" class="button primary" id="arLeer">Agregar a la carga</button><div class="cg-lee" id="arAviso" aria-live="polite"></div>':''}
-  <label class="field">Cliente de lo que agregues<input id="arCli" list="arClis" value="${esc(e.cli)}" placeholder="Opcional" autocomplete="off"></label><datalist id="arClis">${clientes.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
-  <div class="ar-dos"><label class="field">Cultivo<select id="arCul"><option value="">Todos</option>${cult.map(c=>`<option ${c===e.cul?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label class="field">Buscar<input id="arBus" type="search" value="${esc(e.bus||'')}" placeholder="12ct, Sunset"></label></div></div>
-  <div class="ar-l" id="arLista">${CG.grupos.map((g,i)=>`<div class="ar-p" data-i="${i}"><span><b>${esc(nomCorto(g))}</b><small>${esc(g.marca||'Sin marca')} · ${esc(g.cultivo)}</small><small class="${g.dias>=4?'v':''}" data-q></small></span><button type="button" data-d="-1" aria-label="Quitar uno">−</button><input type="number" min="0" inputmode="numeric" aria-label="Cantidad de ${esc(nomCorto(g))} ${esc(g.marca)}"><button type="button" data-d="1" aria-label="Agregar uno">+</button></div>`).join('')||'<p class="empty">No hay tarimas en piso.</p>'}<p class="empty" id="arNada" hidden>Nada con ese filtro.</p></div>
+  <div class="ar-b"><label class="field">Cliente de lo que agregues<input id="arCli" list="arClis" value="${esc(e.cli)}" placeholder="Opcional" autocomplete="off"></label><datalist id="arClis">${arClientes()}</datalist>
+  <div class="ar-tipo" role="group" aria-label="Forma de agregar"><button type="button" data-modo="cant" aria-pressed="${!tar}">Por cantidad</button><button type="button" data-modo="tar" aria-pressed="${tar}">Por tarima</button></div>
+  ${tar?`<label class="field">Últimos números de la tarima<input id="arBus" type="search" inputmode="numeric" value="${esc(e.bus||'')}" placeholder="5281" autocomplete="off"></label>`:`<button type="button" class="ar-pega" id="arPega" aria-expanded="${!!e.pega}">Pegar pedido de Ventas</button>${e.pega?'<label class="field">Texto del pedido<textarea id="arTxt" rows="7" placeholder="FQP&#10;Europeo&#10;12ct Med - 6 tarimas"></textarea></label><button type="button" class="button primary" id="arLeer">Agregar a la carga</button><div class="cg-lee" id="arAviso" aria-live="polite"></div>':''}`}
+  <div class="ar-ch" role="group" aria-label="Cultivo">${cult.map(([c,n])=>`<button type="button" data-cul="${esc(c)}" aria-pressed="${c===e.cul}">${esc(c)} <small>${cnt(n)}</small></button>`).join('')}</div>
+  <label class="ar-or">Ordenar por <select id="arOrd">${[...(tar?[]:[['mas','la que más hay']]),['nuevo','más reciente'],['viejo','más vieja']].map(([v,t])=>`<option value="${v}" ${v===orden?'selected':''}>${t}</option>`).join('')}</select></label></div>
+  <div class="ar-l" id="arLista">${tar?'<div id="arTar"></div>':secc.map(p=>`<div class="ar-s" data-c="${esc(p.g.cultivo)}"><h3>${esc(nomCorto(p.g))}</h3>${p.l.map(i=>{const g=CG.grupos[i];return `<div class="ar-p" data-i="${i}"><span>${esc(g.marca||'Sin marca')}<small data-q></small></span><button type="button" data-d="-1" aria-label="Quitar uno">−</button><input type="number" min="0" inputmode="numeric" aria-label="Cantidad de ${esc(nomCorto(g))} ${esc(g.marca)}"><button type="button" data-d="1" aria-label="Agregar uno">+</button></div>`;}).join('')}</div>`).join('')||'<p class="empty">No hay tarimas en piso.</p>'}</div>
   <div class="cg-bt" style="padding-top:14px"><button class="button" id="arNo">Cancelar</button><button class="button primary" id="arSi">${e.de?'Guardar cambios':'Mandar a Post empaque'}</button></div></section>`;
 }
 function ligarArmar(pintar){
-  const e=CG.edit,{libre,todos}=surtir(e.de),raiz=$id('vOther'),filas=[...raiz.querySelectorAll('.ar-p')];
+  const e=CG.edit,{libre,todos}=surtir(e.de),raiz=$id('vOther'),filas=[...raiz.querySelectorAll('.ar-p')],marcas=marcasPiso();
+  const tarimas=()=>{
+    const z=$id('arTar');if(!z)return;const bus=cortoId((e.bus||'').replace(/\D/g,'')),ord=e.ordenT||'nuevo';
+    const l=annotated().filter(r=>bus?r.id.includes(bus):r.cultivo===e.cul&&!esCachado(r,marcas.get(key(r)))).sort((a,b)=>(bus?b.id.endsWith(bus)-a.id.endsWith(bus):0)||(ord==='viejo'?b.age-a.age:a.age-b.age)||b.id.localeCompare(a.id)),ver=l.slice(0,bus?12:20);
+    z.innerHTML=ver.map(r=>{const k=key(r),en=arTiene(k),otra=cargaDe(k,e.de);return `<div class="ar-t"><span><b>${esc(cortoId(r.id))}</b> <small class="${r.age>=4?'v':''}">${dias(r.age)}</small><small>${esc(nomCorto({pres:r.presentacion,cultivo:r.cultivo}))}${r.marca?' · '+esc(r.marca):''}</small><small>${esc(r.empresa)} · ${cnt(r.cajas)} ${r.cajas===1?'caja':'cajas'}${esCachado(r,marcas.get(k))&&!etiquetaCachado(r)?' · Cachado':''}${otra?' · En Carga '+otra.num:''}</small></span><span><button type="button" class="button" data-t="${esc(k)}" aria-pressed="${!!en}" ${otra?'disabled':''}>${en?'Quitar'+(e.full?' de Caja '+en.n:''):'Agregar'}</button><button type="button" class="ar-ne" data-ne="${esc(k)}">No existe</button></span></div>`;}).join('')+(l.length>ver.length?`<p class="ar-mas">Se ven ${ver.length} de ${cnt(l.length)}. Escribe los últimos números para encontrar otra.</p>`:'')||`<p class="empty">${bus&&porBaja().some(x=>x.r.id.includes(bus))?'Esa tarima está en Por dar de baja.':'No hay tarimas en piso con ese número.'}</p>`;
+    for(const b of z.querySelectorAll('[data-t]'))b.onclick=()=>{const k=b.dataset.t,en=arTiene(k);if(en)arQuitaId(en,k);else{const r=annotated().find(x=>key(x)===k);if(r)arPonId(r);}refresca();};
+    for(const b of z.querySelectorAll('[data-ne]'))b.onclick=async()=>{if(await marcarNoExiste([b.dataset.ne]))pintar();};
+  };
   const refresca=()=>{
     for(const x of raiz.querySelectorAll('[data-esp]')){const n=espacios(e.cajas.find(k=>k.n===Number(x.dataset.esp)));x.textContent=n+' de '+ESPACIOS+' espacios'+(n>ESPACIOS?' · se pasa':'');}
-    const k=arCaja();$id('arLleva').innerHTML=k.clientes.flatMap((y,i)=>y.lineas.map((l,h)=>`<div><span>${esc(l.nom)}${l.marca?' '+esc(l.marca):''}<small>${esc([y.c,l.cult].filter(Boolean).join(' · '))}${l.sel||buscarGrupos(l,todos).auto.length?'':' · después eliges la marca'}</small></span><b>${esc(cgCant(l))}</b><button type="button" data-x="${i}/${h}" aria-label="Quitar ${esc(l.nom)}">✕</button></div>`)).join('')||'<p>Todavía no lleva nada. Agrégalo abajo con +.</p>';
+    const k=arCaja();$id('arLleva').innerHTML=k.clientes.flatMap((y,i)=>y.lineas.map((l,h)=>`<div><span>${esc(l.nom)}${l.marca?' '+esc(l.marca):''}<small>${esc([y.c,l.cult].filter(Boolean).join(' · '))}${l.sel||buscarGrupos(l,todos).auto.length?'':' · después eliges la marca'}</small>${l.ids?`<small>Tarimas ${esc(l.ids.map(idDe).join(', '))}</small>`:''}</span><b>${esc(cgCant(l))}</b><button type="button" data-x="${i}/${h}" aria-label="Quitar ${esc(l.nom)}">✕</button></div>`)).join('')||'<p>Todavía no lleva nada. Agrégalo abajo.</p>';
     for(const b of $id('arLleva').querySelectorAll('[data-x]'))b.onclick=()=>{const [i,h]=b.dataset.x.split('/').map(Number);k.clientes[i].lineas.splice(h,1);k.clientes=k.clientes.filter(y=>y.lineas.length);refresca();};
-    let ver=0;const bus=norm(e.bus||'').split(/\s+/).filter(Boolean);
-    for(const f of filas){const g=CG.grupos[f.dataset.i],l=arLinea(g.k),q=l?cgPide(l):0,r=(libre.get(g.k)?.n||0)-arUsado(g.k),inp=f.querySelector('input');
-      if(document.activeElement!==inp)inp.value=q;f.querySelector('[data-q]').textContent=(r<0?'Faltan '+cnt(-r):(r===1?'Queda ':'Quedan ')+cnt(r))+(esBin(g.pres)?' bins':'')+' · la más vieja '+g.dias+(g.dias===1?' día':' días');
-      const t=norm(g.pres+' '+g.marca+' '+g.cultivo);f.hidden=!((!e.cul||g.cultivo===e.cul)&&bus.every(b=>t.includes(b)));if(!f.hidden)ver++;}
-    $id('arNada').hidden=ver>0||!filas.length;
+    for(const f of filas){const g=CG.grupos[f.dataset.i],l=arLinea(g.k),q=l?cgPide(l):0,r=(libre.get(g.k)?.n||0)-arUsado(g.k),inp=f.querySelector('input'),s=f.querySelector('[data-q]');
+      if(document.activeElement!==inp)inp.value=q;s.textContent=(r<0?'Faltan '+cnt(-r):(r===1?'Queda ':'Quedan ')+cnt(r))+(esBin(g.pres)?' bins':'')+' · '+(g.min===g.dias?dias(g.dias):g.min+' a '+dias(g.dias));s.className=r<0?'v':'';}
+    for(const s of raiz.querySelectorAll('.ar-s'))s.hidden=s.dataset.c!==e.cul;
+    tarimas();
   };
   for(const f of filas){const g=CG.grupos[f.dataset.i],inp=f.querySelector('input'),pon=n=>{arPoner(g,Math.max(0,Math.min(999,Math.round(n)||0)));};
     for(const b of f.querySelectorAll('button'))b.onclick=()=>{const l=arLinea(g.k),q=l?cgPide(l):0,d=Number(b.dataset.d);if(d>0&&(libre.get(g.k)?.n||0)-arUsado(g.k)<1){toast('Ya no quedan de ese producto en piso.');return;}pon(q+d);inp.value=Math.max(0,q+d);refresca();};
     inp.onfocus=()=>inp.select();inp.oninput=()=>{pon(Number(inp.value));refresca();};inp.onblur=refresca;}
   $id('arCli').oninput=ev=>{e.cli=ev.target.value;refresca();};
-  $id('arCul').onchange=ev=>{e.cul=ev.target.value;refresca();};$id('arBus').oninput=ev=>{e.bus=ev.target.value;refresca();};
+  if($id('arBus'))$id('arBus').oninput=ev=>{e.bus=ev.target.value;tarimas();};
+  for(const b of raiz.querySelectorAll('[data-cul]'))b.onclick=()=>{e.cul=b.dataset.cul;if(e.bus){e.bus='';$id('arBus').value='';}for(const x of raiz.querySelectorAll('[data-cul]'))x.setAttribute('aria-pressed',x===b);refresca();};
+  for(const b of raiz.querySelectorAll('[data-modo]'))b.onclick=()=>{if(e.modo===b.dataset.modo)return;const y=window.scrollY;e.modo=b.dataset.modo;pintar();window.scrollTo(0,y);};
+  $id('arOrd').onchange=ev=>{e[e.modo==='tar'?'ordenT':'orden']=ev.target.value;const y=window.scrollY;pintar();window.scrollTo(0,y);};
   $id('arNum').onchange=ev=>{e.num=Math.round(Number(ev.target.value))||0;};
   $id('arDia').onchange=ev=>{const era=e.num===sigNum(e.dia,e.de);e.dia=ev.target.value;if(era&&!e.de){e.num=sigNum(e.dia);$id('arNum').value=e.num;}};
   for(const b of raiz.querySelectorAll('[data-ac]'))b.onclick=()=>{e.caja=Number(b.dataset.ac);for(const x of raiz.querySelectorAll('[data-ac]'))x.setAttribute('aria-pressed',x===b);refresca();};
   const aFull=si=>{if(si===e.full)return true;if(si){e.cajas=[{n:1,clientes:e.cajas[0].clientes},{n:2,clientes:[]}];e.caja=1;}else{if(e.cajas.some(k=>k.n>1&&k.clientes.length)){toast('Primero vacía la Caja 2.');return false;}e.cajas=[{n:0,clientes:e.cajas[0].clientes}];e.caja=0;}e.full=si;return true;};
   for(const b of raiz.querySelectorAll('[data-full]'))b.onclick=()=>{if(aFull(b.dataset.full==='1'))pintar();};
-  $id('arPega').onclick=()=>{e.pega=!e.pega;pintar();if(e.pega)$id('arTxt').focus();};
+  if($id('arPega'))$id('arPega').onclick=()=>{e.pega=!e.pega;pintar();if(e.pega)$id('arTxt').focus();};
   if($id('arLeer'))$id('arLeer').onclick=()=>{
     const r=leerCargas($id('arTxt').value,e.num),c=r.cargas[0];if(!c){$id('arAviso').innerHTML=`<p class="no">${esc(r.avisos[0]||'Pega el texto del pedido.')}</p>`;return;}
     for(const k of c.cajas)for(const l of lineasDe(k)){const a=buscarGrupos(l,todos).auto;if(l.uni!=='cajas'&&a.length===1)l.sel=a;}
@@ -4225,11 +4319,12 @@ function ligarArmar(pintar){
   refresca();
 }
 function moverSal(v,n){ // al editar, lo que ya salió sigue pegado a su producto
-  const id=(k,y,l)=>[k.n,norm(y.c),norm(l.nom),norm(l.marca||''),norm(l.cult)].join('|'),de=new Map(),a=new Map();
+  const id=(k,y,l)=>[k.n,norm(y.c),norm(l.nom),norm(l.marca||''),norm(l.cult),l.ids?1:''].join('|'),de=new Map(),a=new Map();
   for(const [c,m] of [[v,de],[n,a]])for(const k of c.cajas)k.clientes.forEach((y,i)=>y.lineas.forEach((l,h)=>m===de?m.set(k.n+'/'+i+'/'+h,id(k,y,l)):m.set(id(k,y,l),k.n+'/'+i+'/'+h)));
-  return v.sal.flatMap(x=>{const q=a.get(de.get(x.q));return q?[{...x,q}]:[];});
+  return v.sal.flatMap(x=>{const q=a.get(de.get(x.q)),l=n.cajas.flatMap(k=>k.clientes.flatMap((y,i)=>y.lineas.map((z,h)=>[k.n+'/'+i+'/'+h,z]))).find(z=>z[0]===q)?.[1];if(l?.ids&&!l.ids.includes(llaveSal(x)))return [];return q?[{...x,q}]:[];});
 }
 function vistaCargas(){
+  if(CG.agregar&&S.admin)return vistaElegir();
   if(CG.edit&&S.admin)return vistaArmar();
   const {res,todos}=surtir(),hoy=S.snap.asOf.slice(0,10),ed=S.admin?'<button class="button primary cg-nueva" id="cgNueva">Armar una carga</button>':'';
   const lista=[...(S.cargas||[])].sort((a,b)=>(a.estado==='embarcada')-(b.estado==='embarcada')||(a.estado==='embarcada'?cgOrden(b,a):cgOrden(a,b)));
@@ -4237,7 +4332,7 @@ function vistaCargas(){
     const kn=c.cajas.some(k=>k.n===CG.caja[c.id])?CG.caja[c.id]:c.cajas[0].n,k=c.cajas.find(x=>x.n===kn),emb=c.estado==='embarcada',vieja=!emb&&c.dia<diaMenos(hoy,1);
     return `<section class="panel cg" data-cg="${esc(c.id)}"><div class="panelhead"><h2>Carga ${c.num}${c.full?' · Full':''}</h2><span class="muted">${esc(fmtDate(c.dia))} · ${emb?'Embarcada':(c.sal||[]).length?'Saliendo':'Programada'}</span></div>${cgFolios(c)?`<p class="cg-fol">${esc(cgFolios(c))}</p>`:''}${vieja?'<p class="cg-nota">Es de un día anterior y ya no aparta tarimas. Si ya salió, márcala como embarcada.</p>':''}${c.cajas.length>1?`<div class="cg-cj">${c.cajas.map(x=>`<button type="button" data-cj="${x.n}" aria-pressed="${x.n===kn}">${esc(cgCaja(c,x))}<small>${cnt(espacios(x))} espacios</small></button>`).join('')}</div>`:''}<div class="cg-ls">${k.clientes.map((y,i)=>`${y.c?`<h3>${esc(y.c)}</h3>`:''}${y.lineas.map((l,h)=>{
       const q=cgLlave(c,k,i,h),x=res.get(q),[cl,tx]=cgEstado(x,l),ab=CG.abierta.has(q),tod=CG.todos.has(q),ops=[...(tod?x.delCultivo:x.lista)];for(const s of x.sel)if(!ops.some(g=>g.k===s)){const g=todos.find(z=>z.k===s),p=s.split('|');ops.push(g||{k:s,pres:p[1],marca:p[2],n:0,cajas:0});}
-      return `<div class="cg-ln"><button type="button" data-ln="${esc(q)}" aria-expanded="${ab}"><span><b>${esc(l.nom)}</b><small>${esc(l.marca||l.cult)}</small></span><span>${esc(cgCant(l))}<small class="${cl}">${esc(tx)}</small></span></button>${ab?`<div class="cg-op">${x.sigla?`<p>No encontré la marca "${esc(x.sigla)}" en piso.${S.admin&&ops.length?' Marca lo que sí cuenta.':''}</p>`:''}${ops.map(g=>`<label><input type="checkbox" data-g="${esc(g.k)}" ${x.sel.includes(g.k)?'checked':''} ${S.admin&&!emb?'':'disabled'}><span>${esc(g.pres)}<small>${esc(g.marca||'Sin marca')}</small></span><b>${cnt(g.n)}<small>${cnt(g.cajas)} ${g.cajas===1?'caja':'cajas'}</small></b></label>`).join('')||'<p>No hay tarimas de ese producto en piso.</p>'}${tod||emb||!S.admin?'':`<button type="button" class="cg-mas" data-mas="${esc(q)}">Ver todo lo que hay${l.cult?' de '+esc(l.cult):''}</button>`}</div>`:''}</div>`;}).join('')}`).join('')}<p class="cg-tot">Total <b>${cgPlural(espacios(k),'espacio')}</b></p></div><div class="cg-bt"><button class="button primary" data-copia="${kn}">Copiar mensaje${k.n?' de Caja '+k.n:''}</button>${S.admin?`${emb?'':'<button class="button" data-edita>Editar</button>'}<button class="button" data-estado="${emb?'programada':'embarcada'}">${emb?'Regresar a programada':'Marcar embarcada'}</button><button class="button" data-quita>Quitar</button>`:''}</div></section>`;};
+      return `<div class="cg-ln"><button type="button" data-ln="${esc(q)}" aria-expanded="${ab}"><span><b>${esc(l.nom)}</b><small>${esc(l.marca||l.cult)}</small>${l.ids?`<small>Tarimas ${esc(l.ids.map(idDe).join(', '))}</small>`:''}</span><span>${esc(cgCant(l))}<small class="${cl}">${esc(tx)}</small></span></button>${ab&&l.ids?`<div class="cg-op">${l.ids.map(z=>{const r=S.snap.rows.find(y=>key(y)===z);return `<p><b>${esc(idDe(z))}</b> · ${(c.sal||[]).some(y=>llaveSal(y)===z)?'Ya salió · folio '+esc(c.sal.find(y=>llaveSal(y)===z).f):noExiste(z)?'Marcada como no existe':r?esc(r.empresa)+' · '+dias(assessment(r,S.snap.asOf).age)+' · '+cnt(r.cajas)+' cajas':'Ya no está en piso'}</p>`;}).join('')}</div>`:ab?`<div class="cg-op">${x.sigla?`<p>No encontré la marca "${esc(x.sigla)}" en piso.${S.admin&&ops.length?' Marca lo que sí cuenta.':''}</p>`:''}${ops.map(g=>`<label><input type="checkbox" data-g="${esc(g.k)}" ${x.sel.includes(g.k)?'checked':''} ${S.admin&&!emb?'':'disabled'}><span>${esc(g.pres)}<small>${esc(g.marca||'Sin marca')}</small></span><b>${cnt(g.n)}<small>${cnt(g.cajas)} ${g.cajas===1?'caja':'cajas'}</small></b></label>`).join('')||'<p>No hay tarimas de ese producto en piso.</p>'}${tod||emb||!S.admin?'':`<button type="button" class="cg-mas" data-mas="${esc(q)}">Ver todo lo que hay${l.cult?' de '+esc(l.cult):''}</button>`}</div>`:''}</div>`;}).join('')}`).join('')}<p class="cg-tot">Total <b>${cgPlural(espacios(k),'espacio')}</b></p></div><div class="cg-bt"><button class="button primary" data-copia="${kn}">Copiar mensaje${k.n?' de Caja '+k.n:''}</button>${S.admin?`${emb?'':'<button class="button" data-edita>Editar</button>'}<button class="button" data-estado="${emb?'programada':'embarcada'}">${emb?'Regresar a programada':'Marcar embarcada'}</button><button class="button" data-quita>Quitar</button>`:''}</div></section>`;};
   return `${ed}${lista.map(tarjeta).join('')||`<section class="panel"><p class="empty">Todavía no hay cargas.${S.admin?' Toca Armar una carga.':''}</p></section>`}`;
 }
 async function guardarCargas(fn){
@@ -4245,6 +4340,7 @@ async function guardarCargas(fn){
 }
 function ligarCargas(pintar){
   const raiz=$id('vOther'),q=s=>raiz.querySelector(s),falla=e=>toast(friendly(e));
+  if(CG.agregar&&q('#elNo')){ligarElegir(pintar);return;}
   if(q('#cgNueva'))q('#cgNueva').onclick=()=>{CG.edit=cargaNueva();pintar();window.scrollTo(0,0);};
   if(CG.edit&&q('#arLista')){ligarArmar(pintar);return;}
   for(const t of raiz.querySelectorAll('[data-cg]')){
@@ -4253,10 +4349,8 @@ function ligarCargas(pintar){
     en('[data-cj]',b=>{CG.caja[id]=Number(b.dataset.cj);pintar();});
     en('[data-ln]',b=>{const k=b.dataset.ln;CG.abierta.has(k)?CG.abierta.delete(k):CG.abierta.add(k);pintar();});
     en('[data-mas]',b=>{CG.todos.add(b.dataset.mas);pintar();});
-    en('[data-copia]',async b=>{const m=mensajeCaja(c,c.cajas.find(k=>k.n===Number(b.dataset.copia)));
-      try{await navigator.clipboard.writeText(m);toast('Mensaje copiado. Pégalo en WhatsApp.');}
-      catch{const x=document.createElement('textarea');x.value=m;document.body.append(x);x.select();const ok=document.execCommand('copy');x.remove();toast(ok?'Mensaje copiado. Pégalo en WhatsApp.':'No se pudo copiar en este navegador.');}});
-    en('[data-edita]',()=>{CG.edit={...structuredClone(c),de:c.id,caja:c.cajas[0].n,cli:c.cajas[0].clientes[0]?.c||''};pintar();window.scrollTo(0,0);});
+    en('[data-copia]',b=>copiarTexto(mensajeCaja(c,c.cajas.find(k=>k.n===Number(b.dataset.copia))),'Mensaje copiado. Pégalo en WhatsApp.'));
+    en('[data-edita]',()=>{CG.edit=editarCarga(c);pintar();window.scrollTo(0,0);});
     en('[data-estado]',b=>{const e=b.dataset.estado;cambia(x=>[{...x,estado:e,manual:e==='programada'}],e==='embarcada'?'Marcó embarcada la':'Regresó a programada la');});
     en('[data-quita]',async()=>{if(await uiConfirm('¿Quitar la Carga '+c.num+' del '+fmtDate(c.dia)+'? No se puede deshacer.','Sí, quitar','Cancelar'))cambia(()=>[],'Quitó la');});
     for(const i of t.querySelectorAll('[data-g]'))i.onchange=()=>{
@@ -4269,7 +4363,7 @@ function ligarCargas(pintar){
 /* ---------- Historial y embarques ---------- */
 let histCache=null;
 async function renderOperacion(soft){
-  const tab=V.hash==='#embarques'?'embarques':V.hash==='#cambios'&&S.role!=='supervisor'?'cambios':V.hash==='#cargas'&&S.role!=='supervisor'?'cargas':'historial';
+  const tab=V.hash==='#bajas'&&S.role!=='supervisor'?'bajas':V.hash==='#cambios'&&S.role!=='supervisor'?'cambios':V.hash==='#cargas'&&S.role!=='supervisor'?'cargas':'historial';
   const params=new URLSearchParams(V.hash.slice(1)),pallet=params.get('pallet')||'',empresa=params.get('empresa')||'';
   const q=V.search;
   const rows=rowByKey(),marks=S.estado.marks||[];
@@ -4280,23 +4374,16 @@ async function renderOperacion(soft){
     let content='';
     if(tab==='cargas')content=vistaCargas();
     else if(tab==='cambios')content=vistaCambios();
-    else if(tab==='embarques'){
-      const items=[...marks.filter(m=>m.shipment&&rows.has(m.k)).map(m=>({k:m.k,r:rows.get(m.k),when:m.shipment,dest:m.destination,own:true})),...S.snap.rows.filter(r=>r.embarque&&!marks.some(m=>m.k===key(r)&&m.shipment)).map(r=>({k:key(r),r,when:r.embarque,dest:'Desde el corte',own:false}))];
-      const groups=new Map();for(const it of items){const d=it.when.length===10?it.when:new Date(it.when).toLocaleDateString('en-CA');(groups.get(d)||groups.set(d,[]).get(d)).push(it);}
-      const sorted=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
-      content=`<section class="panel"><div class="panelhead"><h2>${cnt(items.length)} tarima${items.length===1?'':'s'} con embarque</h2></div>${sorted.map(([d,list])=>`<div class="op-group"><h3>${esc(fmtDate(d))} · ${cnt(list.length)}</h3>${list.sort((a,b)=>String(a.when).localeCompare(String(b.when))).map(it=>`<div class="op-row"><span><b>${esc(it.r.id)}</b><small>${esc(it.r.empresa)} · ${esc(it.r.cultivo)}</small></span><span>${esc(it.dest)}<small>${it.when.length===10?'Fecha del corte':esc(fmtWhen(it.when))}</small></span>${S.admin&&it.own?`<button class="removeOne" data-unship="${esc(it.k)}">Quitar embarque</button>`:'<span></span>'}</div>`).join('')}</div>`).join('')||'<p class="empty">No hay embarques programados en el corte actual.</p>'}</section>`;
+    else if(tab==='bajas'){
+      content=vistaBajas();
     }else{
       const list=(histCache||[]).filter(h=>!focusKey||(h.ids||[]).includes(focusKey));
       content=`${focusKey?palletCard(focusRow,pallet,empresa,focusKey):''}<section class="panel"><div class="panelhead"><h2>${focusKey?'Movimientos de este pallet':'Movimientos recientes'}</h2>${focusKey?`<a class="button" href="/pallets/operacion${esc(q)}#historial">Ver todo</a>`:''}</div>${histCache===null?'<p class="empty">Cargando historial…</p>':list.map(h=>`<div class="op-row hist"><span><b>${esc(h.text)}</b><small>${esc(nameOf(h.by))}</small></span><span class="muted">${esc(fmtWhen(h.at))}</span></div>`).join('')||'<p class="empty">Sin movimientos registrados.</p>'}${histCache&&histCache.length>=200?'<p class="muted op-note">Se muestran los últimos 200 movimientos.</p>':''}</section>`;
     }
-    $id('vOther').innerHTML=suiteHeader('pallets',roleLabel())+`<div class="wrap compact"><a class="rv-back" href="/pallets${esc(q)}#inventario">← Consulta de pallets</a><div class="linehead titleline"><div><h1>${tab==='embarques'?'Embarques programados':tab==='cambios'?'Qué cambió':tab==='cargas'?'Cargas':'Historial de piso'}</h1><span class="muted">${S.meta?'Corte '+esc(fmtDate(S.snap.asOf))+' · '+esc(S.snap.asOf.slice(11,16)):'Sin corte publicado'}</span></div></div><nav class="tabs appNav opNav" aria-label="Operación">${S.role==='supervisor'?'':`<button data-optab="cargas" aria-current="${tab==='cargas'?'page':'false'}"><span>Cargas</span></button>`}<button data-optab="historial" aria-current="${tab==='historial'?'page':'false'}"><span>Historial de piso</span></button><button data-optab="embarques" aria-current="${tab==='embarques'?'page':'false'}"><span>Embarques programados</span></button>${S.role==='supervisor'?'':`<button data-optab="cambios" aria-current="${tab==='cambios'?'page':'false'}"><span>Qué cambió</span></button>`}</nav>${content}<footer class="footer">Cambios hechos desde este tablero</footer></div>`;
+    $id('vOther').innerHTML=suiteHeader('pallets',roleLabel())+`<div class="wrap compact"><a class="rv-back" href="/pallets${esc(q)}#inventario">← Consulta de pallets</a><div class="linehead titleline"><div><h1>${tab==='bajas'?'Por dar de baja':tab==='cambios'?'Qué cambió':tab==='cargas'?'Cargas':'Historial de piso'}</h1><span class="muted">${S.meta?'Corte '+esc(fmtDate(S.snap.asOf))+' · '+esc(S.snap.asOf.slice(11,16)):'Sin corte publicado'}</span></div></div><nav class="tabs appNav opNav" aria-label="Operación">${S.role==='supervisor'?'':`<button data-optab="cargas" aria-current="${tab==='cargas'?'page':'false'}"><span>Cargas</span></button>`}<button data-optab="historial" aria-current="${tab==='historial'?'page':'false'}"><span>Historial de piso</span></button>${S.role==='supervisor'?'':`<button data-optab="bajas" aria-current="${tab==='bajas'?'page':'false'}"><span>Por dar de baja</span></button><button data-optab="cambios" aria-current="${tab==='cambios'?'page':'false'}"><span>Qué cambió</span></button>`}</nav>${content}<footer class="footer">Cambios hechos desde este tablero</footer></div>`;
     if(tab==='cargas')ligarCargas(paint);
+    if(tab==='bajas')ligarBajas(paint);
     for(const b of $id('vOther').querySelectorAll('[data-optab]'))b.onclick=()=>go('/pallets/operacion'+q+'#'+b.dataset.optab);
-    for(const b of $id('vOther').querySelectorAll('[data-unship]'))b.onclick=async()=>{
-      if(!await uiConfirm('¿Quitar el embarque de esta tarima?'))return;b.disabled=true;
-      const res=await apiFetch('/api/cuartos',{method:'PUT',body:JSON.stringify({action:'unschedule',ids:[b.dataset.unship],revision:shippingState(S.estado).revision})});
-      const data=await res.json();if(!res.ok){toast(data.error);b.disabled=false;return;}toast('Embarque retirado');window.__palletsHooks?.reloadShipping();renderOperacion(true);
-    };
   };
   paint();
   if(tab==='historial'&&histCache===null){
@@ -4312,7 +4399,7 @@ function palletCard(r,pallet,empresa,k){
   }
   const a=assessment(r,S.snap.asOf),m=(S.estado.marks||[]).find(x=>x.k===k)||{};
   const reads=S.recs.flatMap(rec=>(rec.audit?.entries||[]).filter(x=>x.id===r.id&&rec.empresa===r.empresa).map(x=>fmtWhen(x.at)));
-  return `<section class="panel op-card"><h2>Pallet ${esc(r.id)} <span class="badge ${a.state}"><i class="swatch"></i>${a.age} ${a.age===1?'día':'días'}</span></h2><dl class="facts"><dt>Razón social</dt><dd>${esc(r.empresa)}</dd><dt>Cultivo</dt><dd>${esc(r.cultivo)}</dd><dt>Presentación</dt><dd>${esc(r.presentacion)}</dd><dt>Empaque</dt><dd>${esc(fmtDate(r.fecha))}</dd>${r.marca?`<dt>Marca</dt><dd>${esc(r.marca)}</dd>`:''}<dt>Bultos</dt><dd>${esc(cnt(r.cajas))}</dd>${r.kilos?`<dt>Kilos</dt><dd>${esc(cnt(Math.round(r.kilos)))} kg</dd>`:''}${r.creo?`<dt>Creó la tarima</dt><dd>${esc(quienCreo(r))}</dd>`:''}<dt>Cachado</dt><dd>${esCachado(r,m)?'Sí'+(m.cachado?(m.reason?' · '+esc(m.reason):''):' · por etiqueta'):'No'}</dd><dt>Embarque</dt><dd>${m.shipment?esc(fmtWhen(m.shipment))+' · '+esc(m.destination):r.embarque?esc(fmtDate(r.embarque))+' · desde el corte':'Sin programar'}</dd><dt>Localizado en recorrido</dt><dd>${reads.length?esc(reads.join(', ')):'Sin lectura en el corte actual'}</dd></dl></section>`;
+  return `<section class="panel op-card"><h2>Pallet ${esc(r.id)} <span class="badge ${a.state}"><i class="swatch"></i>${a.age} ${a.age===1?'día':'días'}</span></h2><dl class="facts"><dt>Razón social</dt><dd>${esc(r.empresa)}</dd><dt>Cultivo</dt><dd>${esc(r.cultivo)}</dd><dt>Presentación</dt><dd>${esc(r.presentacion)}</dd><dt>Empaque</dt><dd>${esc(fmtDate(r.fecha))}</dd>${r.marca?`<dt>Marca</dt><dd>${esc(r.marca)}</dd>`:''}<dt>Bultos</dt><dd>${esc(cnt(r.cajas))}</dd>${r.kilos?`<dt>Kilos</dt><dd>${esc(cnt(Math.round(r.kilos)))} kg</dd>`:''}${r.creo?`<dt>Creó la tarima</dt><dd>${esc(quienCreo(r))}</dd>`:''}<dt>Cachado</dt><dd>${esCachado(r,m)?'Sí'+(m.cachado?(m.reason?' · '+esc(m.reason):''):' · por etiqueta'):'No'}</dd><dt>Carga</dt><dd>${window.__cargaDe(k)?esc(window.__cargaDe(k)):r.embarque?esc(fmtDate(r.embarque))+' · desde el corte':'Sin carga'}</dd>${m.noExiste?'<dt>Piso</dt><dd>Marcada como no existe</dd>':''}<dt>Localizado en recorrido</dt><dd>${reads.length?esc(reads.join(', ')):'Sin lectura en el corte actual'}</dd></dl></section>`;
 }
 
 /* ---------- suscripciones ---------- */
@@ -4320,7 +4407,7 @@ let unsubRecs=null,unsubRev=null,newCutPending=null;
 function subscribeRecs(){
   if(unsubRecs)unsubRecs();if(unsubRev)unsubRev();S.recs=[];S.revDoc=null;unsubRecs=null;unsubRev=null;
   const k=S.snap.auditKey;if(!k)return;
-  const again=()=>{if(current==='cuartos'||V.path==='/pallets/revisiones')rerenderIfVisible();};
+  const again=()=>{if(canMark())for(const x of porBaja())if(x.visto&&!CG.avisadas.has(x.k+x.visto)){CG.avisadas.add(x.k+x.visto);toast('La tarima '+cortoId(x.r.id)+' estaba por dar de baja y sí existe: la acaban de escanear.',9000);}if(current==='cuartos'||V.path==='/pallets/revisiones')rerenderIfVisible();};
   unsubRecs=S.db.collection('recorridos').where('auditKey','==',k).onSnapshot(s=>{S.recs=s.docs.map(d=>({id:d.id,...d.data()}));again();window.__recsHook?.();},()=>{});
   unsubRev=S.db.doc('revisiones_corte/'+revDocId()).onSnapshot(d=>{S.revDoc=d.exists?d.data():null;again();},()=>{});
 }
@@ -4331,7 +4418,7 @@ function subscribe(){
   },()=>{});
   S.db.doc('piso/estado').onSnapshot(d=>{S.estado=d.exists?d.data():{rev:0,marks:[]};if(current==='cuartos')renderCuartos();},()=>{});
   S.db.doc('corte/cambios').onSnapshot(d=>{S.cambios=d.exists?d.data().lista||[]:[];if(current==='cuartos'&&!$id('cqOverlay')?.innerHTML)renderCuartos();else if(V.path==='/pallets/operacion'&&V.hash==='#cambios')rerenderIfVisible();},()=>{});
-  if(S.role!=='supervisor')S.db.doc('corte/cargas').onSnapshot(d=>{avisarCargas(d.exists?d.data().lista||[]:[]);if(current==='cuartos'&&!$id('cqOverlay')?.innerHTML)renderCuartos();else if(V.path==='/pallets/operacion'&&V.hash==='#cargas'&&!CG.edit)rerenderIfVisible();},()=>{});
+  if(S.role!=='supervisor')S.db.doc('corte/cargas').onSnapshot(d=>{avisarCargas(d.exists?d.data().lista||[]:[]);if(current==='cuartos'&&!$id('cqOverlay')?.innerHTML)renderCuartos();else if(V.path==='/pallets/operacion'&&V.hash==='#cargas'&&!CG.edit&&!CG.agregar)rerenderIfVisible();},()=>{});
   S.db.doc('config/cuartos').onSnapshot(d=>{S.config=d.exists?d.data():{};if(current==='cuartos'&&!$id('cqOverlay')?.innerHTML)renderCuartos();},()=>{});
   subscribeRecs();
 }
