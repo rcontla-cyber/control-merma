@@ -1676,7 +1676,7 @@ function makeIndex(snap,empresa,cultivo) {
     records.set(id,entry);
     if(/^\d+$/.test(id)){const short=id.replace(/^0+(?=\d)/,'');const prior=numeric.get(short);numeric.set(short,prior===undefined||prior===id?id:null);}
   }
-  for(const r of floor)add(r.id,{kind:'en_piso',id:r.id,ref:r.presentacion});
+  for(const r of floor)add(r.id,{kind:'en_piso',id:r.id,ref:r.presentacion,...(/^\d{4}(10|84)$/.test(r.cm||'')?{cachado:true}:{})});
   for(const r of snap.manifestados||[])if(r[0]===empresa&&r[1]===cultivo)add(r[2],{kind:'manifestado',id:r[2],ref:r[3]});
   for(const r of snap.rows)if(r.empresa===empresa&&r.cultivo!==cultivo)add(r.id,{kind:'otro_cultivo',id:r.id,ref:r.cultivo});
   for(const r of snap.manifestados||[])if(r[0]===empresa&&r[1]!==cultivo)add(r[2],{kind:'manifestado_otro',id:r[2],ref:r[3]+' · '+r[1]});
@@ -2296,14 +2296,15 @@ async function fromQVW(buffer,asOf){
     const leidas=new Map();for(const r of uni.recs)for(const x of r.entries)leidas.set(r.empresa+'|'+x.id,{...x,empresa:r.empresa,cultivo:r.cultivo});
     const ver=x=>!uniVer||pareja(x)===uniVer,piso=annotated.filter(ver),enPiso=new Set(snap.rows.map(r=>r.empresa+'|'+r.id));
     const ok=[],faltan=[];for(const r of piso)(leidas.has(r.empresa+'|'+r.id)?ok:faltan).push(r);
-    const folios=new Map((snap.manifestados||[]).map(m=>[m[0]+'|'+m[2],m[3]])),otras=[],salieron=[];
+    const folios=new Map((snap.manifestados||[]).map(m=>[m[0]+'|'+m[2],m[3]])),otras=[],salieron=[],reempacadas=[];
     for(const [k,x] of leidas){
       if(enPiso.has(k)||x.kind!=='en_piso')x.estado=scanNames[x.kind]||'Lectura';
       else if(folios.has(k)){x.estado='Localizado y ya embarcado · folio '+folios.get(k);x.salio=true;}
-      else x.estado='Ya no aparece en el sistema';
-      if(ver(x)&&!enPiso.has(k))(x.salio?salieron:otras).push(x);
+      else if(x.cachado){x.estado='Cachada, ya no está en el sistema · posible reempaque';x.reempaque=true;}
+      else x.estado='Ya no está en el sistema · revisar posible error de captura';
+      if(ver(x)&&!enPiso.has(k))(x.salio?salieron:x.reempaque?reempacadas:otras).push(x);
     }
-    return {leidas,piso,ok,faltan,otras,salieron};
+    return {leidas,piso,ok,faltan,otras,salieron,reempacadas};
   };
   function showUnico(){
     audit=null;porElegir=null;tarjeta='';revision='';auditFilter='missing';readingQueue=[];uniVer='';
@@ -2345,7 +2346,7 @@ async function fromQVW(buffer,asOf){
     const d=datosUni(),fin=!!uni.closedAt,pend=fin?'No localizadas':'Por escanear';
     const grupos=new Map();for(const r of annotated){const k=pareja(r),g=grupos.get(k)||{k,r,n:0,ok:0};g.n++;if(d.leidas.has(r.empresa+'|'+r.id))g.ok++;grupos.set(k,g);}
     const lista=auditFilter==='missing'?d.faltan.slice().sort((a,b)=>b.age-a.age||a.id.localeCompare(b.id)).map(r=>({id:r.id,empresa:r.empresa,t:r.cultivo+' · '+r.presentacion+' · '+r.age+(r.age===1?' día':' días')})):(auditFilter==='exception'?d.otras:[...d.leidas.values()].filter(x=>!uniVer||pareja(x)===uniVer)).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(x=>({id:x.id,empresa:x.empresa,t:x.estado+' · '+x.cultivo+(x.ref?' · '+x.ref:'')}));
-    $('auditview').innerHTML=`<div class="auditsum">${[[d.piso.length,'Esperadas'],[d.ok.length,'Localizadas'],[d.faltan.length,pend],[d.otras.length,'Con aviso']].map(([n,l])=>`<div><strong>${count(n)}</strong><small>${l}</small></div>`).join('')}</div>${d.salieron.length?`<p class="scanpad muted help">${count(d.salieron.length)} ${d.salieron.length===1?'tarima localizada ya se embarcó':'tarimas localizadas ya se embarcaron'} después de leerse.</p>`:''}<div class="auditHead"><b>${fin?'Recorrido cerrado':'Recorrido en curso'}</b><button class="link" id="reloadAudit">Actualizar</button></div><div class="uniGrupos" role="group" aria-label="Avance por razón social y cultivo">${[...grupos.values()].sort((a,b)=>a.k.localeCompare(b.k,'es')).map(g=>`<button type="button" data-g="${e(g.k)}" aria-pressed="${uniVer===g.k}"><span>${e(corta(g.r.empresa))} · ${e(g.r.cultivo)}</span><b>${count(g.ok)} de ${count(g.n)}</b><i style="--v:${g.ok/g.n*100}%"></i></button>`).join('')}</div><div class="auditReports"><label class="field">Mostrar<select id="af"><option value="missing">${pend}</option><option value="recent">Lecturas registradas</option><option value="exception">Con aviso</option></select></label>${exportBar()}</div><div class="auditlist">${lista.slice(0,25).map(a=>`<div><b>${e(a.id)} <small>${e(corta(a.empresa))}</small></b><span>${e(a.t)}</span></div>`).join('')||'<p class="muted">Sin registros en esta vista.</p>'}</div>${lista.length>25?`<p class="scanpad muted help">Se muestran 25 de ${count(lista.length)}. Los reportes incluyen todas.</p>`:''}<div class="auditActions"><button class="button" id="closeAudit">${fin?'Reanudar recorrido':'Finalizar recorrido'}</button></div>`;
+    $('auditview').innerHTML=`<div class="auditsum">${[[d.piso.length,'Esperadas'],[d.ok.length,'Localizadas'],[d.faltan.length,pend],[d.otras.length,'Con aviso']].map(([n,l])=>`<div><strong>${count(n)}</strong><small>${l}</small></div>`).join('')}</div>${d.salieron.length?`<p class="scanpad muted help">${count(d.salieron.length)} ${d.salieron.length===1?'tarima localizada ya se embarcó':'tarimas localizadas ya se embarcaron'} después de leerse.</p>`:''}${d.reempacadas.length?`<p class="scanpad muted help">${count(d.reempacadas.length)} ${d.reempacadas.length===1?'cachada ya no está':'cachadas ya no están'} en el sistema: lo normal es que se hayan reempacado. Si la tarima sigue ahí, puede ser error de captura.</p>`:''}<div class="auditHead"><b>${fin?'Recorrido cerrado':'Recorrido en curso'}</b><button class="link" id="reloadAudit">Actualizar</button></div><div class="uniGrupos" role="group" aria-label="Avance por razón social y cultivo">${[...grupos.values()].sort((a,b)=>a.k.localeCompare(b.k,'es')).map(g=>`<button type="button" data-g="${e(g.k)}" aria-pressed="${uniVer===g.k}"><span>${e(corta(g.r.empresa))} · ${e(g.r.cultivo)}</span><b>${count(g.ok)} de ${count(g.n)}</b><i style="--v:${g.ok/g.n*100}%"></i></button>`).join('')}</div><div class="auditReports"><label class="field">Mostrar<select id="af"><option value="missing">${pend}</option><option value="recent">Lecturas registradas</option><option value="exception">Con aviso</option></select></label>${exportBar()}</div><div class="auditlist">${lista.slice(0,25).map(a=>`<div><b>${e(a.id)} <small>${e(corta(a.empresa))}</small></b><span>${e(a.t)}</span></div>`).join('')||'<p class="muted">Sin registros en esta vista.</p>'}</div>${lista.length>25?`<p class="scanpad muted help">Se muestran 25 de ${count(lista.length)}. Los reportes incluyen todas.</p>`:''}<div class="auditActions"><button class="button" id="closeAudit">${fin?'Reanudar recorrido':'Finalizar recorrido'}</button></div>`;
     $('af').value=auditFilter;$('af').onchange=()=>{auditFilter=$('af').value;pintarUni();};
     for(const b of app.querySelectorAll('[data-g]'))b.onclick=()=>{uniVer=uniVer===b.dataset.g?'':b.dataset.g;pintarUni();};
     $('reloadAudit').onclick=()=>performUnico('leer');bindExports();
@@ -2383,7 +2384,7 @@ async function fromQVW(buffer,asOf){
     const base=x=>({corte:snap.asOf,empresa:x.empresa,cultivo:x.cultivo,id:x.id,recorrido:track});
     if(auditFilter!=='missing'){
       const piso=new Map(annotated.map(r=>[r.empresa+'|'+r.id,r]));
-      for(const [k,x] of d.leidas){if(uniVer&&pareja(x)!==uniVer)continue;const r=piso.get(k);if(auditFilter==='exception'&&(r||x.salio))continue;filas.push({...base(x),fisico:x.estado,ref:x.ref,lectura:x.at,reviso:x.actor,dias:r?r.age:'',bultos:r?r.cajas:''});}
+      for(const [k,x] of d.leidas){if(uniVer&&pareja(x)!==uniVer)continue;const r=piso.get(k);if(auditFilter==='exception'&&(r||x.salio||x.reempaque))continue;filas.push({...base(x),fisico:x.estado,ref:x.ref,lectura:x.at,reviso:x.actor,dias:r?r.age:'',bultos:r?r.cajas:''});}
     }else for(const r of d.faltan)filas.push({...base(r),fisico:falta,ref:r.presentacion,lectura:'',reviso:'',dias:r.age,bultos:r.cajas});
     filas.sort((a,b)=>a.empresa.localeCompare(b.empresa,'es')||a.cultivo.localeCompare(b.cultivo,'es')||a.id.localeCompare(b.id));
     const [emp,cul]=uniVer?uniVer.split('|'):['',''],nombre={missing:uni.closedAt?'No localizadas':'Por escanear',recent:'Lecturas registradas',exception:'Con aviso'}[auditFilter];
