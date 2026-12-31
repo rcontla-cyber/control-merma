@@ -1506,6 +1506,7 @@ dialog{color:var(--ink);border-color:var(--line)}.ind p,.cut-stamp,.ind-section>
 </script>
 <style>#cutBanner:not([hidden])~#toast{bottom:auto;top:84px}</style>
 <style>.vc .ind-actions{flex-wrap:wrap}.vc .ind-actions .cq-sis{width:auto;display:inline-flex;align-items:center;gap:8px;padding:0 14px;background:var(--g-accent);border-color:var(--g-accent);color:var(--g-base);font-weight:700;white-space:nowrap}.vc .cq-sis:disabled{opacity:.6}@media(max-width:700px){.suitePalette{grid-row:1!important;grid-column:2!important;align-self:center}.suitePalette>span{display:none!important}.suiteInner .gate-acct{grid-area:2/2!important;position:static;justify-self:end;align-self:center}.vc .ind-title{flex-wrap:wrap}.vc .ind-title>div:first-child{flex:1 0 100%}.vc .ind-actions .cq-sis{flex:1 0 100%;justify-content:center}}</style>
+<style>.vc .pulse-home.sin-anim{animation:none!important}</style>
 </head><body>
 <div id="shellMsg"></div>
 <div class="vc" id="vCuartos" hidden><div id="cqBody"></div><div id="cqOverlay"></div></div>
@@ -2981,12 +2982,12 @@ function facade(store,pollMs){
     update:async d=>{const cur=await store.get(path);if(cur==null)throw dbErr('invalid_argument','El documento no existe.');await store.set(path,{...cur,...d});bump();},
     delete:async()=>{await store.del(path);bump();},
     acquire:async o=>({acquired:await store.acquire(path,o.holder,Math.min(600000,Math.max(1000,o.ttlMs||30000)))}),
-    onSnapshot:(next,err)=>sub(async()=>next(snap(path,await store.get(path))),err),
+    onSnapshot:(next,err)=>{let last;return sub(async()=>{const v=await store.get(path),k=JSON.stringify(v??null);if(k===last)return;last=k;next(snap(path,v));},err);},
     collection:p=>colRef(path+'/'+p)};}
   function colRef(path,q={where:[]}){
     const run=async()=>{const rows=await store.query(path,q);const docs=rows.map(r=>snap(path+'/'+r.id,r.data));return {docs,size:docs.length,empty:!docs.length,docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}};};
     return {path,where:(f,op,v)=>colRef(path,{...q,where:[...q.where,[f,op,v]]}),orderBy:(f,d)=>colRef(path,{...q,orderBy:f,dir:d||'asc'}),limit:n=>colRef(path,{...q,limit:n}),get:run,
-      onSnapshot:(next,err)=>sub(async()=>next(await run()),err),doc:id=>docRef(path+'/'+(id||newId())),
+      onSnapshot:(next,err)=>{let last;return sub(async()=>{const r=await run(),k=JSON.stringify(r.docs.map(d=>[d.id,d.data()]));if(k===last)return;last=k;next(r);},err);},doc:id=>docRef(path+'/'+(id||newId())),
       add:async d=>{const id=newId();await store.set(path+'/'+id,d);bump();return docRef(path+'/'+id);}};
   }
   return {doc:docRef,collection:p=>colRef(p)};
@@ -3507,7 +3508,8 @@ function renderCuartos(){
     <section class="ind-panel age-panel"><div class="ind-section"><h2>Tarimas por día de antigüedad</h2><span>Del empaque al corte</span></div><div class="day-distribution">${bins.map((v,i)=>`<a href="${esc(palletsLink({edad:i===7?'7+':'day:'+i}))}" aria-label="${i===7?'7 o más días':i+(i===1?' día':' días')}, ${cnt(v)} tarimas"><b>${cnt(v)}</b><i><i style="height: ${v?Math.max(4,v/peak*100):0}%;"></i></i><span>${i===7?'7+':i} d</span></a>`).join('')}</div></section>`;
   }
   const foot=`<div class="ind-foot"><span>Corte de QlikView</span><a href="/disenos">Diseños y paletas</a>${S.meta?'<button id="cqPdf" aria-label="Descargar indicadores en PDF">PDF</button><button id="cqCsv" aria-label="Descargar indicadores en CSV">CSV</button>':''}<a href="${esc(palletsLink())}">Consultar pallets</a></div>`;
-  $id('cqBody').innerHTML=suiteHeader('cuartos',roleLabel())+`<div id="rooms"><div class="app"><div class="workspace"><main class="ind pulse-home">${head}${body}${foot}</main></div></div></div>`;
+  const quieto=$id('cqBody').querySelector('main.ind')?' sin-anim':''; // la animación solo al entrar
+  $id('cqBody').innerHTML=suiteHeader('cuartos',roleLabel())+`<div id="rooms"><div class="app"><div class="workspace"><main class="ind pulse-home${quieto}">${head}${body}${foot}</main></div></div></div>`;
   const nav=$id('vCuartos').querySelector('.suiteNav a[href^="/pallets"]');if(nav){const p=cqParams();nav.setAttribute('href','/pallets'+(p.size?'?'+p:'')+'#inventario');}
   bindCuartos(units);
 }
