@@ -1555,6 +1555,7 @@ dialog{color:var(--ink);border-color:var(--line)}.ind p,.cut-stamp,.ind-section>
 .vp .ar-t,.vp .bj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.vp .ar-t small,.vp .bj small{display:block;font-size:.8rem;color:var(--mid)}.vp .ar-t b+small,.vp .bj b+small{display:inline}.vp .ar-t small.v,.vp .bj small.v{color:#a5342a}.vp .ar-t>span:last-child{display:grid;justify-items:stretch;min-width:104px}.vp .ar-t .button{min-height:44px}.vp .ar-t .button[aria-pressed=true]{background:var(--deep);color:#fff}.vp .ar-ne{min-height:40px;border:0;background:none;font:inherit;font-size:.86rem;color:#a5342a;text-decoration:underline;cursor:pointer}.vp .ar-mas{color:var(--mid);font-size:.88rem;border-top:1px solid var(--line);margin:0;padding:12px 0}
 .vp .bj-l{padding:0 16px 8px}.vp .bj-n{margin:0;padding:0 16px 10px;color:var(--mid);font-size:.9rem}.vp .bj-s{margin-top:14px}.vp .bj-v{display:block;font-size:.85rem;color:#27613f}.vp .bj .button{min-height:44px}
 .vp .el-t{margin:0;color:var(--mid)}.vp .el-b{min-height:56px;text-align:left;border:1px solid #bacac0;border-radius:10px;background:#fff;padding:8px 14px;font:inherit;color:var(--deep);cursor:pointer}.vp .el-b small{display:block;color:var(--mid);font-size:.85rem}
+.vp .cg-sig{text-align:center;min-height:58px}.vp .cg-sig,.vp .ar-j .button{display:flex;flex-direction:column;justify-content:center;gap:0}.vp .ar-j .button{align-items:flex-start}.vp .cg-sig small,.vp .ar-j small{display:block;font-size:.82rem;font-weight:500;color:inherit}.vp .ar-j{padding:10px 16px 0;display:grid;gap:8px}.vp .ar-j .button{min-height:52px;text-align:left}
 .vp .cg-lee p{margin:2px 0;font-size:.92rem}.vp .cg .ok,.vp .cg-lee .ok{color:#27613f}.vp .cg .no,.vp .cg-lee .no{color:#a5342a}.vp .cg .el{color:#7a5600}
 .vp .cg-nota{margin:0;padding:8px 16px;background:#fdf4d8;color:#5f4500;font-size:.88rem}
 .vp .cg-cj{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 16px 8px}.vp .cg-cj button{min-height:54px;text-align:left;padding:7px 12px;border:1px solid #cfd8cb;border-radius:10px;background:#fff;color:var(--deep);font:inherit;font-weight:650;cursor:pointer}.vp .cg-cj button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
@@ -2703,7 +2704,7 @@ async function fromQVW(buffer,asOf){
     for(const button of modal.querySelectorAll('[data-match]'))button.onclick=()=>showRow(floor[Number(button.dataset.match)]);
   }
   annotate();layout();
-  window.__palletsHooks={manage:()=>{if(!admin||!online)return;manage();for(const group of modal.querySelectorAll('details'))group.open=!!group.querySelector('#csvfile');},showLinked:id=>showLinkedPallet(id),reloadShipping:()=>{shippingCut=null;if(tab==='list'&&$('bodyresults'))loadShipping();}};
+  window.__palletsHooks={limpiar:()=>{selectedLoads.clear();if(tab==='list'&&$('bodyresults'))draw();},manage:()=>{if(!admin||!online)return;manage();for(const group of modal.querySelectorAll('details'))group.open=!!group.querySelector('#csvfile');},showLinked:id=>showLinkedPallet(id),reloadShipping:()=>{shippingCut=null;if(tab==='list'&&$('bodyresults'))loadShipping();}};
   if(linkedId)showLinkedPallet(linkedId);
   if(updateCutOnOpen&&admin&&online){
     manage();
@@ -4000,7 +4001,7 @@ const cortoId=id=>String(id).replace(/^0+(?=\d)/,'');
 const idDe=k=>cortoId(JSON.parse(k)[1]);
 const grupoDe=r=>[r.cultivo,r.presentacion,r.marca||''].join('|');
 const llaveSal=x=>{const i=x.p.lastIndexOf('|');return key({empresa:x.p.slice(0,i),id:x.p.slice(i+1)});};
-const cargaDe=(k,sin)=>(S.cargas||[]).find(c=>c.id!==sin&&c.estado!=='embarcada'&&c.cajas.some(j=>lineasDe(j).some(l=>l.ids?.includes(k))));
+const cargaDe=(k,sin)=>(S.cargas||[]).find(c=>![].concat(sin||[]).includes(c.id)&&c.estado!=='embarcada'&&c.cajas.some(j=>lineasDe(j).some(l=>l.ids?.includes(k))));
 window.__noExiste=noExiste;
 window.__cargaDe=k=>{const c=cargaDe(k);return c?'En Carga '+c.num+' del '+fmtDate(c.dia):'';};
 window.__agregarACarga=ks=>{CG.agregar=ks;go('/pallets/operacion'+V.search+'#cargas');};
@@ -4093,7 +4094,7 @@ const cgTitulo=(c,k)=>'Carga '+c.num+(c.full?' Full':'')+(k&&k.n?' Caja '+k.n:''
 const cgCant=l=>l.uni==='cajas'?cnt(l.cant)+' cajas':l.piezas?l.cant+' ('+l.piezas+' dobles)':l.cant+(l.cant===1?' tarima':' tarimas')+(l.cajas?' ('+cnt(l.cajas)+' cajas)':'');
 function mensajeCaja(c,k,negrita=true){
   const b=s=>negrita?'*'+s+'*':s;let t=b(cgTitulo(c,k)),cult='';
-  for(const y of k.clientes){t+='\n'+(y.c?'\n'+b(y.c):'');for(const l of y.lineas){if(l.cult!==cult){t+='\n'+l.cult;cult=l.cult;}t+='\n'+l.nom+(l.marca?' '+l.marca:'')+' - '+cgCant(l)+(l.ids?': '+l.ids.map(idDe).join(', '):'');}}
+  for(const y of k.clientes){t+='\n'+(y.c?'\n'+b(y.c):'');for(const l of y.lineas){if(l.cult!==cult){t+='\n'+l.cult;cult=l.cult;}t+='\n'+l.nom+(l.marca?' '+l.marca:'')+' - '+cgCant(l)+(!l.ids?.length?'':l.ids.length===cgPide(l)?': '+l.ids.map(idDe).join(', '):' ('+idsTexto(l).toLowerCase()+')');}}
   const sueltas=lineasDe(k).reduce((n,l)=>n+(l.uni==='cajas'?l.cant:0),0),e=espacios(k);
   return t+'\n\nTotal '+[e||!sueltas?e+(e===1?' tarima':' tarimas'):'',sueltas?cnt(sueltas)+' cajas':''].filter(Boolean).join(' + ');
 }
@@ -4123,19 +4124,21 @@ const cgOrden=(a,b)=>a.dia.localeCompare(b.dia)||a.num-b.num;
 const cgLlave=(c,k,i,h)=>c.id+'/'+k.n+'/'+i+'/'+h;
 const cgPide=l=>l.uni==='cajas'?l.cant:l.piezas||l.cant;
 function surtir(sinId){
+  const fuera=new Set([].concat(sinId||[]));
   const todos=gruposPiso(),libre=new Map(todos.map(g=>[g.k,{n:g.n,cajas:g.cajas}])),res=new Map(),hoy=S.snap.asOf.slice(0,10),enP=new Map(annotated().map(r=>[key(r),r]));
   const salidas=c=>new Set((c.sal||[]).map(llaveSal));
-  for(const c of S.cargas||[])if(c.id!==sinId&&c.estado!=='embarcada'&&c.dia>=diaMenos(hoy,1)){const ya=salidas(c); // las exactas se apartan primero
+  for(const c of S.cargas||[])if(!fuera.has(c.id)&&c.estado!=='embarcada'&&c.dia>=diaMenos(hoy,1)){const ya=salidas(c); // las exactas se apartan primero
     for(const k of c.cajas)for(const l of lineasDe(k))for(const x of l.ids||[]){const r=enP.get(x),o=r&&!ya.has(x)&&!esCachado(r,marcasPiso().get(x))&&libre.get(grupoDe(r));if(o){o.n--;o.cajas-=r.cajas;}}}
   for(const c of [...(S.cargas||[])].sort(cgOrden)){
-    if(c.id===sinId)continue;const sal=salioDe(c);
+    if(fuera.has(c.id))continue;const sal=salioDe(c);
     const vale=c.estado!=='embarcada'&&c.dia>=diaMenos(hoy,1);
     for(const k of c.cajas)k.clientes.forEach((y,i)=>y.lineas.forEach((l,h)=>{
-      if(l.ids){const f=salidas(c),q=l.ids.filter(x=>!f.has(x)),hay=q.filter(x=>enP.has(x)).length,ya=l.ids.length-q.length;res.set(cgLlave(c,k,i,h),{lista:[],delCultivo:[],sel:l.sel,sigla:'',auto:[],pide:q.length,hay,piso:hay,falta:q.length-hay,vale,ya,exactas:true});return;}
-      const b=buscarGrupos(l,todos),sel=l.sel||b.auto,u=l.uni==='cajas'?'cajas':'n',ya=sal.get(k.n+'/'+i+'/'+h)||0,pide=Math.max(0,cgPide(l)-ya);
+      let fijas=0,fijasHay=0,yaFijas=0;
+      if(l.ids){const f=salidas(c),q=l.ids.filter(x=>!f.has(x));fijas=q.length;yaFijas=l.ids.length-q.length;fijasHay=q.filter(x=>enP.has(x)).length;}
+      const b=buscarGrupos(l,todos),sel=l.sel||b.auto,u=l.uni==='cajas'?'cajas':'n',ya=sal.get(k.n+'/'+i+'/'+h)||0,pide=Math.max(0,cgPide(l)-(l.ids?.length||0)-Math.max(0,ya-yaFijas));
       let hay=0,piso=0,falta=pide;
       for(const g of sel){const o=libre.get(g);if(!o)continue;hay+=o[u];piso+=todos.find(x=>x.k===g)[u];if(vale){const q=Math.min(o[u],falta);o[u]-=q;falta-=q;}else falta-=Math.min(falta,o[u]);}
-      res.set(cgLlave(c,k,i,h),{...b,sel,pide,hay,piso,falta,vale,ya});
+      res.set(cgLlave(c,k,i,h),{...b,sel,pide:pide+fijas,hay:hay+fijasHay,piso:Math.max(piso,hay+fijasHay),falta:falta+fijas-fijasHay,vale,ya,exactas:l.ids?.length===cgPide(l)});
     }));
   }
   return {res,todos,libre};
@@ -4172,15 +4175,15 @@ function repartirSalidas(lista,salidas){
   for(const y of salidas||[]){const k=llave(y);if(!todos.some(g=>g.k===k))todos.push({k,cultivo:y.cultivo,pres:y.presentacion,marca:y.marca||'',n:0,cajas:0,dias:0});}
   const probar=(c,f)=>{
     const ya=salioDe(c),toma=[];
-    const lin=c.cajas.flatMap(k=>k.clientes.flatMap((y,i)=>y.lineas.flatMap((l,h)=>{if(l.ids)return [];const q=k.n+'/'+i+'/'+h,b=l.sel?null:buscarGrupos(l,todos);return {q,l,sel:l.sel||b.auto,resta:cgPide(l)-(ya.get(q)||0)};})));
+    const lin=c.cajas.flatMap(k=>k.clientes.flatMap((y,i)=>y.lineas.flatMap((l,h)=>{const q=k.n+'/'+i+'/'+h,b=l.sel?null:buscarGrupos(l,todos);return {q,l,sel:l.sel||b.auto,resta:cgPide(l)-(l.ids?.length||0)-(ya.get(q)||0)+(c.sal||[]).filter(x=>x.q===q&&l.ids?.includes(llaveSal(x))).length};})));
     const exactas=(c.sal||[]).filter(x=>f[0]&&x.f===f[0].folio&&x.p.startsWith(f[0].empresa+'|')).length;
     for(const x of f){const t=x.man.slice(11)==='00:00'||x.man.length<16?x.man.slice(0,10)>=c.desde.slice(0,10):x.man>=c.desde;if(!t)continue;
       const z=lin.find(y=>y.resta>0&&y.sel.includes(llave(x)));if(!z)continue;const v=z.l.uni==='cajas'?x.cajas:1;z.resta-=v;toma.push({p:cgId(x),f:x.folio,q:z.q,...(v===1?{}:{v})});}
     return {toma,exactas};
   };
-  const cerrar=c=>{const ya=salioDe(c);if(c.manual||!(c.sal||[]).length)return;if(c.cajas.every(k=>k.clientes.every((y,i)=>y.lineas.every((l,h)=>(ya.get(k.n+'/'+i+'/'+h)||0)>=cgPide(l))))){c.estado='embarcada';cerradas.push('Carga '+c.num+' del '+fmtDate(c.dia));}};
+  const cerrar=c=>{const ya=salioDe(c);if(c.manual||!(c.sal||[]).length)return;if(c.cajas.every(k=>k.clientes.every((y,i)=>y.lineas.every((l,h)=>(ya.get(k.n+'/'+i+'/'+h)||0)>=cgPide(l))))){c.estado='embarcada';delete c.borrador;cerradas.push('Carga '+c.num+' del '+fmtDate(c.dia));}};
   for(const [fk,f] of porFolio){ // primero las tarimas exactas: no hay duda de qué carga son
-    const quedan=f.filter(x=>{const z=key(x);for(const c of abiertas)for(const k of c.cajas)for(const [i,y] of k.clientes.entries())for(const [h,l] of y.lineas.entries())if(l.ids?.includes(z)){(c.sal=c.sal||[]).push({p:cgId(x),f:x.folio,q:k.n+'/'+i+'/'+h});return false;}return true;});
+    const quedan=f.filter(x=>{const z=key(x);for(const c of abiertas)for(const k of c.cajas)for(const [i,y] of k.clientes.entries())for(const [h,l] of y.lineas.entries())if(l.ids?.includes(z)){(c.sal=c.sal||[]).push({p:cgId(x),f:x.folio,q:k.n+'/'+i+'/'+h,e:1});return false;}return true;});
     if(quedan.length)porFolio.set(fk,quedan);else porFolio.delete(fk);
   }
   for(const c of abiertas)cerrar(c);
@@ -4198,52 +4201,72 @@ async function cerrarConManifiestos(salidas){
   for(const t of cerradas)logEvent('carga','Se cerró sola con el manifiesto la '+t);
   return cerradas;
 }
-function avisarCargas(lista){ // avisa a los demás cuando llega una carga nueva
+function avisarCargas(lista){
+  if(!S.admin)lista=lista.filter(c=>!c.borrador); // Post empaque la ve hasta que se manda // avisa a los demás cuando llega una carga nueva
   if(S.cargas){const n=lista.find(c=>c.by!=='u:'+S.uid&&c.estado!=='embarcada'&&!S.cargas.some(x=>x.id===c.id));if(n)toast('Nueva carga: Carga '+n.num+(n.full?' Full':'')+' del '+fmtDate(n.dia),9000);}
   S.cargas=lista;
 }
 const sigNum=(dia,sin)=>Math.max(0,...(S.cargas||[]).filter(c=>c.dia===dia&&c.id!==sin).map(c=>c.num))+1;
 function cargaNueva(){const dia=new Date().toLocaleDateString('en-CA');return {de:'',dia,num:sigNum(dia),full:false,caja:0,cli:'',cajas:[{n:0,clientes:[]}]};}
 const arCaja=()=>CG.edit.cajas.find(k=>k.n===CG.edit.caja)||CG.edit.cajas[0];
-const arLinea=(g,k=arCaja(),cli=CG.edit.cli)=>k.clientes.find(y=>norm(y.c)===norm(cli))?.lineas.find(l=>!l.ids&&l.sel?.length===1&&l.sel[0]===g);
+const arLinea=(g,k=arCaja(),cli=CG.edit.cli)=>k.clientes.find(y=>norm(y.c)===norm(cli))?.lineas.find(l=>l.uni!=='cajas'&&l.sel?.length===1&&l.sel[0]===g);
 function arPoner(g,n){ // g: grupo en piso, n: tarimas o bins
   const k=arCaja(),cli=CG.edit.cli.trim();let y=k.clientes.find(z=>norm(z.c)===norm(cli)),l=arLinea(g.k,k,cli);
   if(!n){if(l){y.lineas=y.lineas.filter(z=>z!==l);k.clientes=k.clientes.filter(z=>z.lineas.length);}return;}
   if(!y)k.clientes.push(y={c:cli,lineas:[]});
   if(!l)y.lineas.push(l={nom:nomCorto(g),marca:g.marca,cult:g.cultivo,uni:'tarimas',cajas:0,sel:[g.k]});
-  if(esBin(g.pres)){l.piezas=n;l.cant=Math.ceil(n/2);}else{l.piezas=0;l.cant=n;}
+  if(l.ids?.length>n)l.ids=l.ids.slice(0,n);
+  arCuenta(l,n);
 }
 function arUsado(g,sinLinea){let n=0;for(const k of CG.edit.cajas)for(const l of lineasDe(k))if(l!==sinLinea&&l.uni!=='cajas'&&(l.sel||[]).length===1&&l.sel[0]===g)n+=cgPide(l);return n;}
-function arQuitaId(k,x){for(const y of k.clientes){for(const l of y.lineas)if(l.ids?.includes(x)){l.ids=l.ids.filter(z=>z!==x);arCuenta(l);}y.lineas=y.lineas.filter(l=>!l.ids||l.ids.length);}k.clientes=k.clientes.filter(y=>y.lineas.length);}
-function arCuenta(l){const n=l.ids.length;if(esBin(l.nom)){l.piezas=n;l.cant=Math.ceil(n/2);}else{l.piezas=0;l.cant=n;}}
-const arTiene=x=>CG.edit.cajas.find(k=>lineasDe(k).some(l=>l.ids?.includes(x)));
-function arPonId(r){ // tarima exacta
-  const x=key(r),k=arCaja(),cli=CG.edit.cli.trim(),g=grupoDe(r);let y=k.clientes.find(z=>norm(z.c)===norm(cli));
-  if(!y)k.clientes.push(y={c:cli,lineas:[]});let l=y.lineas.find(z=>z.ids&&z.sel[0]===g);
-  if(!l)y.lineas.push(l={nom:nomCorto({pres:r.presentacion,cultivo:r.cultivo}),marca:r.marca||'',cult:r.cultivo,uni:'tarimas',cant:0,piezas:0,cajas:0,sel:[g],ids:[]});
-  l.ids.push(x);arCuenta(l);
+function arQuitaId(k,x){for(const y of k.clientes){for(const l of y.lineas)if(l.ids?.includes(x)){const n=cgPide(l)-1;l.ids=l.ids.filter(z=>z!==x);if(!l.ids.length)delete l.ids;arCuenta(l,n);}y.lineas=y.lineas.filter(l=>l.cant>0);}k.clientes=k.clientes.filter(y=>y.lineas.length);}
+function arCuenta(l,n){if(l.piezas||esBin(l.nom)){l.piezas=n;l.cant=Math.ceil(n/2);}else{l.piezas=0;l.cant=n;}}
+function unirLinea(k,cli,l){ // mismo cliente y mismo producto: un solo renglón
+  let y=k.clientes.find(z=>norm(z.c)===norm(cli));if(!y)k.clientes.push(y={c:cli,lineas:[]});
+  const o=l.uni!=='cajas'&&l.sel?.length===1&&y.lineas.find(z=>z.uni!=='cajas'&&z.sel?.length===1&&z.sel[0]===l.sel[0]);
+  if(!o){y.lineas.push(l);return;}
+  const n=cgPide(o)+cgPide(l),ids=[...new Set([...(o.ids||[]),...(l.ids||[])])];if(ids.length)o.ids=ids;if(l.piezas)o.piezas=1;arCuenta(o,n);
 }
-function editarCarga(c){const e={...structuredClone(c),de:c.id,cli:c.cajas[0].clientes[0]?.c||''};if(e.full)e.cajas=[1,2].map(n=>e.cajas.find(k=>k.n===n)||{n,clientes:n===1?e.cajas.find(k=>!k.n)?.clientes||[]:[]});e.caja=e.cajas[0].n;return e;}
+const juntarLineas=k=>{const n={n:k.n,clientes:[]};for(const y of k.clientes)for(const l of y.lineas)unirLinea(n,y.c,l);return n;};
+const idsTexto=l=>!l.ids?.length?'':l.ids.length===cgPide(l)?(l.ids.length===1?'Tarima ':'Tarimas ')+l.ids.map(idDe).join(', '):(l.ids.length===1?'Incluye la ':'Incluye las ')+l.ids.map(idDe).join(', ');
+const arTiene=x=>CG.edit.cajas.find(k=>lineasDe(k).some(l=>l.ids?.includes(x)));
+function arPonId(r,k=arCaja(),cli=CG.edit.cli.trim()){ // tarima exacta: suma una al renglón de ese producto
+  const g=grupoDe(r);unirLinea(k,cli,{nom:nomCorto({pres:r.presentacion,cultivo:r.cultivo}),marca:r.marca||'',cult:r.cultivo,uni:'tarimas',cant:1,piezas:esBin(r.presentacion)?1:0,cajas:0,sel:[g],ids:[key(r)]});
+}
+function editarCarga(c){const e={...structuredClone(c),de:c.id,cli:c.cajas[0].clientes[0]?.c||''};if(e.full)e.cajas=[1,2].map(n=>e.cajas.find(k=>k.n===n)||{n,clientes:n===1?e.cajas.find(k=>!k.n)?.clientes||[]:[]});e.cajas=e.cajas.map(juntarLineas);e.caja=e.cajas[0].n;return e;}
 const arClientes=()=>[...new Set((S.cargas||[]).concat(CG.edit||[]).flatMap(c=>c.cajas.flatMap(k=>k.clientes.map(y=>y.c))).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')).map(c=>`<option value="${esc(c)}">`).join('');
+const cgLibre=c=>c.estado!=='embarcada'&&!(c.sal||[]).length&&c.dia>=diaMenos(S.snap.asOf.slice(0,10),1);
+const cgEspacios=c=>c.cajas.reduce((n,k)=>n+espacios(k),0)+' de '+ESPACIOS*(c.full?2:1)+' espacios';
+const cgQuien=c=>[...new Set(c.cajas.flatMap(k=>k.clientes.map(y=>y.c)).filter(Boolean))].slice(0,3).join(', ');
 function vistaElegir(){
   const n=CG.agregar.length,b=(id,caja,t,s)=>`<button type="button" class="el-b" data-el="${esc(id)}" data-caja="${caja}"><b>${esc(t)}</b><small>${esc(s)}</small></button>`;
-  const de=(c,id,extra)=>(c.full?[1,2]:[0]).map(k=>{const j=c.cajas.find(x=>x.n===k)||{clientes:[]};return b(id,k,'Carga '+c.num+(c.full?' Full · Caja '+k:''),[extra||fmtDate(c.dia),espacios(j)+' de '+ESPACIOS+' espacios'].join(' · '));}).join('');
-  const ab=(S.cargas||[]).filter(c=>c.estado!=='embarcada'&&c.id!==CG.edit?.de).sort(cgOrden);
-  return `<section class="panel cg-ed"><div class="panelhead"><h2>¿A qué carga ${n===1?'va':'van'}?</h2></div><div class="cg-in"><p class="el-t">${cnt(n)} ${n===1?'tarima':'tarimas'}: ${esc(CG.agregar.slice(0,12).map(idDe).join(', '))}${n>12?' y '+(n-12)+' más':''}</p><label class="field">Cliente<input id="elCli" list="elClis" placeholder="Opcional" autocomplete="off"></label><datalist id="elClis">${arClientes()}</datalist>${CG.edit?de(CG.edit,'*','La que estás armando'):''}${ab.map(c=>de(c,c.id)).join('')}${CG.edit&&!CG.edit.de?'':b('+',0,'Carga nueva','Se abre para que la revises')}<button class="button" id="elNo">Cancelar</button></div></section>`;
+  const de=(c,id,extra)=>(c.full?[1,2]:[0]).map(k=>{const j=c.cajas.find(x=>x.n===k)||{clientes:[]};return b(id,k,'Carga '+c.num+(c.full?' Full · Caja '+k:''),[extra||fmtDate(c.dia),cgQuien({cajas:[j]}),espacios(j)+' de '+ESPACIOS+' espacios'].filter(Boolean).join(' · '));}).join('');
+  const ab=(S.cargas||[]).filter(c=>c.estado!=='embarcada'&&c.id!==CG.edit?.de).sort((a,z)=>cgLibre(z)-cgLibre(a)||cgOrden(a,z));
+  return `<section class="panel cg-ed"><div class="panelhead"><h2>¿A qué carga ${n===1?'va':'van'}?</h2></div><div class="cg-in"><p class="el-t">${cnt(n)} ${n===1?'tarima':'tarimas'}: ${esc(CG.agregar.slice(0,12).map(idDe).join(', '))}${n>12?' y '+(n-12)+' más':''}</p><label class="field">Cliente<input id="elCli" list="elClis" placeholder="Vacío: el mismo de la carga" autocomplete="off"></label><datalist id="elClis">${arClientes()}</datalist>${CG.edit?de(CG.edit,'*','La que estás armando'):''}${ab.map(c=>de(c,c.id)).join('')}${CG.edit&&!CG.edit.de?'':b('+',0,'Carga nueva','Empieza otra carga con '+(n===1?'esta tarima':'estas tarimas'))}<button class="button" id="elNo">Cancelar</button></div></section>`;
 }
 function ligarElegir(pintar){
   const ks=CG.agregar;$id('elNo').onclick=()=>{CG.agregar=null;go('/pallets'+V.search+'#inventario');};
   for(const b of $id('vOther').querySelectorAll('[data-el]'))b.onclick=async()=>{
-    const id=b.dataset.el,cli=$id('elCli').value.trim();
-    if(id!=='*'&&CG.edit&&!await uiConfirm('Tienes otra carga sin guardar. ¿Descartarla?','Sí, descartar','Cancelar'))return;
-    if(id==='+')CG.edit=cargaNueva();else if(id!=='*')CG.edit=editarCarga(S.cargas.find(c=>c.id===id));
-    const e=CG.edit,filas=rowByKey();e.caja=Number(b.dataset.caja);if(cli||id!=='*')e.cli=cli;e.modo='tar';let no=0;
-    for(const k of ks){const r=filas.get(k);if(!r||noExiste(k)||arTiene(k)||cargaDe(k,e.de)){no++;continue;}arPonId(r);}
-    CG.agregar=null;pintar();window.scrollTo(0,0);toast((no===ks.length?'Esas tarimas ya estaban en una carga.':'Revisa la carga y guárdala.')+(no&&no<ks.length?' '+cnt(no)+' ya estaban en una carga.':''),7000);
+    const id=b.dataset.el,caja=Number(b.dataset.caja),escrito=$id('elCli').value.trim(),filas=rowByKey();
+    const cliente=k=>escrito||(k.clientes.length===1?k.clientes[0].c:'');
+    if(id==='+'&&CG.edit&&!await uiConfirm('Tienes cambios sin guardar en otra carga. ¿Descartarlos?','Sí, descartar','Cancelar'))return;
+    const mete=(k,cli,tiene,sin)=>{let si=0;for(const x of ks){const r=filas.get(x);if(!r||noExiste(x)||tiene(x)||cargaDe(x,sin))continue;arPonId(r,k,cli);si++;}return si;};
+    const aviso=(si,t)=>{const no=ks.length-si;window.__palletsHooks?.limpiar();toast(!si?(no===1?'Esa tarima ya estaba en una carga.':'Esas tarimas ya estaban en una carga.'):t+(no?' '+cnt(no)+(no===1?' ya estaba':' ya estaban')+' en una carga.':''),7000);};
+    if(id==='+'||id==='*'){
+      if(id==='+')CG.edit=cargaNueva();const e=CG.edit;e.caja=caja;const k=arCaja(),cli=cliente(k)||(id==='*'?e.cli:'');if(cli)e.cli=cli;
+      const si=mete(k,cli,arTiene,[e.de,...(e.junta||[])]);CG.agregar=null;pintar();window.scrollTo(0,0);aviso(si,'Agregada. Sigue armando la carga y guárdala.');return;
+    }
+    b.disabled=true;let si=0,num=0;
+    try{
+      await guardarCargas(l=>{const c=l.find(x=>x.id===id);if(!c)throw Error('Esa carga ya no existe.');num=c.num;let k=c.cajas.find(x=>x.n===caja);if(!k){c.cajas.push(k={n:caja,clientes:[]});c.cajas.sort((x,z)=>x.n-z.n);}
+        si=mete(k,cliente(k),x=>c.cajas.some(j=>lineasDe(j).some(z=>z.ids?.includes(x))),id);c.cajas=c.cajas.filter(x=>x.clientes.length);return l;});
+      if(si)logEvent('carga','Agregó '+cnt(si)+(si===1?' tarima':' tarimas')+' a la Carga '+num,ks);
+      CG.agregar=null;CG.caja[id]=caja;pintar();window.scrollTo(0,0);aviso(si,si===1?'Agregada a la Carga '+num+'.':'Agregadas a la Carga '+num+'.');
+    }catch(err){toast(friendly(err),7000);b.disabled=false;}
   };
 }
 function vistaArmar(){
-  const e=CG.edit,{todos}=surtir(e.de),tar=e.modo==='tar',cuenta=new Map();for(const g of todos)cuenta.set(g.cultivo,(cuenta.get(g.cultivo)||0)+g.n);
+  const e=CG.edit,{todos}=surtir([e.de,...(e.junta||[])]),otras=(S.cargas||[]).filter(c=>cgLibre(c)&&c.id!==e.de&&!e.junta?.includes(c.id)).sort(cgOrden),tar=e.modo==='tar',cuenta=new Map();for(const g of todos)cuenta.set(g.cultivo,(cuenta.get(g.cultivo)||0)+g.n);
   const cult=[...cuenta].sort((a,b)=>b[1]-a[1]);if(!cuenta.has(e.cul))e.cul=cult[0]?.[0]||'';
   const orden=(tar?e.ordenT:e.orden)||(tar?'nuevo':'mas'),val={mas:g=>-g.n,nuevo:g=>g.min,viejo:g=>-g.dias}[orden]||(()=>0);
   CG.grupos=[...todos].sort((a,b)=>val(a)-val(b)||b.n-a.n);
@@ -4251,27 +4274,27 @@ function vistaArmar(){
   const secc=[...pres.values()].sort((a,b)=>val(a)-val(b)||b.n-a.n);
   return `<section class="panel cg-ed"><div class="panelhead"><h2>${e.de?'Editar carga':'Armar carga'}</h2></div><div class="ar-top"><label class="field">Carga<input type="number" id="arNum" min="1" inputmode="numeric" value="${e.num}"></label><label class="field">Día<input type="date" id="arDia" value="${esc(e.dia)}"></label><div class="ar-tipo" role="group" aria-label="Tipo de carga"><button type="button" data-full="0" aria-pressed="${!e.full}">Sencillo</button><button type="button" data-full="1" aria-pressed="${e.full}">Full</button></div></div>
   <div class="ar-pos">${e.full?`<div class="cg-cj">${e.cajas.map(k=>`<button type="button" data-ac="${k.n}" aria-pressed="${k.n===e.caja}">Caja ${k.n}<small data-esp="${k.n}"></small></button>`).join('')}</div>`:`<p class="cg-tot" style="margin:0 16px;border:0"><span>Lleva</span><b data-esp="0"></b></p>`}</div>
-  <div class="ar-lleva" id="arLleva" aria-live="polite"></div>
+  <div class="ar-lleva" id="arLleva" aria-live="polite"></div>${otras.length?`<div class="ar-j">${otras.map(c=>`<button type="button" class="button" data-junta="${esc(c.id)}">Juntar con Carga ${c.num}<small>${esc([fmtDate(c.dia),cgQuien(c),cgEspacios(c)].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>`:''}
   <div class="ar-b"><label class="field">Cliente de lo que agregues<input id="arCli" list="arClis" value="${esc(e.cli)}" placeholder="Opcional" autocomplete="off"></label><datalist id="arClis">${arClientes()}</datalist>
   <div class="ar-tipo" role="group" aria-label="Forma de agregar"><button type="button" data-modo="cant" aria-pressed="${!tar}">Por cantidad</button><button type="button" data-modo="tar" aria-pressed="${tar}">Por tarima</button></div>
   ${tar?`<label class="field">Últimos números de la tarima<input id="arBus" type="search" inputmode="numeric" value="${esc(e.bus||'')}" placeholder="5281" autocomplete="off"></label>`:`<button type="button" class="ar-pega" id="arPega" aria-expanded="${!!e.pega}">Pegar pedido de Ventas</button>${e.pega?'<label class="field">Texto del pedido<textarea id="arTxt" rows="7" placeholder="FQP&#10;Europeo&#10;12ct Med - 6 tarimas"></textarea></label><button type="button" class="button primary" id="arLeer">Agregar a la carga</button><div class="cg-lee" id="arAviso" aria-live="polite"></div>':''}`}
   <div class="ar-ch" role="group" aria-label="Cultivo">${cult.map(([c,n])=>`<button type="button" data-cul="${esc(c)}" aria-pressed="${c===e.cul}">${esc(c)} <small>${cnt(n)}</small></button>`).join('')}</div>
   <label class="ar-or">Ordenar por <select id="arOrd">${[...(tar?[]:[['mas','la que más hay']]),['nuevo','más reciente'],['viejo','más vieja']].map(([v,t])=>`<option value="${v}" ${v===orden?'selected':''}>${t}</option>`).join('')}</select></label></div>
   <div class="ar-l" id="arLista">${tar?'<div id="arTar"></div>':secc.map(p=>`<div class="ar-s" data-c="${esc(p.g.cultivo)}"><h3>${esc(nomCorto(p.g))}</h3>${p.l.map(i=>{const g=CG.grupos[i];return `<div class="ar-p" data-i="${i}"><span>${esc(g.marca||'Sin marca')}<small data-q></small></span><button type="button" data-d="-1" aria-label="Quitar uno">−</button><input type="number" min="0" inputmode="numeric" aria-label="Cantidad de ${esc(nomCorto(g))} ${esc(g.marca)}"><button type="button" data-d="1" aria-label="Agregar uno">+</button></div>`;}).join('')}</div>`).join('')||'<p class="empty">No hay tarimas en piso.</p>'}</div>
-  <div class="cg-bt" style="padding-top:14px"><button class="button" id="arNo">Cancelar</button><button class="button primary" id="arSi">${e.de?'Guardar cambios':'Mandar a Post empaque'}</button></div></section>`;
+  <div class="cg-bt" style="padding-top:14px"><button class="button primary" id="arSi" style="grid-column:1/-1">${e.de&&!e.borrador?'Guardar cambios':'Mandar a Post empaque'}</button>${e.de&&!e.borrador?'':'<button class="button" id="arLuego">Guardar y seguir después</button>'}<button class="button" id="arNo" ${e.de&&!e.borrador?'style="grid-column:1/-1"':''}>Cancelar</button></div></section>`;
 }
 function ligarArmar(pintar){
-  const e=CG.edit,{libre,todos}=surtir(e.de),raiz=$id('vOther'),filas=[...raiz.querySelectorAll('.ar-p')],marcas=marcasPiso();
+  const e=CG.edit,{libre,todos}=surtir([e.de,...(e.junta||[])]),raiz=$id('vOther'),filas=[...raiz.querySelectorAll('.ar-p')],marcas=marcasPiso();
   const tarimas=()=>{
     const z=$id('arTar');if(!z)return;const bus=cortoId((e.bus||'').replace(/\D/g,'')),ord=e.ordenT||'nuevo';
     const l=annotated().filter(r=>bus?r.id.includes(bus):r.cultivo===e.cul&&!esCachado(r,marcas.get(key(r)))).sort((a,b)=>(bus?b.id.endsWith(bus)-a.id.endsWith(bus):0)||(ord==='viejo'?b.age-a.age:a.age-b.age)||b.id.localeCompare(a.id)),ver=l.slice(0,bus?12:20);
-    z.innerHTML=ver.map(r=>{const k=key(r),en=arTiene(k),otra=cargaDe(k,e.de);return `<div class="ar-t"><span><b>${esc(cortoId(r.id))}</b> <small class="${r.age>=4?'v':''}">${dias(r.age)}</small><small>${esc(nomCorto({pres:r.presentacion,cultivo:r.cultivo}))}${r.marca?' · '+esc(r.marca):''}</small><small>${esc(r.empresa)} · ${cnt(r.cajas)} ${r.cajas===1?'caja':'cajas'}${esCachado(r,marcas.get(k))&&!etiquetaCachado(r)?' · Cachado':''}${otra?' · En Carga '+otra.num:''}</small></span><span><button type="button" class="button" data-t="${esc(k)}" aria-pressed="${!!en}" ${otra?'disabled':''}>${en?'Quitar'+(e.full?' de Caja '+en.n:''):'Agregar'}</button><button type="button" class="ar-ne" data-ne="${esc(k)}">No existe</button></span></div>`;}).join('')+(l.length>ver.length?`<p class="ar-mas">Se ven ${ver.length} de ${cnt(l.length)}. Escribe los últimos números para encontrar otra.</p>`:'')||`<p class="empty">${bus&&porBaja().some(x=>x.r.id.includes(bus))?'Esa tarima está en Por dar de baja.':'No hay tarimas en piso con ese número.'}</p>`;
+    z.innerHTML=ver.map(r=>{const k=key(r),en=arTiene(k),otra=cargaDe(k,[e.de,...(e.junta||[])]);return `<div class="ar-t"><span><b>${esc(cortoId(r.id))}</b> <small class="${r.age>=4?'v':''}">${dias(r.age)}</small><small>${esc(nomCorto({pres:r.presentacion,cultivo:r.cultivo}))}${r.marca?' · '+esc(r.marca):''}</small><small>${esc(r.empresa)} · ${cnt(r.cajas)} ${r.cajas===1?'caja':'cajas'}${esCachado(r,marcas.get(k))&&!etiquetaCachado(r)?' · Cachado':''}${otra?' · En Carga '+otra.num:''}</small></span><span><button type="button" class="button" data-t="${esc(k)}" aria-pressed="${!!en}" ${otra?'disabled':''}>${en?'Quitar'+(e.full?' de Caja '+en.n:''):'Agregar'}</button><button type="button" class="ar-ne" data-ne="${esc(k)}">No existe</button></span></div>`;}).join('')+(l.length>ver.length?`<p class="ar-mas">Se ven ${ver.length} de ${cnt(l.length)}. Escribe los últimos números para encontrar otra.</p>`:'')||`<p class="empty">${bus&&porBaja().some(x=>x.r.id.includes(bus))?'Esa tarima está en Por dar de baja.':'No hay tarimas en piso con ese número.'}</p>`;
     for(const b of z.querySelectorAll('[data-t]'))b.onclick=()=>{const k=b.dataset.t,en=arTiene(k);if(en)arQuitaId(en,k);else{const r=annotated().find(x=>key(x)===k);if(r)arPonId(r);}refresca();};
     for(const b of z.querySelectorAll('[data-ne]'))b.onclick=async()=>{if(await marcarNoExiste([b.dataset.ne]))pintar();};
   };
   const refresca=()=>{
     for(const x of raiz.querySelectorAll('[data-esp]')){const n=espacios(e.cajas.find(k=>k.n===Number(x.dataset.esp)));x.textContent=n+' de '+ESPACIOS+' espacios'+(n>ESPACIOS?' · se pasa':'');}
-    const k=arCaja();$id('arLleva').innerHTML=k.clientes.flatMap((y,i)=>y.lineas.map((l,h)=>`<div><span>${esc(l.nom)}${l.marca?' '+esc(l.marca):''}<small>${esc([y.c,l.cult].filter(Boolean).join(' · '))}${l.sel||buscarGrupos(l,todos).auto.length?'':' · después eliges la marca'}</small>${l.ids?`<small>Tarimas ${esc(l.ids.map(idDe).join(', '))}</small>`:''}</span><b>${esc(cgCant(l))}</b><button type="button" data-x="${i}/${h}" aria-label="Quitar ${esc(l.nom)}">✕</button></div>`)).join('')||'<p>Todavía no lleva nada. Agrégalo abajo.</p>';
+    const k=arCaja();$id('arLleva').innerHTML=k.clientes.flatMap((y,i)=>y.lineas.map((l,h)=>`<div><span>${esc(l.nom)}${l.marca?' '+esc(l.marca):''}<small>${esc([y.c,l.cult].filter(Boolean).join(' · '))}${l.sel||buscarGrupos(l,todos).auto.length?'':' · después eliges la marca'}</small>${l.ids?`<small>${esc(idsTexto(l))}</small>`:''}</span><b>${esc(cgCant(l))}</b><button type="button" data-x="${i}/${h}" aria-label="Quitar ${esc(l.nom)}">✕</button></div>`)).join('')||'<p>Todavía no lleva nada. Agrégalo abajo.</p>';
     for(const b of $id('arLleva').querySelectorAll('[data-x]'))b.onclick=()=>{const [i,h]=b.dataset.x.split('/').map(Number);k.clientes[i].lineas.splice(h,1);k.clientes=k.clientes.filter(y=>y.lineas.length);refresca();};
     for(const f of filas){const g=CG.grupos[f.dataset.i],l=arLinea(g.k),q=l?cgPide(l):0,r=(libre.get(g.k)?.n||0)-arUsado(g.k),inp=f.querySelector('input'),s=f.querySelector('[data-q]');
       if(document.activeElement!==inp)inp.value=q;s.textContent=(r<0?'Faltan '+cnt(-r):(r===1?'Queda ':'Quedan ')+cnt(r))+(esBin(g.pres)?' bins':'')+' · '+(g.min===g.dias?dias(g.dias):g.min+' a '+dias(g.dias));s.className=r<0?'v':'';}
@@ -4299,40 +4322,47 @@ function ligarArmar(pintar){
     for(const k of c.cajas){const d=(k.n&&e.cajas.find(x=>x.n===k.n))||arCaja();for(const y of k.clientes){const z=d.clientes.find(x=>norm(x.c)===norm(y.c));if(z)z.lineas.push(...y.lineas);else d.clientes.push(y);}}
     e.pega=false;const no=[...r.avisos,...(r.cargas.length>1?['Solo tomé la primera carga del texto.']:[])];pintar();toast(no.length?no.join(' '):'Pedido agregado',no.length?9000:4200);
   };
+  for(const b of raiz.querySelectorAll('[data-junta]'))b.onclick=()=>{
+    const c=S.cargas.find(x=>x.id===b.dataset.junta);if(!c)return;if(c.full&&!e.full)aFull(true);
+    for(const k of structuredClone(c.cajas)){const d=(k.n&&e.cajas.find(x=>x.n===k.n))||arCaja();for(const y of k.clientes)for(const l of y.lineas)unirLinea(d,y.c,l);}
+    e.junta=[...(e.junta||[]),c.id];if(!e.de&&c.dia===e.dia&&c.num<e.num){e.num=c.num;}
+    pintar();toast('Ya están juntas. Al guardar queda solo la Carga '+e.num+'.',7000);
+  };
   $id('arNo').onclick=async()=>{if(e.cajas.some(k=>k.clientes.length)&&!await uiConfirm(e.de?'¿Salir sin guardar los cambios?':'¿Descartar esta carga?','Sí, salir','Seguir armando'))return;CG.edit=null;pintar();window.scrollTo(0,0);};
-  $id('arSi').onclick=async ev=>{
+  const guardar=async(ev,luego)=>{
     const b=ev.currentTarget,num=Math.round(Number($id('arNum').value)),dia=$id('arDia').value,id=dia+'-'+num,cajas=e.cajas.filter(k=>k.clientes.length);
     if(!(num>0)){toast('Escribe el número de la carga.');return;}if(!/^\d{4}-\d\d-\d\d$/.test(dia)){toast('Elige el día de la carga.');return;}
     if(!cajas.length){toast('Agrega al menos una tarima.');return;}
     b.disabled=true;
     try{
       await guardarCargas(l=>{
-        if(id!==e.de&&l.some(c=>c.id===id))throw Error('Ya existe la Carga '+num+' de ese día. Cambia el número o edita esa.');
+        l=l.filter(c=>!(e.junta||[]).includes(c.id));if(id!==e.de&&l.some(c=>c.id===id))throw Error('Ya existe la Carga '+num+' de ese día. Cambia el número o edita esa.');
         const v=l.find(c=>c.id===e.de),n={id,dia,num,full:e.full,estado:'programada',cajas,desde:v?.desde||horaMx(),by:'u:'+S.uid,at:new Date().toISOString()};
-        if(v?.manual)n.manual=true;if(v?.sal?.length)n.sal=moverSal(v,n);
+        if(luego)n.borrador=true;if(v?.manual)n.manual=true;if(v?.sal?.length)n.sal=moverSal(v,n);
         return [...l.filter(c=>c.id!==e.de),n];
       });
       logEvent('carga',(e.de?'Editó':'Programó')+' la Carga '+num+(e.full?' Full':'')+' del '+fmtDate(dia));
-      CG.edit=null;CG.caja[id]=cajas[0].n;CG.abierta.clear();CG.todos.clear();pintar();window.scrollTo(0,0);toast(e.de?'Cambios guardados':'Listo. Post empaque ya la ve en Cargas.');
+      CG.edit=null;CG.caja[id]=cajas[0].n;CG.abierta.clear();CG.todos.clear();pintar();window.scrollTo(0,0);toast(luego?'Guardada. Post empaque la verá cuando la mandes.':e.de&&!e.borrador?'Cambios guardados':'Listo. Post empaque ya la ve en Cargas.');
     }catch(err){toast(friendly(err),7000);b.disabled=false;}
   };
+  $id('arSi').onclick=ev=>guardar(ev,false);if($id('arLuego'))$id('arLuego').onclick=ev=>guardar(ev,true);
   refresca();
 }
 function moverSal(v,n){ // al editar, lo que ya salió sigue pegado a su producto
-  const id=(k,y,l)=>[k.n,norm(y.c),norm(l.nom),norm(l.marca||''),norm(l.cult),l.ids?1:''].join('|'),de=new Map(),a=new Map();
+  const id=(k,y,l)=>[k.n,norm(y.c),norm(l.nom),norm(l.marca||''),norm(l.cult)].join('|'),de=new Map(),a=new Map();
   for(const [c,m] of [[v,de],[n,a]])for(const k of c.cajas)k.clientes.forEach((y,i)=>y.lineas.forEach((l,h)=>m===de?m.set(k.n+'/'+i+'/'+h,id(k,y,l)):m.set(id(k,y,l),k.n+'/'+i+'/'+h)));
-  return v.sal.flatMap(x=>{const q=a.get(de.get(x.q)),l=n.cajas.flatMap(k=>k.clientes.flatMap((y,i)=>y.lineas.map((z,h)=>[k.n+'/'+i+'/'+h,z]))).find(z=>z[0]===q)?.[1];if(l?.ids&&!l.ids.includes(llaveSal(x)))return [];return q?[{...x,q}]:[];});
+  return v.sal.flatMap(x=>{const q=a.get(de.get(x.q)),l=n.cajas.flatMap(k=>k.clientes.flatMap((y,i)=>y.lineas.map((z,h)=>[k.n+'/'+i+'/'+h,z]))).find(z=>z[0]===q)?.[1];if(x.e&&!l?.ids?.includes(llaveSal(x)))return [];return q?[{...x,q}]:[];});
 }
 function vistaCargas(){
   if(CG.agregar&&S.admin)return vistaElegir();
   if(CG.edit&&S.admin)return vistaArmar();
-  const {res,todos}=surtir(),hoy=S.snap.asOf.slice(0,10),ed=S.admin?'<button class="button primary cg-nueva" id="cgNueva">Armar una carga</button>':'';
+  const {res,todos}=surtir(),hoy=S.snap.asOf.slice(0,10),sigue=(S.cargas||[]).filter(c=>cgLibre(c)&&(c.borrador||c.cajas.reduce((n,k)=>n+espacios(k),0)<ESPACIOS*(c.full?2:1))).sort((a,b)=>!!b.borrador-!!a.borrador||cgOrden(a,b)).slice(0,3),ed=S.admin?(CG.edit?'':sigue.map((c,i)=>`<button class="button ${i?'':'primary '}cg-nueva cg-sig" data-sigue="${esc(c.id)}">Seguir armando la Carga ${c.num}<small>${esc([cgQuien(c),cgEspacios(c)].filter(Boolean).join(' · '))}</small></button>`).join(''))+`<button class="button ${sigue.length?'':'primary '}cg-nueva" id="cgNueva">${sigue.length?'Empezar otra carga':'Armar una carga'}</button>`:'';
   const lista=[...(S.cargas||[])].sort((a,b)=>(a.estado==='embarcada')-(b.estado==='embarcada')||(a.estado==='embarcada'?cgOrden(b,a):cgOrden(a,b)));
   const tarjeta=c=>{
     const kn=c.cajas.some(k=>k.n===CG.caja[c.id])?CG.caja[c.id]:c.cajas[0].n,k=c.cajas.find(x=>x.n===kn),emb=c.estado==='embarcada',vieja=!emb&&c.dia<diaMenos(hoy,1);
-    return `<section class="panel cg" data-cg="${esc(c.id)}"><div class="panelhead"><h2>Carga ${c.num}${c.full?' · Full':''}</h2><span class="muted">${esc(fmtDate(c.dia))} · ${emb?'Embarcada':(c.sal||[]).length?'Saliendo':'Programada'}</span></div>${cgFolios(c)?`<p class="cg-fol">${esc(cgFolios(c))}</p>`:''}${vieja?'<p class="cg-nota">Es de un día anterior y ya no aparta tarimas. Si ya salió, márcala como embarcada.</p>':''}${c.cajas.length>1?`<div class="cg-cj">${c.cajas.map(x=>`<button type="button" data-cj="${x.n}" aria-pressed="${x.n===kn}">${esc(cgCaja(c,x))}<small>${cnt(espacios(x))} espacios</small></button>`).join('')}</div>`:''}<div class="cg-ls">${k.clientes.map((y,i)=>`${y.c?`<h3>${esc(y.c)}</h3>`:''}${y.lineas.map((l,h)=>{
+    return `<section class="panel cg" data-cg="${esc(c.id)}"><div class="panelhead"><h2>Carga ${c.num}${c.full?' · Full':''}</h2><span class="muted">${esc(fmtDate(c.dia))} · ${emb?'Embarcada':(c.sal||[]).length?'Saliendo':c.borrador?'En armado':'Programada'}</span></div>${cgFolios(c)?`<p class="cg-fol">${esc(cgFolios(c))}</p>`:''}${vieja?'<p class="cg-nota">Es de un día anterior y ya no aparta tarimas. Si ya salió, márcala como embarcada.</p>':''}${c.cajas.length>1?`<div class="cg-cj">${c.cajas.map(x=>`<button type="button" data-cj="${x.n}" aria-pressed="${x.n===kn}">${esc(cgCaja(c,x))}<small>${cnt(espacios(x))} espacios</small></button>`).join('')}</div>`:''}<div class="cg-ls">${k.clientes.map((y,i)=>`${y.c?`<h3>${esc(y.c)}</h3>`:''}${y.lineas.map((l,h)=>{
       const q=cgLlave(c,k,i,h),x=res.get(q),[cl,tx]=cgEstado(x,l),ab=CG.abierta.has(q),tod=CG.todos.has(q),ops=[...(tod?x.delCultivo:x.lista)];for(const s of x.sel)if(!ops.some(g=>g.k===s)){const g=todos.find(z=>z.k===s),p=s.split('|');ops.push(g||{k:s,pres:p[1],marca:p[2],n:0,cajas:0});}
-      return `<div class="cg-ln"><button type="button" data-ln="${esc(q)}" aria-expanded="${ab}"><span><b>${esc(l.nom)}</b><small>${esc(l.marca||l.cult)}</small>${l.ids?`<small>Tarimas ${esc(l.ids.map(idDe).join(', '))}</small>`:''}</span><span>${esc(cgCant(l))}<small class="${cl}">${esc(tx)}</small></span></button>${ab&&l.ids?`<div class="cg-op">${l.ids.map(z=>{const r=S.snap.rows.find(y=>key(y)===z);return `<p><b>${esc(idDe(z))}</b> · ${(c.sal||[]).some(y=>llaveSal(y)===z)?'Ya salió · folio '+esc(c.sal.find(y=>llaveSal(y)===z).f):noExiste(z)?'Marcada como no existe':r?esc(r.empresa)+' · '+dias(assessment(r,S.snap.asOf).age)+' · '+cnt(r.cajas)+' cajas':'Ya no está en piso'}</p>`;}).join('')}</div>`:ab?`<div class="cg-op">${x.sigla?`<p>No encontré la marca "${esc(x.sigla)}" en piso.${S.admin&&ops.length?' Marca lo que sí cuenta.':''}</p>`:''}${ops.map(g=>`<label><input type="checkbox" data-g="${esc(g.k)}" ${x.sel.includes(g.k)?'checked':''} ${S.admin&&!emb?'':'disabled'}><span>${esc(g.pres)}<small>${esc(g.marca||'Sin marca')}</small></span><b>${cnt(g.n)}<small>${cnt(g.cajas)} ${g.cajas===1?'caja':'cajas'}</small></b></label>`).join('')||'<p>No hay tarimas de ese producto en piso.</p>'}${tod||emb||!S.admin?'':`<button type="button" class="cg-mas" data-mas="${esc(q)}">Ver todo lo que hay${l.cult?' de '+esc(l.cult):''}</button>`}</div>`:''}</div>`;}).join('')}`).join('')}<p class="cg-tot">Total <b>${cgPlural(espacios(k),'espacio')}</b></p></div><div class="cg-bt"><button class="button primary" data-copia="${kn}">Copiar mensaje${k.n?' de Caja '+k.n:''}</button>${S.admin?`${emb?'':'<button class="button" data-edita>Editar</button>'}<button class="button" data-estado="${emb?'programada':'embarcada'}">${emb?'Regresar a programada':'Marcar embarcada'}</button><button class="button" data-quita>Quitar</button>`:''}</div></section>`;};
+      return `<div class="cg-ln"><button type="button" data-ln="${esc(q)}" aria-expanded="${ab}"><span><b>${esc(l.nom)}</b><small>${esc(l.marca||l.cult)}</small>${l.ids?`<small>${esc(idsTexto(l))}</small>`:''}</span><span>${esc(cgCant(l))}<small class="${cl}">${esc(tx)}</small></span></button>${ab&&l.ids?`<div class="cg-op">${l.ids.map(z=>{const r=S.snap.rows.find(y=>key(y)===z);return `<p><b>${esc(idDe(z))}</b> · ${(c.sal||[]).some(y=>llaveSal(y)===z)?'Ya salió · folio '+esc(c.sal.find(y=>llaveSal(y)===z).f):noExiste(z)?'Marcada como no existe':r?esc(r.empresa)+' · '+dias(assessment(r,S.snap.asOf).age)+' · '+cnt(r.cajas)+' cajas':'Ya no está en piso'}</p>`;}).join('')}</div>`:''}${ab&&!x.exactas?`<div class="cg-op">${x.sigla?`<p>No encontré la marca "${esc(x.sigla)}" en piso.${S.admin&&ops.length?' Marca lo que sí cuenta.':''}</p>`:''}${ops.map(g=>`<label><input type="checkbox" data-g="${esc(g.k)}" ${x.sel.includes(g.k)?'checked':''} ${S.admin&&!emb?'':'disabled'}><span>${esc(g.pres)}<small>${esc(g.marca||'Sin marca')}</small></span><b>${cnt(g.n)}<small>${cnt(g.cajas)} ${g.cajas===1?'caja':'cajas'}</small></b></label>`).join('')||'<p>No hay tarimas de ese producto en piso.</p>'}${tod||emb||!S.admin?'':`<button type="button" class="cg-mas" data-mas="${esc(q)}">Ver todo lo que hay${l.cult?' de '+esc(l.cult):''}</button>`}</div>`:''}</div>`;}).join('')}`).join('')}<p class="cg-tot">Total <b>${cgPlural(espacios(k),'espacio')}</b></p></div><div class="cg-bt"><button class="button primary" data-copia="${kn}">Copiar mensaje${k.n?' de Caja '+k.n:''}</button>${S.admin?`${emb?'':'<button class="button" data-edita>Editar</button>'}<button class="button" data-estado="${emb?'programada':'embarcada'}">${emb?'Regresar a programada':'Marcar embarcada'}</button><button class="button" data-quita>Quitar</button>`:''}</div></section>`;};
   return `${ed}${lista.map(tarjeta).join('')||`<section class="panel"><p class="empty">Todavía no hay cargas.${S.admin?' Toca Armar una carga.':''}</p></section>`}`;
 }
 async function guardarCargas(fn){
@@ -4341,6 +4371,7 @@ async function guardarCargas(fn){
 function ligarCargas(pintar){
   const raiz=$id('vOther'),q=s=>raiz.querySelector(s),falla=e=>toast(friendly(e));
   if(CG.agregar&&q('#elNo')){ligarElegir(pintar);return;}
+  for(const b of raiz.querySelectorAll('[data-sigue]'))b.onclick=()=>{CG.edit=editarCarga(S.cargas.find(c=>c.id===b.dataset.sigue));pintar();window.scrollTo(0,0);};
   if(q('#cgNueva'))q('#cgNueva').onclick=()=>{CG.edit=cargaNueva();pintar();window.scrollTo(0,0);};
   if(CG.edit&&q('#arLista')){ligarArmar(pintar);return;}
   for(const t of raiz.querySelectorAll('[data-cg]')){
