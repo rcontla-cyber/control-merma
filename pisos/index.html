@@ -2021,7 +2021,7 @@ async function fromQVW(buffer,asOf){
   const distinctUnits=()=>snap.rows.some(r=>r.unidad&&r.unidad!==r.empresa);
   function scopeParams(){const p=new URLSearchParams();for(const u of units)p.append('unidad',u);if(crop)p.set('cultivo',crop);return p;}
   const options=(items,first)=> (first?`<option value="">${e(first)}</option>`:'')+items.map(x=>`<option value="${e(x)}">${e(x)}</option>`).join('');
-  function annotate(){annotated=snap.rows.map(r=>({...r,...assessment(r,snap.asOf),match:norm([r.id,r.presentacion,r.cm,r.lote].join(' '))}));}
+  function annotate(){annotated=snap.rows.map(r=>({...r,...assessment(r,snap.asOf),match:norm([r.id,r.presentacion,r.cm,r.lote,/^\d{4}(10|84)$/.test(r.cm||'')?'cachado':''].join(' '))}));}
 
   const selectedLoads=new Set();
   let shippingRows=new Map(),shippingRevision='',shippingCut=null,shippingMessage='';
@@ -3482,9 +3482,13 @@ function logEvent(kind,text,ids){
 /* ---------- API compatible con el sitio original ---------- */
 function httpErr(status,msg){const e=Error(msg);e.status=status;return e;}
 function rowByKey(){const m=new Map();for(const r of S.snap.rows)m.set(key(r),r);return m;}
+/* Cachado: lo dice la etiqueta (los 2 últimos números del código maestro: 10 Cachado, 84 Cachado Bulk).
+   Una marca manual siempre manda sobre la etiqueta. */
+const etiquetaCachado=r=>/^\d{4}(10|84)$/.test(String(r.cm||''));
+const esCachado=(r,m)=>!!m?.cachado||(etiquetaCachado(r)&&!m?.sinCachado);
 function shippingState(doc){
   const marks=new Map((doc.marks||[]).map(m=>[m.k,m]));
-  const pallets=S.snap.rows.map(r=>{const k=key(r),m=marks.get(k)||{};return {id:k,folio:r.id,company:r.empresa,inCut:true,shipment:m.shipment||null,destination:m.destination||'',cachado:!!m.cachado,reason:m.reason||'',exited:false,sourceShipment:r.embarque||''};});
+  const pallets=S.snap.rows.map(r=>{const k=key(r),m=marks.get(k)||{};return {id:k,folio:r.id,company:r.empresa,inCut:true,shipment:m.shipment||null,destination:m.destination||'',cachado:esCachado(r,m),reason:m.cachado?m.reason||'':esCachado(r,m)?'Por etiqueta':'',exited:false,sourceShipment:r.embarque||''};});
   return {state:{pallets},revision:JSON.stringify([doc.rev||0,S.version||S.snap.auditKey||''])};
 }
 async function apiCuartosPut(body){
@@ -3511,10 +3515,10 @@ async function apiCuartosPut(body){
       text='Embarque retirado · '+ids.length+(ids.length===1?' tarima':' tarimas');
     }else{
       const reason=String(body.reason||'').trim().slice(0,180);
-      for(const k of ids){const r=rows.get(k),m=marks.get(k)||{k,folio:r.id,empresa:r.empresa};m.cachado=!!body.marked;m.reason=body.marked?reason:'';m.at=at;m.by=by;marks.set(k,m);}
+      for(const k of ids){const r=rows.get(k),m=marks.get(k)||{k,folio:r.id,empresa:r.empresa};m.cachado=!!body.marked;if(body.marked||!etiquetaCachado(r))delete m.sinCachado;else m.sinCachado=true;m.reason=body.marked?reason:'';m.at=at;m.by=by;marks.set(k,m);}
       text=(body.marked?'Cachado marcado':'Cachado retirado')+' · '+ids.length+(ids.length===1?' tarima':' tarimas')+(body.marked&&body.reason?' · '+String(body.reason).slice(0,180):'');
     }
-    const kept=[...marks.values()].filter(m=>rows.has(m.k)&&(m.shipment||m.cachado));
+    const kept=[...marks.values()].filter(m=>rows.has(m.k)&&(m.shipment||m.cachado||m.sinCachado));
     const next={rev:(doc.rev||0)+1,cut:S.version,marks:kept};
     await ref.set(next);S.estado=next;
     logEvent(action,text,ids);
@@ -3730,7 +3734,7 @@ function capacityFor(units){
   if(Number(c.capacidad)>0)return Number(c.capacidad);
   const all=Object.values(per).map(Number).filter(n=>n>0);return all.length?all.reduce((a,b)=>a+b,0):0;
 }
-function shipCount(rows){const m=new Map((S.estado.marks||[]).map(x=>[x.k,x]));let s=0,c=0;for(const r of rows){const x=m.get(key(r));if(x?.shipment||r.embarque)s++;if(x?.cachado)c++;}return {s,c};}
+function shipCount(rows){const m=new Map((S.estado.marks||[]).map(x=>[x.k,x]));let s=0,c=0;for(const r of rows){const x=m.get(key(r));if(x?.shipment||r.embarque)s++;if(esCachado(r,x))c++;}return {s,c};}
 function cutStamp(){try{const [d,t]=S.snap.asOf.split('T');const [y,m,dd]=d.split('-').map(Number);const [h,mi]=t.split(':').map(Number);return 'Corte '+new Date(y,m-1,dd,h,mi).toLocaleString('es-MX',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});}catch{return 'Corte '+S.snap.asOf;}}
 const ICON={
   cal:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>',
@@ -3925,7 +3929,7 @@ function palletCard(r,pallet,empresa,k){
   }
   const a=assessment(r,S.snap.asOf),m=(S.estado.marks||[]).find(x=>x.k===k)||{};
   const reads=S.recs.flatMap(rec=>(rec.audit?.entries||[]).filter(x=>x.id===r.id&&rec.empresa===r.empresa).map(x=>fmtWhen(x.at)));
-  return `<section class="panel op-card"><h2>Pallet ${esc(r.id)} <span class="badge ${a.state}"><i class="swatch"></i>${a.age} ${a.age===1?'día':'días'}</span></h2><dl class="facts"><dt>Razón social</dt><dd>${esc(r.empresa)}</dd><dt>Cultivo</dt><dd>${esc(r.cultivo)}</dd><dt>Presentación</dt><dd>${esc(r.presentacion)}</dd><dt>Empaque</dt><dd>${esc(fmtDate(r.fecha))}</dd><dt>Bultos</dt><dd>${esc(cnt(r.cajas))}</dd><dt>Cachado</dt><dd>${m.cachado?'Sí'+(m.reason?' · '+esc(m.reason):''):'No'}</dd><dt>Embarque</dt><dd>${m.shipment?esc(fmtWhen(m.shipment))+' · '+esc(m.destination):r.embarque?esc(fmtDate(r.embarque))+' · desde el corte':'Sin programar'}</dd><dt>Localizado en recorrido</dt><dd>${reads.length?esc(reads.join(', ')):'Sin lectura en el corte actual'}</dd></dl></section>`;
+  return `<section class="panel op-card"><h2>Pallet ${esc(r.id)} <span class="badge ${a.state}"><i class="swatch"></i>${a.age} ${a.age===1?'día':'días'}</span></h2><dl class="facts"><dt>Razón social</dt><dd>${esc(r.empresa)}</dd><dt>Cultivo</dt><dd>${esc(r.cultivo)}</dd><dt>Presentación</dt><dd>${esc(r.presentacion)}</dd><dt>Empaque</dt><dd>${esc(fmtDate(r.fecha))}</dd><dt>Bultos</dt><dd>${esc(cnt(r.cajas))}</dd><dt>Cachado</dt><dd>${esCachado(r,m)?'Sí'+(m.cachado?(m.reason?' · '+esc(m.reason):''):' · por etiqueta'):'No'}</dd><dt>Embarque</dt><dd>${m.shipment?esc(fmtWhen(m.shipment))+' · '+esc(m.destination):r.embarque?esc(fmtDate(r.embarque))+' · desde el corte':'Sin programar'}</dd><dt>Localizado en recorrido</dt><dd>${reads.length?esc(reads.join(', ')):'Sin lectura en el corte actual'}</dd></dl></section>`;
 }
 
 /* ---------- suscripciones ---------- */
