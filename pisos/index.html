@@ -1255,6 +1255,10 @@ body{background:var(--paper,#f2f5ec)}
 .gate-x{border:0;background:transparent;min-width:44px;min-height:44px;border-radius:8px;font-size:18px;color:#4f5f57}
 .gate-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .gate-stack{display:grid;gap:8px}
+.pin-card{justify-items:center;text-align:center}.pin-card .gate-logo{justify-self:center}.pin-card label,.pin-card .gate-head,.pin-card .gate-note{width:100%;text-align:left}
+.pin-dots{outline:0;display:flex;gap:14px;margin:6px 0}.pin-dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid #9fb0a6}.pin-dots i.on{background:var(--g-base);border-color:var(--g-base)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,68px);gap:12px 20px}.pin-pad button{width:68px;height:68px;border-radius:50%;border:1px solid #d6dfd9;background:#f4f7f4;color:#1f2d27;font-size:25px;font-weight:600;touch-action:manipulation}.pin-pad button:active{background:var(--g-accent)}.pin-pad .pin-txt{border-color:transparent;background:none;font-size:15px}
+.pin-links{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
 .gate-modes{border:0;padding:0;margin:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .gate-modes legend{font-weight:600;font-size:14px;margin-bottom:6px;color:#33443b}
 .gate-card .gate-radio{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #c9d3cc;border-radius:10px;cursor:pointer;font-weight:400}
@@ -3040,10 +3044,11 @@ function dialog(id,html,{blocking=false}={}){
 }
 const modeLine=()=>C.modo==='api'?'Versión de pruebas':'Modo local: los datos se guardan solo en este navegador';
 
+if(C.modo==='api'&&session?.perfil?.nombre)writeJSON('viva.pisos.nombre',session.perfil.nombre);
 let resolveReady;const ready=new Promise(r=>{resolveReady=r;});
 function finish(r){
   session={token:r.token,expira:r.expira||null,perfil:r.perfil,modo:C.modo};
-  writeJSON(SES_KEY,session);
+  writeJSON(SES_KEY,session);if(C.modo==='api')writeJSON(NOM_KEY,session.perfil.nombre);
   document.getElementById('gateLogin')?.close();
   document.getElementById('gateSetup')?.close();
   resolveReady();
@@ -3053,14 +3058,60 @@ function expired(){
   if(document.getElementById('gateLogin')?.open)return;
   showLogin('Tu sesión expiró. Entra de nuevo para seguir; no perderás lo que estás viendo.');
 }
-function showLogin(note){
-  const d=dialog('gateLogin',`<form class="gate-card" id="gateLoginForm">${brand()}<h1>Pisos en frío</h1><p class="gate-sub">Entra con tu perfil de acceso</p>${note?`<p class="gate-note">${esc(note)}</p>`:''}<label>Usuario<input name="usuario" autocomplete="username" required maxlength="80"></label><label>Clave<input name="clave" type="password" autocomplete="current-password" required maxlength="120"></label><p class="gate-msg" role="status"></p><button class="gate-primary">Entrar</button><p class="gate-mode">${modeLine()}</p>${C.fijo?'':'<button type="button" class="gate-link" id="gateConnBtn">Conexión con API</button>'}</form>`,{blocking:true});
-  d.querySelector('input').focus();
+const NOM_KEY='viva.pisos.nombre',recordado=()=>{const n=readJSON(NOM_KEY);return typeof n==='string'?n:'';};
+/* teclado de PIN: dibuja puntos y botones; llama a listo(pin) al completar 6 */
+const TECLAS='<div class="pin-dots" tabindex="-1" role="status" aria-label="0 de 6 números">'+'<i></i>'.repeat(6)+'</div><div class="pin-pad" role="group" aria-label="Teclado numérico">'+[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('')+'<button type="button" class="pin-txt" data-n="x">Borrar</button><button type="button" data-n="0">0</button><button type="button" class="pin-txt" data-n="b" aria-label="Borrar último número">⌫</button></div>';
+function teclado(d,listo){
+  let v='',ocupado=false;const dots=d.querySelector('.pin-dots');
+  const ver=()=>{[...dots.children].forEach((x,i)=>x.classList.toggle('on',i<v.length));dots.setAttribute('aria-label',v.length+' de 6 números');};
+  const poner=async k=>{
+    if(ocupado)return;
+    if(k==='x')v='';else if(k==='b')v=v.slice(0,-1);else if(v.length<6)v+=k;
+    ver();if(v.length<6)return;
+    ocupado=true;try{await listo(v);}finally{v='';ocupado=false;if(dots.isConnected)ver();}
+  };
+  d.querySelector('.pin-pad').onclick=ev=>{const b=ev.target.closest('[data-n]');if(b)poner(b.dataset.n);};
+  d.onkeydown=ev=>{if(ev.target.matches('input')||ev.ctrlKey||ev.metaKey)return;if(/^[0-9]$/.test(ev.key)){ev.preventDefault();poner(ev.key);}else if(ev.key==='Backspace'){ev.preventDefault();poner('b');}};
+}
+function showPin(note,otro){
+  const nombre=otro?'':recordado();
+  const d=dialog('gateLogin',`<form class="gate-card pin-card">${brand()}<h1>${nombre?'Hola, '+esc(nombre):'Pisos en frío'}</h1><p class="gate-sub">${nombre?'Escribe tu PIN':'Escribe tu usuario y tu PIN'}</p>${note?`<p class="gate-note">${esc(note)}</p>`:''}${nombre?'':'<label>Usuario<input name="usuario" autocomplete="username" maxlength="80"></label>'}${TECLAS}<p class="gate-msg" role="status"></p><div class="pin-links">${nombre?'<button type="button" class="gate-link" data-otro>No soy yo</button>':''}<button type="button" class="gate-link" data-clave>Entrar con contraseña</button></div><p class="gate-mode">${modeLine()}</p></form>`,{blocking:true});
+  const msg=d.querySelector('.gate-msg'),u=d.querySelector('[name=usuario]');
+  d.querySelector('form').onsubmit=ev=>{ev.preventDefault();u?.blur();};
+  (u||d.querySelector('.pin-dots')).focus();
+  if(nombre)d.querySelector('[data-otro]').onclick=()=>showPin('',true);
+  d.querySelector('[data-clave]').onclick=()=>showLogin('',true);
+  teclado(d,async pin=>{
+    const quien=nombre||u.value.trim();if(!quien){msg.textContent='Primero escribe tu usuario.';u.focus();return;}
+    msg.textContent='Verificando…';
+    try{finish(await auth.login(quien,pin));}
+    catch(err){msg.textContent=err.code==='http_401'?'PIN incorrecto. Si todavía no tienes PIN, entra con contraseña.':err.message;}
+  });
+}
+function crearPin(primera){
+  let uno='';
+  const pintar=nota=>{
+    const d=dialog('gatePin',`<div class="gate-card pin-card"><div class="gate-head"><h2>${uno?'Repite tu PIN':'Crea tu PIN'}</h2><button type="button" class="gate-x" data-close aria-label="Cerrar">✕</button></div><p class="gate-sub">${uno?'Escríbelo otra vez para confirmar.':'6 números. Reemplaza a tu contraseña: desde ahora entrarás con él.'}</p>${TECLAS}<p class="gate-msg" role="status">${esc(nota||'')}</p>${primera&&!uno?'<button type="button" class="gate-link" data-close>Ahora no</button>':''}</div>`);
+    d.querySelector('.pin-dots').focus();
+    teclado(d,async pin=>{
+      if(!uno){uno=pin;pintar();return;}
+      if(uno!==pin){uno='';pintar('No coinciden. Empieza de nuevo.');return;}
+      d.querySelector('.gate-msg').textContent='Guardando…';
+      try{await http('POST','/mi-pin',{pin},{raw:true});d.querySelector('.gate-card').innerHTML='<h2>PIN guardado</h2><p class="gate-sub">La próxima vez entra solo con tu PIN.</p><button type="button" class="gate-primary" data-close>Listo</button>';for(const x of d.querySelectorAll('[data-close]'))x.onclick=()=>d.close();}
+      catch(err){uno='';pintar(err.message);}
+    });
+  };
+  pintar();
+}
+function showLogin(note,conClave){
+  if(C.modo==='api'&&!conClave)return showPin(note);
+  const d=dialog('gateLogin',`<form class="gate-card" id="gateLoginForm">${brand()}<h1>Pisos en frío</h1><p class="gate-sub">Entra con tu usuario y contraseña</p>${note?`<p class="gate-note">${esc(note)}</p>`:''}<label>Usuario<input name="usuario" autocomplete="username" required maxlength="80" value="${C.modo==='api'?esc(recordado()):''}"></label><label>Clave<input name="clave" type="password" autocomplete="current-password" required maxlength="120"></label><p class="gate-msg" role="status"></p><button class="gate-primary">Entrar</button>${C.modo==='api'?'<button type="button" class="gate-link" data-pin>Entrar con PIN</button>':''}<p class="gate-mode">${modeLine()}</p>${C.fijo?'':'<button type="button" class="gate-link" id="gateConnBtn">Conexión con API</button>'}</form>`,{blocking:true});
+  d.onkeydown=null;d.querySelector('input').focus();const pinBtn=d.querySelector('[data-pin]');if(pinBtn)pinBtn.onclick=()=>showPin();
   if(C.modo==='local')auth.list().then(l=>{if(l.length)d.querySelector('.gate-mode').textContent='Usuarios en este navegador: '+l.map(x=>x.nombre).join(', ');}).catch(()=>{});
   const btn=d.querySelector('#gateConnBtn');if(btn)btn.onclick=()=>openConnection();
   d.querySelector('form').onsubmit=async ev=>{
     ev.preventDefault();const f=ev.target,msg=f.querySelector('.gate-msg'),b=f.querySelector('.gate-primary');b.disabled=true;msg.textContent='Verificando…';
-    try{finish(await auth.login(f.usuario.value,f.clave.value));}
+    try{finish(await auth.login(f.usuario.value,f.clave.value));if(C.modo==='api'&&!/^\d{6}$/.test(f.clave.value))crearPin(true);}
     catch(err){msg.textContent=err.code==='http_401'||err.code==='http_403'?'Usuario o clave incorrectos.':err.message;b.disabled=false;}
   };
 }
@@ -3106,7 +3157,7 @@ async function openProfiles(){
     const list=(await refreshNames()).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
     const sinAdmin=!list.some(x=>x.rol==='admin'),p=editing||{nombre:'',rol:sinAdmin?'admin':'consulta',cultivo:''};
     d.innerHTML=`<div class="gate-card gate-wide"><div class="gate-head"><h2>Acceso por perfiles</h2><button type="button" class="gate-x" data-close aria-label="Cerrar">✕</button></div>${C.modo==='local'&&sinAdmin?'<p class="gate-note">El tablero abre sin pedir usuario. Cuando agregues un usuario de Coordinación, lo pedirá la próxima vez que lo abras.</p>':''}<div class="gate-roles">${Object.entries({admin:'Sube cortes, programa embarques, revisa lecturas y administra perfiles.',postempaque:'Escanea recorridos y marca cachado.',supervisor:'Consulta solo su cultivo.',consulta:'Consulta todo, sin cambios.'}).map(([k,t])=>`<div><b>${ROLES[k]}</b><small>${t}</small></div>`).join('')}</div><table class="gate-table"><thead><tr><th>Usuario</th><th>Perfil</th><th>Cultivo</th><th><span class="gate-sr">Acciones</span></th></tr></thead><tbody>${list.map((x,i)=>`<tr><td>${esc(x.nombre)}${x.id===session.perfil.id?' <small>(tú)</small>':''}</td><td>${esc(ROLES[x.rol]||x.rol)}</td><td>${esc(x.cultivo||'—')}</td><td class="gate-rowbtn"><button class="gate-secondary" data-edit="${i}">Editar</button>${x.id===session.perfil.id?'':`<button class="gate-secondary gate-danger" data-del="${i}">Quitar</button>`}</td></tr>`).join('')||'<tr><td colspan="4">Sin perfiles.</td></tr>'}</tbody></table>
-    <form class="gate-form" id="gateProfileForm"><h3>${editing?'Editar '+esc(editing.nombre):'Nuevo perfil'}</h3><div class="gate-grid"><label>Usuario<input name="nombre" required maxlength="80" value="${esc(p.nombre)}"></label><label>Perfil<select name="rol">${Object.entries(ROLES).map(([k,l])=>`<option value="${k}" ${p.rol===k?'selected':''}>${l}</option>`).join('')}</select></label><label>Cultivo (supervisor)<select name="cultivo"><option value="">—</option>${[...new Set([...crops,p.cultivo].filter(Boolean))].map(c=>`<option ${c===p.cultivo?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label>${editing?'Nueva clave (opcional)':'Clave'}<input name="clave" type="password" ${editing?'':'required'} minlength="6" maxlength="120" autocomplete="new-password"></label></div><p class="gate-msg" role="status" ${note&&/^Perfil/.test(note)?'data-ok':''}>${esc(note||'')}</p><div class="gate-actions">${editing?'<button type="button" class="gate-secondary" id="gateCancelEdit">Cancelar edición</button>':''}<button class="gate-primary">${editing?'Guardar cambios':'Agregar perfil'}</button></div></form></div>`;
+    <form class="gate-form" id="gateProfileForm"><h3>${editing?'Editar '+esc(editing.nombre):'Nuevo perfil'}</h3><div class="gate-grid"><label>Usuario<input name="nombre" required maxlength="80" value="${esc(p.nombre)}"></label><label>Perfil<select name="rol">${Object.entries(ROLES).map(([k,l])=>`<option value="${k}" ${p.rol===k?'selected':''}>${l}</option>`).join('')}</select></label><label>Cultivo (supervisor)<select name="cultivo"><option value="">—</option>${[...new Set([...crops,p.cultivo].filter(Boolean))].map(c=>`<option ${c===p.cultivo?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label>${editing?'Nuevo PIN o clave (opcional)':'PIN de 6 números o clave'}<input name="clave" type="password" ${editing?'':'required'} minlength="6" maxlength="120" autocomplete="new-password"></label></div><p class="gate-msg" role="status" ${note&&/^Perfil/.test(note)?'data-ok':''}>${esc(note||'')}</p><div class="gate-actions">${editing?'<button type="button" class="gate-secondary" id="gateCancelEdit">Cancelar edición</button>':''}<button class="gate-primary">${editing?'Guardar cambios':'Agregar perfil'}</button></div></form></div>`;
     for(const x of d.querySelectorAll('[data-close]'))x.onclick=()=>d.close();
     const f=d.querySelector('#gateProfileForm'),sync=()=>{f.cultivo.disabled=f.rol.value!=='supervisor';};f.rol.onchange=sync;sync();
     for(const b of d.querySelectorAll('[data-edit]'))b.onclick=()=>{editing=list[Number(b.dataset.edit)];paint();};
@@ -3126,7 +3177,8 @@ async function openProfiles(){
 function openAccount(){
   const p=session?.perfil;if(!p)return;
   const admin=p.rol==='admin';
-  const d=dialog('gateAccount',`<div class="gate-card"><div class="gate-head"><h2>${esc(p.nombre||'Sin usuario')}</h2><button type="button" class="gate-x" data-close aria-label="Cerrar">✕</button></div><p class="gate-sub">${esc(ROLES[p.rol]||p.rol)}${p.cultivo?' · '+esc(p.cultivo):''}</p><p class="gate-mode">${modeLine()}</p><div class="gate-stack">${admin?'<button class="gate-secondary" id="gaProfiles">'+(libre?'Crear usuario':'Acceso por perfiles')+'</button>':''}${admin&&!C.fijo?'<button class="gate-secondary" id="gaConn">Conexión con API</button>':''}${libre?'':'<button class="gate-primary" id="gaOut">Cerrar sesión</button>'}</div></div>`);
+  const d=dialog('gateAccount',`<div class="gate-card"><div class="gate-head"><h2>${esc(p.nombre||'Sin usuario')}</h2><button type="button" class="gate-x" data-close aria-label="Cerrar">✕</button></div><p class="gate-sub">${esc(ROLES[p.rol]||p.rol)}${p.cultivo?' · '+esc(p.cultivo):''}</p><p class="gate-mode">${modeLine()}</p><div class="gate-stack">${C.modo==='api'?'<button class="gate-secondary" id="gaPin">Crear o cambiar mi PIN</button>':''}${admin?'<button class="gate-secondary" id="gaProfiles">'+(libre?'Crear usuario':'Acceso por perfiles')+'</button>':''}${admin&&!C.fijo?'<button class="gate-secondary" id="gaConn">Conexión con API</button>':''}${libre?'':'<button class="gate-primary" id="gaOut">Cerrar sesión</button>'}</div></div>`);
+  const pn=d.querySelector('#gaPin');if(pn)pn.onclick=()=>{d.close();crearPin();};
   const pb=d.querySelector('#gaProfiles');if(pb)pb.onclick=()=>{d.close();openProfiles();};
   const cb=d.querySelector('#gaConn');if(cb)cb.onclick=()=>{d.close();openConnection();};
   const out=d.querySelector('#gaOut');if(out)out.onclick=async()=>{await auth.logout();writeJSON(SES_KEY,null);location.reload();};
