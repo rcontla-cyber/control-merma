@@ -1530,6 +1530,13 @@ dialog{color:var(--ink);border-color:var(--line)}.ind p,.cut-stamp,.ind-section>
 .vp .op-row.cam{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.vp .op-row small.camQue{color:#8a4b12;font-weight:600}
 @media(max-width:600px){.vp .op-row.cam{grid-template-columns:1fr}}
 </style>
+<style>/* Marcas y kilos */
+.vc .kpi-kg{display:block;font-size:13px;font-weight:500;letter-spacing:0;color:#52655c;white-space:nowrap}
+.vc .marcas{margin-top:12px}.vc .marcas .ind-section{flex-wrap:wrap;gap:4px 12px}.vc .marcas-ley i:first-child{margin-left:0!important}.vc .marcas-ley i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--g-base);margin:0 5px 0 8px}.vc .marcas i.v{background:#d9705f}
+.vc .marcas-l a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:11px 0;border-top:1px solid #e3e9e1;color:inherit;text-decoration:none}.vc .marcas-l a:hover span{text-decoration:underline}
+.vc .marcas-l em{grid-column:1/-1;display:flex;height:8px;border-radius:4px;background:#e9eee8;overflow:hidden}.vc .marcas-l em i{display:block;height:100%;margin:0;border-radius:0;background:var(--g-base)}.vc .marcas-l em i.v{background:#d9705f}
+.vc #cqMarcas{min-height:44px;border:0;background:none;color:var(--g-base);font:inherit;font-weight:650;text-decoration:underline;padding:0;cursor:pointer}
+</style>
 </head><body>
 <div id="shellMsg"></div>
 <div class="vc" id="vCuartos" hidden><div id="cqBody"></div><div id="cqOverlay"></div></div>
@@ -1621,7 +1628,7 @@ function validateSnapshot(data) {
     const id=trim(r.id), fecha=day(r.fecha), cajas=Number(r.cajas);
     const posterior=fecha>data.asOf.slice(0,10);
     if(r.cajas==null||trim(r.cajas)===''||!Number.isFinite(cajas)||cajas<0)throw Error('Bultos inválidos para '+id+'.');
-    const dataRow={id,empresa:trim(r.empresa),unidad:trim(r.unidad),cultivo:trim(r.cultivo),presentacion:trim(r.presentacion),fecha,cajas,cm:trim(r.cm),cuarto:trim(r.cuarto),lote:trim(r.lote),secuencias:Number(r.secuencias??1),...observations(r),...(trim(r.creo)?{creo:trim(r.creo),creado:trim(r.creado)}:{}),...(posterior?{posterior:true}:{})};
+    const dataRow={id,empresa:trim(r.empresa),unidad:trim(r.unidad),cultivo:trim(r.cultivo),presentacion:trim(r.presentacion),fecha,cajas,cm:trim(r.cm),cuarto:trim(r.cuarto),lote:trim(r.lote),secuencias:Number(r.secuencias??1),...observations(r),...(trim(r.marca)?{marca:trim(r.marca)}:{}),...(Number(r.kilos)>0?{kilos:Number(r.kilos)}:{}),...(trim(r.creo)?{creo:trim(r.creo),creado:trim(r.creado)}:{}),...(posterior?{posterior:true}:{})};
     if(!Number.isSafeInteger(dataRow.secuencias)||dataRow.secuencias<1)throw Error('Número de secuencias inválido para '+id+'.');
     const k=key(dataRow);if(ids.has(k))throw Error('Pallet repetido en la misma empresa: '+id);ids.add(k);return dataRow;
   });
@@ -2015,16 +2022,16 @@ async function fromQVW(buffer,asOf){
   if(online&&location.pathname==='/'&&!location.hash){location.replace('/cuartos'+location.search);return;}
   const storeKey='vivaorganica-piso-v1-corte';
   if(admin&&!online){try{const saved=localStorage.getItem(storeKey);if(saved){const d=validateSnapshot(JSON.parse(saved));if(d.asOf>=snap.asOf)snap=d;}}catch{}}
-  let crop=initial.role==='supervisor'?'':(locationFilters.get('cultivo')||''),company='',units=[...new Set(locationFilters.getAll('unidad').filter(Boolean))],query='',state='all',page=0,view=[],annotated=[];
+  let crop=initial.role==='supervisor'?'':(locationFilters.get('cultivo')||''),company='',brand=locationFilters.get('marca')||'',units=[...new Set(locationFilters.getAll('unidad').filter(Boolean))],query='',state='all',page=0,view=[],annotated=[];
   const pageSize=25;
   const unique=(items)=>[...new Set(items)].sort((a,b)=>a.localeCompare(b,'es'));
   const crops=()=>unique(snap.rows.map(r=>r.cultivo).concat(initial.crop?[initial.crop]:[]));
   const unitOf=r=>r.unidad||r.empresa;
   const unitNames=()=>unique([...snap.rows.map(unitOf),...units]);
   const cropMatches=(r,c)=>!c||norm(r.cultivo)===norm(c)||(norm(r.cultivo)==='grape'&&norm(c)==='tomate grape');
-  const inScope=r=>cropMatches(r,crop)&&(!company||r.empresa===company)&&(!units.length||units.includes(unitOf(r)));
+  const inScope=r=>cropMatches(r,crop)&&(!brand||r.marca===brand)&&(!company||r.empresa===company)&&(!units.length||units.includes(unitOf(r)));
   const distinctUnits=()=>snap.rows.some(r=>r.unidad&&r.unidad!==r.empresa);
-  function scopeParams(){const p=new URLSearchParams();for(const u of units)p.append('unidad',u);if(crop)p.set('cultivo',crop);return p;}
+  function scopeParams(){const p=new URLSearchParams();for(const u of units)p.append('unidad',u);if(crop)p.set('cultivo',crop);if(brand)p.set('marca',brand);return p;}
   const options=(items,first)=> (first?`<option value="">${e(first)}</option>`:'')+items.map(x=>`<option value="${e(x)}">${e(x)}</option>`).join('');
   function annotate(){annotated=snap.rows.map(r=>({...r,...assessment(r,snap.asOf),match:norm([r.id,r.presentacion,r.cm,r.lote,/^\d{4}(10|84)$/.test(r.cm||'')?'cachado':''].join(' '))}));}
 
@@ -2117,7 +2124,7 @@ async function fromQVW(buffer,asOf){
   }
   window.addEventListener('popstate',()=>{
     if(scanBusy){rememberScreen(false);return;}
-    const p=new URLSearchParams(location.search);units=p.getAll('unidad');crop=initial.role==='supervisor'?'':p.get('cultivo')||'';setAgeToken(p.get('edad')||'all');setTab(routeTab()||(online?'list':'board'),false);
+    const p=new URLSearchParams(location.search);units=p.getAll('unidad');crop=initial.role==='supervisor'?'':p.get('cultivo')||'';brand=p.get('marca')||'';setAgeToken(p.get('edad')||'all');setTab(routeTab()||(online?'list':'board'),false);
   });
   const icon=k=>`<i aria-hidden="true" class="uiIcon icon-${k}"></i>`;
   async function refreshReviewCount(){
@@ -2163,7 +2170,7 @@ async function fromQVW(buffer,asOf){
     const ageValue=inList?(exact!==''?'day:'+exact:bucket||state):'all';
     let draftUnits=[...units],draftCrop=crop,draftCompany=company;
     const choices=unitNames();
-    open('Unidades y filtros',`<div class="filterSheet"><fieldset class="queryUnits"><legend>Unidades</legend><label><input type="checkbox" id="allUnits">Todas las unidades</label>${choices.map((u,i)=>`<label><input type="checkbox" data-unit-index="${i}">${e(u)}</label>`).join('')}</fieldset>${multi||initial.role==='consulta'?'<label class="field">Cultivo<select id="fCrop"></select></label>':''}${distinctUnits()?'<label class="field">Razón social<select id="fCompany"></select></label>':''}<label class="field">Antigüedad al corte<select id="fAge"></select></label><div class="sheetActions"><button id="resetFilters" class="button">Limpiar</button><button id="applyFilters" class="button primary">Aplicar filtros</button></div></div>`);
+    open('Unidades y filtros',`<div class="filterSheet"><fieldset class="queryUnits"><legend>Unidades</legend><label><input type="checkbox" id="allUnits">Todas las unidades</label>${choices.map((u,i)=>`<label><input type="checkbox" data-unit-index="${i}">${e(u)}</label>`).join('')}</fieldset>${multi||initial.role==='consulta'?'<label class="field">Cultivo<select id="fCrop"></select></label>':''}${distinctUnits()?'<label class="field">Razón social<select id="fCompany"></select></label>':''}${snap.rows.some(r=>r.marca)?'<label class="field">Marca<select id="fBrand"></select></label>':''}<label class="field">Antigüedad al corte<select id="fAge"></select></label><div class="sheetActions"><button id="resetFilters" class="button">Limpiar</button><button id="applyFilters" class="button primary">Aplicar filtros</button></div></div>`);
     function sync(age){
       $('allUnits').checked=!draftUnits.length;
       for(const c of modal.querySelectorAll('[data-unit-index]'))c.checked=draftUnits.includes(choices[Number(c.dataset.unitIndex)]);
@@ -2181,18 +2188,19 @@ async function fromQVW(buffer,asOf){
     for(const c of modal.querySelectorAll('[data-unit-index]'))c.onchange=()=>{const name=choices[Number(c.dataset.unitIndex)];draftUnits=c.checked?[...draftUnits,name]:draftUnits.filter(u=>u!==name);sync($('fAge').value);};
     if($('fCrop')){$('fCrop').innerHTML=options(unique([...crops(),...(crop?[crop]:[])]),'Todos');$('fCrop').value=crop;$('fCrop').onchange=()=>{draftCrop=$('fCrop').value;sync($('fAge').value);};}
     if($('fCompany'))$('fCompany').onchange=()=>{draftCompany=$('fCompany').value;sync($('fAge').value);};
+    if($('fBrand')){$('fBrand').innerHTML=options(unique([...snap.rows.map(r=>r.marca).filter(Boolean),...(brand?[brand]:[])]),'Todas');$('fBrand').value=brand;}
     sync(ageValue);
-    $('resetFilters').onclick=()=>{draftCrop='';draftCompany='';draftUnits=[];if($('fCrop'))$('fCrop').value='';sync('all');};
-    $('applyFilters').onclick=()=>{units=draftUnits;crop=draftCrop;company=draftCompany;page=0;setAgeToken($('fAge').value);modal.close();if(!inList&&(state!=='all'||exact!==''||bucket))setTab('list');else layout();};
+    $('resetFilters').onclick=()=>{if($('fBrand'))$('fBrand').value='';draftCrop='';draftCompany='';draftUnits=[];if($('fCrop'))$('fCrop').value='';sync('all');};
+    $('applyFilters').onclick=()=>{if($('fBrand'))brand=$('fBrand').value;units=draftUnits;crop=draftCrop;company=draftCompany;page=0;setAgeToken($('fAge').value);modal.close();if(!inList&&(state!=='all'||exact!==''||bucket))setTab('list');else layout();};
   }
   function updateFilterLabel(){
     const ageLabel=tab==='list'?(exact!==''?exact+' días':bucket?'7 días o más':state==='all'?'':labels[state]):'';
-    const active=[...units,multi?crop:'',company,ageLabel].filter(Boolean);
+    const active=[...units,multi?crop:'',company,brand?'Marca: '+brand:'',ageLabel].filter(Boolean);
     $('filterCount').hidden=!active.length;$('filterCount').textContent=active.length;
     $('scopeSummary').textContent=active.join(' · ');$('scopeSummary').hidden=!active.length;
     if(online){
       const params=scopeParams(),query=params.size?'?'+params:'';
-      const nav=app.querySelector('.suiteNav a[href^="/cuartos"]');if(nav)nav.href='/cuartos'+query;
+      const sinMarca=scopeParams();sinMarca.delete('marca');const nav=app.querySelector('.suiteNav a[href^="/cuartos"]');if(nav)nav.href='/cuartos'+(sinMarca.size?'?'+sinMarca:'');
       if($('historyLink')){$('historyLink').href='/pallets/operacion'+query+'#historial';$('loadsLink').href='/pallets/operacion'+query+'#embarques';}
     }
     rememberScreen(false);
@@ -2623,7 +2631,7 @@ async function fromQVW(buffer,asOf){
   }
 
   function showRow(r){
-    const fields=[['Razón social',r.empresa],...(r.unidad&&r.unidad!==r.empresa?[['Unidad',r.unidad]]:[]),['Cultivo',r.cultivo],['Presentación',r.presentacion],['Código maestro',r.cm||'Sin dato'],['Lote',r.lote||'Sin dato'],['Fecha de empaque',fmtDate(r.fecha)],['Antigüedad al corte',r.age+' días'],['Bultos',count(r.cajas)],['Secuencias',count(r.secuencias||1)],...(r.creo?[['Creó la tarima',r.creo+(r.creado?' · '+fmtDate(r.creado.slice(0,10))+' '+r.creado.slice(11,16):'')]]:[]),['Embarque programado',shipLabel(r).replace(/^Embarque · /,'')||'Sin fecha informada']];
+    const fields=[['Razón social',r.empresa],...(r.unidad&&r.unidad!==r.empresa?[['Unidad',r.unidad]]:[]),['Cultivo',r.cultivo],['Presentación',r.presentacion],['Código maestro',r.cm||'Sin dato'],['Lote',r.lote||'Sin dato'],['Fecha de empaque',fmtDate(r.fecha)],['Antigüedad al corte',r.age+' días'],...(r.marca?[['Marca',r.marca]]:[]),['Bultos',count(r.cajas)],...(r.kilos?[['Kilos',Number(r.kilos).toLocaleString('es-MX',{maximumFractionDigits:1})+' kg']]:[]),['Secuencias',count(r.secuencias||1)],...(r.creo?[['Creó la tarima',r.creo+(r.creado?' · '+fmtDate(r.creado.slice(0,10))+' '+r.creado.slice(11,16):'')]]:[]),['Embarque programado',shipLabel(r).replace(/^Embarque · /,'')||'Sin fecha informada']];
     open('Pallet '+r.id,`${badge(r.state)}<p>${count(r.age)} días desde el empaque</p><dl class="facts">${fields.map(([a,b])=>`<dt>${e(a)}</dt><dd>${e(b)}</dd>`).join('')}</dl>${online?`<a class="button roomJump" href="${e('/pallets/operacion'+(scopeParams().size?'?'+scopeParams():'')+'#'+new URLSearchParams({pallet:r.id,empresa:r.empresa}))}">Ver datos de piso</a>`:''}`);
   }
   function download(name,content,type){return window.uiSave(name,content,type);
@@ -3400,7 +3408,7 @@ const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=
 const LABELS={green:'0–1 días',yellow:'2–3 días',red:'4+ días'};
 const COLORS={green:'rgb(128, 189, 146)',yellow:'rgb(243, 204, 56)',red:'rgb(221, 129, 113)'};
 const EMPTY={asOf:'2000-01-01T00:00',rows:[],manifestados:[],auditKey:''};
-const F=['id','empresa','unidad','cultivo','presentacion','fecha','cajas','cm','cuarto','lote','secuencias','embarque','incidencia','confirmada','evidencia','creo','creado'];
+const F=['id','empresa','unidad','cultivo','presentacion','fecha','cajas','cm','cuarto','lote','secuencias','embarque','incidencia','confirmada','evidencia','creo','creado','marca','kilos'];
 const S={db:null,user:null,uid:null,role:'consulta',admin:false,meta:null,snap:EMPTY,version:'',estado:{rev:0,marks:[]},recs:[],config:{},names:{},holder:'h'+newId(),annotated:null,annotatedFor:null,ready:false};
 const unitOf=r=>r.unidad||r.empresa;
 const roleLabel=()=>{const l={admin:'Coordinación',postempaque:'Post empaque',consulta:'Consulta',supervisor:S.crop||'Supervisor'}[S.role];return S.name?S.name+' · '+l:l;};
@@ -3446,7 +3454,7 @@ function chunk(items,maxBytes=190000){
   if(cur.length)out.push(cur);return out;
 }
 const enc=r=>F.map(k=>r[k]===undefined?null:r[k]);
-const dec=a=>{const o={};F.forEach((k,i)=>{o[k]=a[i];});if(o.secuencias==null)o.secuencias=1;for(const k of ['unidad','cm','cuarto','lote','embarque','incidencia','evidencia','creo','creado'])if(o[k]==null)o[k]='';o.confirmada=!!o.confirmada;return o;};
+const dec=a=>{const o={};F.forEach((k,i)=>{o[k]=a[i];});if(o.secuencias==null)o.secuencias=1;for(const k of ['unidad','cm','cuarto','lote','embarque','incidencia','evidencia','creo','creado','marca'])if(o[k]==null)o[k]='';o.confirmada=!!o.confirmada;return o;};
 async function pool(items,n,fn){const out=new Array(items.length);let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;out[k]=await fn(items[k],k);}}));return out;}
 async function loadCut(){
   const m=await S.db.doc('corte/actual').get();
@@ -3776,13 +3784,19 @@ const ICON={
 function ring(segs,center,label){
   return `<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="49" class="base"></circle>${segs.map(s=>`<circle cx="60" cy="60" r="49" pathLength="100" stroke="${s.color}" stroke-dasharray="${s.len} ${100-s.len}" stroke-dashoffset="${-s.off}"></circle>`).join('')}</svg><div><b>${esc(center)}</b><span>${esc(label)}</span></div></div>`;
 }
+function marcasPanel(scope){
+  const g=new Map();for(const r of scope){if(!r.marca)continue;const o=g.get(r.marca)||{m:r.marca,all:0,red:0};o.all++;if(r.state==='red')o.red++;g.set(r.marca,o);}
+  const l=[...g.values()].sort((a,z)=>z.all-a.all||a.m.localeCompare(z.m,'es'));if(!l.length)return '';
+  const max=l[0].all,ver=CQ.marcas?l:l.slice(0,5);
+  return `<section class="ind-panel marcas"><div class="ind-section"><h2>Tarimas por marca</h2><span class="marcas-ley"><i></i>0–3 días <i class="v"></i>4 días o más</span></div><div class="marcas-l">${ver.map(o=>`<a href="${esc(palletsLink({marca:o.m}))}" aria-label="${esc(o.m)}, ${cnt(o.all)} tarimas, ${cnt(o.red)} con 4 días o más"><span>${esc(o.m)}</span><b>${cnt(o.all)}</b><em><i style="width:${(o.all-o.red)/max*100}%"></i><i class="v" style="width:${o.red/max*100}%"></i></em></a>`).join('')}</div>${l.length>5?`<button id="cqMarcas" type="button">${CQ.marcas?'Ver menos':'Ver las '+l.length+' marcas'}</button>`:''}</section>`;
+}
 function renderCuartos(){
   if(S.role==='supervisor')CQ.crop=S.crop;
   const all=annotated(),units=[...new Set(all.map(unitOf))].sort((a,b)=>a.localeCompare(b,'es')),crops=[...new Set(all.map(r=>r.cultivo))].sort((a,b)=>a.localeCompare(b,'es'));
   CQ.units=CQ.units.filter(u=>units.includes(u));
   const scope=all.filter(r=>cropMatch(r,CQ.crop)&&(!CQ.units.length||CQ.units.includes(unitOf(r))));
-  const n=scope.length,b={green:0,yellow:0,red:0};let cajas=0;const bins=Array(8).fill(0);
-  for(const r of scope){b[r.state]++;cajas+=r.cajas;bins[Math.min(7,r.age)]++;}
+  const n=scope.length,b={green:0,yellow:0,red:0};let cajas=0,kilos=0;const bins=Array(8).fill(0);
+  for(const r of scope){b[r.state]++;cajas+=r.cajas;kilos+=Number(r.kilos)||0;bins[Math.min(7,r.age)]++;}
   const cap=capacityFor(CQ.units),{s:ships,c:cached}=shipCount(scope),revs=reviewRows().filter(r=>!r.review),pending=revs.length,nPostAll=revs.filter(r=>r.kind==='posterior').length;
   const occ=cap?n/cap*100:0;
   const actions=`<div class="ind-actions">${S.admin?`${window.vivaGate?.sistema?`<button id="cqSistema" class="cq-sis">${ICON.refresh}Actualizar desde el sistema</button>`:''}<a href="/pallets#actualizar-corte">${ICON.cal}${window.vivaGate?.sistema?'Subir archivo':'Actualizar corte'}</a><button id="cqConfig" aria-label="Configuración">${ICON.sliders}</button>`:''}<button id="cqRefresh" aria-label="Actualizar indicadores">${ICON.refresh}</button></div>`;
@@ -3799,10 +3813,11 @@ function renderCuartos(){
     const unitRows=[...new Set(scope.map(unitOf))].map(u=>{const o={u,green:0,yellow:0,red:0,all:0};for(const r of scope)if(unitOf(r)===u){o[r.state]++;o.all++;}return o;}).sort((a,z)=>z.all-a.all);
     const maxUnit=Math.max(1,...unitRows.map(o=>o.all)),peak=Math.max(1,...bins);
     body=`<div class="pulse-pair"><section class="pulse-card"><div class="pulse-head">${ICON.snow}<h2>Ocupación general</h2></div><div class="pulse-body">${ring(cap?[{color:'var(--accent)',len:Math.min(occ,100),off:0}]:[],cap?pf.format(occ)+'%':'—','ocupación')}<div class="pulse-values"><div><span>Tarimas en piso</span><b>${cnt(n)}</b></div><div><span>${CQ.units.length?'Capacidad de la selección':'Capacidad general'}</span><b>${cap?cnt(cap)+' espacios':'Sin configurar'}</b></div>${cap?`<div><span>${n>cap?'Sobre capacidad':'Espacios libres'}</span><b>${cnt(Math.abs(cap-n))}</b></div>`:`<small>${S.admin?'Define la capacidad en Configuración.':'Coordinación no ha definido la capacidad.'}</small>`}</div></div></section><section class="pulse-card age-dial"><h2>Antigüedad en piso</h2><div class="pulse-body">${ring(n?[{color:COLORS.green,len:g,off:0},{color:COLORS.yellow,len:y,off:g},{color:COLORS.red,len:rd,off:g+y}]:[],cnt(n),'tarimas')}<div class="pulse-legend">${['green','yellow','red'].map(s=>`<a href="${esc(palletsLink({edad:s}))}"><i style="background: ${COLORS[s]};"></i><span>${LABELS[s]}</span><b>${cnt(b[s])}</b></a>`).join('')}</div></div></section></div>
-    <div class="pulse-kpis"><div><span>Cajas en piso</span><b>${cnt(cajas)}</b></div><div><span>Tarimas con embarque programado</span><b>${cnt(ships)}</b></div><div><span>Tarimas con cachado</span><b>${cnt(cached)}</b></div></div>
+    <div class="pulse-kpis"><div><span>Cajas en piso</span><b>${cnt(cajas)}${kilos?`<small class="kpi-kg">${cnt(Math.round(kilos))} kg</small>`:''}</b></div><div><span>Tarimas con embarque programado</span><b>${cnt(ships)}</b></div><div><span>Tarimas con cachado</span><b>${cnt(cached)}</b></div></div>
     <section class="reviewPanel"><a class="reviewToggle" data-pending="${pending>0}" href="/pallets/revisiones"><strong>Pallets por revisar${nPostAll?`<small class="rv-sub"> · ${cnt(nPostAll)} con empaque posterior al corte</small>`:''}</strong><b>${cnt(pending)}</b></a></section>${S.cambios?.length&&S.role!=='supervisor'?`<section class="reviewPanel"><a class="reviewToggle" data-pending="${sinExplicarHoy()>0}" href="/pallets/operacion#cambios"><strong>Qué cambió<small class="rv-sub"> · ${esc(resumenCambios(S.cambios[0]))}</small></strong><b>${cnt(sinExplicarHoy())}</b></a></section>`:''}
     <div class="ind-breakdowns pulse-details"><section class="ind-panel"><h2>Antigüedad por cultivo</h2><p>Tarimas por rango de días al corte</p>${cropRows.length?`<table class="pulse-heat"><thead><tr><th>Cultivo</th><th>0–1 días</th><th>2–3 días</th><th>4+ días</th></tr></thead><tbody>${cropRows.map(o=>`<tr><th scope="row"><a href="${esc('/pallets?'+new URLSearchParams([...CQ.units.map(u=>['unidad',u]),['cultivo',o.c]])+'#inventario')}">${esc(o.c)}</a></th>${['green','yellow','red'].map(s=>`<td><a aria-label="${esc(o.c)} · ${LABELS[s]} · ${cnt(o[s])} tarimas" href="${esc('/pallets?'+new URLSearchParams([...CQ.units.map(u=>['unidad',u]),['cultivo',o.c],['edad',s]])+'#inventario')}" style="${tint(o[s],s)}">${cnt(o[s])}</a></td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="ind-empty">Sin tarimas con estos filtros.</p>'}</section>
     <section class="ind-panel unit-comparison"><h2>Inventario por unidad</h2><p>Tarimas y composición por antigüedad</p><div class="pulse-bars">${unitRows.map(o=>{const base=[['unidad',o.u],...(CQ.crop?[['cultivo',CQ.crop]]:[])];return `<div><a href="${esc('/pallets?'+new URLSearchParams(base)+'#inventario')}"><span>${esc(o.u)}</span><b>${cnt(o.all)}</b></a><div class="stack">${['green','yellow','red'].map(s=>`<a aria-label="${esc(o.u)} · ${LABELS[s]} · ${cnt(o[s])} tarimas" href="${esc('/pallets?'+new URLSearchParams([...base,['edad',s]])+'#inventario')}" style="width: ${(o[s]/maxUnit*100).toFixed(4)}%; background: ${COLORS[s]};"></a>`).join('')}</div></div>`;}).join('')||'<p class="ind-empty">Sin tarimas con estos filtros.</p>'}</div></section></div>
+    ${marcasPanel(scope)}
     <section class="ind-panel age-panel"><div class="ind-section"><h2>Tarimas por día de antigüedad</h2><span>Del empaque al corte</span></div><div class="day-distribution">${bins.map((v,i)=>`<a href="${esc(palletsLink({edad:i===7?'7+':'day:'+i}))}" aria-label="${i===7?'7 o más días':i+(i===1?' día':' días')}, ${cnt(v)} tarimas"><b>${cnt(v)}</b><i><i style="height: ${v?Math.max(4,v/peak*100):0}%;"></i></i><span>${i===7?'7+':i} d</span></a>`).join('')}</div></section>`;
   }
   const foot=`<div class="ind-foot"><span>Corte de QlikView</span><a href="/disenos">Diseños y paletas</a>${S.meta?'<button id="cqPdf" aria-label="Descargar indicadores en PDF">PDF</button><button id="cqCsv" aria-label="Descargar indicadores en CSV">CSV</button>':''}<a href="${esc(palletsLink())}">Consultar pallets</a></div>`;
@@ -3824,6 +3839,7 @@ function bindCuartos(units){
   const all=$id('vCuartos').querySelector('[data-chipall]');if(all)all.onclick=()=>{CQ.units=[];sync();};
   $id('cqCrop').onchange=ev=>{CQ.crop=ev.target.value;sync();};
   $id('cqRefresh').onclick=async ev=>{const btn=ev.currentTarget;btn.disabled=true;try{await reloadAll();toast('Indicadores actualizados');}catch(err){toast(friendly(err));}finally{btn.disabled=false;}};
+  if($id('cqMarcas'))$id('cqMarcas').onclick=()=>{CQ.marcas=!CQ.marcas;renderCuartos();};
   if($id('cqSistema'))$id('cqSistema').onclick=desdeSistema;
   if($id('cqConfig'))$id('cqConfig').onclick=()=>openCapacity(units);
   if($id('cqPdf'))$id('cqPdf').onclick=()=>exportCuartos('pdf');
@@ -4010,7 +4026,7 @@ function palletCard(r,pallet,empresa,k){
   }
   const a=assessment(r,S.snap.asOf),m=(S.estado.marks||[]).find(x=>x.k===k)||{};
   const reads=S.recs.flatMap(rec=>(rec.audit?.entries||[]).filter(x=>x.id===r.id&&rec.empresa===r.empresa).map(x=>fmtWhen(x.at)));
-  return `<section class="panel op-card"><h2>Pallet ${esc(r.id)} <span class="badge ${a.state}"><i class="swatch"></i>${a.age} ${a.age===1?'día':'días'}</span></h2><dl class="facts"><dt>Razón social</dt><dd>${esc(r.empresa)}</dd><dt>Cultivo</dt><dd>${esc(r.cultivo)}</dd><dt>Presentación</dt><dd>${esc(r.presentacion)}</dd><dt>Empaque</dt><dd>${esc(fmtDate(r.fecha))}</dd><dt>Bultos</dt><dd>${esc(cnt(r.cajas))}</dd>${r.creo?`<dt>Creó la tarima</dt><dd>${esc(quienCreo(r))}</dd>`:''}<dt>Cachado</dt><dd>${esCachado(r,m)?'Sí'+(m.cachado?(m.reason?' · '+esc(m.reason):''):' · por etiqueta'):'No'}</dd><dt>Embarque</dt><dd>${m.shipment?esc(fmtWhen(m.shipment))+' · '+esc(m.destination):r.embarque?esc(fmtDate(r.embarque))+' · desde el corte':'Sin programar'}</dd><dt>Localizado en recorrido</dt><dd>${reads.length?esc(reads.join(', ')):'Sin lectura en el corte actual'}</dd></dl></section>`;
+  return `<section class="panel op-card"><h2>Pallet ${esc(r.id)} <span class="badge ${a.state}"><i class="swatch"></i>${a.age} ${a.age===1?'día':'días'}</span></h2><dl class="facts"><dt>Razón social</dt><dd>${esc(r.empresa)}</dd><dt>Cultivo</dt><dd>${esc(r.cultivo)}</dd><dt>Presentación</dt><dd>${esc(r.presentacion)}</dd><dt>Empaque</dt><dd>${esc(fmtDate(r.fecha))}</dd>${r.marca?`<dt>Marca</dt><dd>${esc(r.marca)}</dd>`:''}<dt>Bultos</dt><dd>${esc(cnt(r.cajas))}</dd>${r.kilos?`<dt>Kilos</dt><dd>${esc(cnt(Math.round(r.kilos)))} kg</dd>`:''}${r.creo?`<dt>Creó la tarima</dt><dd>${esc(quienCreo(r))}</dd>`:''}<dt>Cachado</dt><dd>${esCachado(r,m)?'Sí'+(m.cachado?(m.reason?' · '+esc(m.reason):''):' · por etiqueta'):'No'}</dd><dt>Embarque</dt><dd>${m.shipment?esc(fmtWhen(m.shipment))+' · '+esc(m.destination):r.embarque?esc(fmtDate(r.embarque))+' · desde el corte':'Sin programar'}</dd><dt>Localizado en recorrido</dt><dd>${reads.length?esc(reads.join(', ')):'Sin lectura en el corte actual'}</dd></dl></section>`;
 }
 
 /* ---------- suscripciones ---------- */
