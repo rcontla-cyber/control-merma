@@ -1525,6 +1525,11 @@ dialog{color:var(--ink);border-color:var(--line)}.ind p,.cut-stamp,.ind-section>
 .vp .uniGrupos button[aria-pressed=true]{outline:2px solid var(--base)}.vp .uniGrupos i{grid-column:1/-1;height:5px;border-radius:9px;background:linear-gradient(to right,#5fa06c var(--v),#e3e9e5 var(--v))}
 .vp .auditlist small{font-weight:600;color:var(--mid)}
 </style>
+<style>/* Qué cambió */
+.vp .camPanel{margin:14px 0}.vp .camRes{margin:0;padding:0 18px 12px;font-weight:600}.vp .camPanel details{border-top:1px solid var(--line);padding:0 18px}.vp .camPanel summary{padding:13px 0;min-height:44px;cursor:pointer;font-weight:600}.vp .camPanel summary b{margin-left:6px}
+.vp .op-row.cam{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.vp .op-row small.camQue{color:#8a4b12;font-weight:600}
+@media(max-width:600px){.vp .op-row.cam{grid-template-columns:1fr}}
+</style>
 </head><body>
 <div id="shellMsg"></div>
 <div class="vc" id="vCuartos" hidden><div id="cqBody"></div><div id="cqOverlay"></div></div>
@@ -1616,7 +1621,7 @@ function validateSnapshot(data) {
     const id=trim(r.id), fecha=day(r.fecha), cajas=Number(r.cajas);
     const posterior=fecha>data.asOf.slice(0,10);
     if(r.cajas==null||trim(r.cajas)===''||!Number.isFinite(cajas)||cajas<0)throw Error('Bultos inválidos para '+id+'.');
-    const dataRow={id,empresa:trim(r.empresa),unidad:trim(r.unidad),cultivo:trim(r.cultivo),presentacion:trim(r.presentacion),fecha,cajas,cm:trim(r.cm),cuarto:trim(r.cuarto),lote:trim(r.lote),secuencias:Number(r.secuencias??1),...observations(r),...(posterior?{posterior:true}:{})};
+    const dataRow={id,empresa:trim(r.empresa),unidad:trim(r.unidad),cultivo:trim(r.cultivo),presentacion:trim(r.presentacion),fecha,cajas,cm:trim(r.cm),cuarto:trim(r.cuarto),lote:trim(r.lote),secuencias:Number(r.secuencias??1),...observations(r),...(trim(r.creo)?{creo:trim(r.creo),creado:trim(r.creado)}:{}),...(posterior?{posterior:true}:{})};
     if(!Number.isSafeInteger(dataRow.secuencias)||dataRow.secuencias<1)throw Error('Número de secuencias inválido para '+id+'.');
     const k=key(dataRow);if(ids.has(k))throw Error('Pallet repetido en la misma empresa: '+id);ids.add(k);return dataRow;
   });
@@ -2618,7 +2623,7 @@ async function fromQVW(buffer,asOf){
   }
 
   function showRow(r){
-    const fields=[['Razón social',r.empresa],...(r.unidad&&r.unidad!==r.empresa?[['Unidad',r.unidad]]:[]),['Cultivo',r.cultivo],['Presentación',r.presentacion],['Código maestro',r.cm||'Sin dato'],['Lote',r.lote||'Sin dato'],['Fecha de empaque',fmtDate(r.fecha)],['Antigüedad al corte',r.age+' días'],['Bultos',count(r.cajas)],['Secuencias',count(r.secuencias||1)],['Embarque programado',shipLabel(r).replace(/^Embarque · /,'')||'Sin fecha informada']];
+    const fields=[['Razón social',r.empresa],...(r.unidad&&r.unidad!==r.empresa?[['Unidad',r.unidad]]:[]),['Cultivo',r.cultivo],['Presentación',r.presentacion],['Código maestro',r.cm||'Sin dato'],['Lote',r.lote||'Sin dato'],['Fecha de empaque',fmtDate(r.fecha)],['Antigüedad al corte',r.age+' días'],['Bultos',count(r.cajas)],['Secuencias',count(r.secuencias||1)],...(r.creo?[['Creó la tarima',r.creo+(r.creado?' · '+fmtDate(r.creado.slice(0,10))+' '+r.creado.slice(11,16):'')]]:[]),['Embarque programado',shipLabel(r).replace(/^Embarque · /,'')||'Sin fecha informada']];
     open('Pallet '+r.id,`${badge(r.state)}<p>${count(r.age)} días desde el empaque</p><dl class="facts">${fields.map(([a,b])=>`<dt>${e(a)}</dt><dd>${e(b)}</dd>`).join('')}</dl>${online?`<a class="button roomJump" href="${e('/pallets/operacion'+(scopeParams().size?'?'+scopeParams():'')+'#'+new URLSearchParams({pallet:r.id,empresa:r.empresa}))}">Ver datos de piso</a>`:''}`);
   }
   function download(name,content,type){return window.uiSave(name,content,type);
@@ -3395,7 +3400,7 @@ const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=
 const LABELS={green:'0–1 días',yellow:'2–3 días',red:'4+ días'};
 const COLORS={green:'rgb(128, 189, 146)',yellow:'rgb(243, 204, 56)',red:'rgb(221, 129, 113)'};
 const EMPTY={asOf:'2000-01-01T00:00',rows:[],manifestados:[],auditKey:''};
-const F=['id','empresa','unidad','cultivo','presentacion','fecha','cajas','cm','cuarto','lote','secuencias','embarque','incidencia','confirmada','evidencia'];
+const F=['id','empresa','unidad','cultivo','presentacion','fecha','cajas','cm','cuarto','lote','secuencias','embarque','incidencia','confirmada','evidencia','creo','creado'];
 const S={db:null,user:null,uid:null,role:'consulta',admin:false,meta:null,snap:EMPTY,version:'',estado:{rev:0,marks:[]},recs:[],config:{},names:{},holder:'h'+newId(),annotated:null,annotatedFor:null,ready:false};
 const unitOf=r=>r.unidad||r.empresa;
 const roleLabel=()=>{const l={admin:'Coordinación',postempaque:'Post empaque',consulta:'Consulta',supervisor:S.crop||'Supervisor'}[S.role];return S.name?S.name+' · '+l:l;};
@@ -3441,7 +3446,7 @@ function chunk(items,maxBytes=190000){
   if(cur.length)out.push(cur);return out;
 }
 const enc=r=>F.map(k=>r[k]===undefined?null:r[k]);
-const dec=a=>{const o={};F.forEach((k,i)=>{o[k]=a[i];});if(o.secuencias==null)o.secuencias=1;for(const k of ['unidad','cm','cuarto','lote','embarque','incidencia','evidencia'])if(o[k]==null)o[k]='';o.confirmada=!!o.confirmada;return o;};
+const dec=a=>{const o={};F.forEach((k,i)=>{o[k]=a[i];});if(o.secuencias==null)o.secuencias=1;for(const k of ['unidad','cm','cuarto','lote','embarque','incidencia','evidencia','creo','creado'])if(o[k]==null)o[k]='';o.confirmada=!!o.confirmada;return o;};
 async function pool(items,n,fn){const out=new Array(items.length);let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;out[k]=await fn(items[k],k);}}));return out;}
 async function loadCut(){
   const m=await S.db.doc('corte/actual').get();
@@ -3672,9 +3677,9 @@ async function uiSave(name,content,type){
     if(r?.status==='saved')toast('Archivo listo: '+name);
   }catch(err){if(err?.code==='declined')return;toast(err?.code==='host_unavailable'?'Esta app no puede guardar archivos. Abre el tablero en un navegador.':(err?.message||'No se pudo descargar el archivo.'));}
 }
-function uiConfirm(message,yes='Sí, quitar'){
+function uiConfirm(message,yes='Sí, quitar',no='Cancelar'){
   return new Promise(resolve=>{
-    const d=$id('confirmDlg');d.querySelector('p').textContent=message;d.querySelector('[data-yes]').textContent=yes;
+    const d=$id('confirmDlg');d.querySelector('p').textContent=message;d.querySelector('[data-yes]').textContent=yes;d.querySelector('[data-no]').textContent=no;
     const done=v=>{d.close();resolve(v);};
     d.querySelector('[data-yes]').onclick=()=>done(true);d.querySelector('[data-no]').onclick=()=>done(false);
     d.oncancel=()=>resolve(false);d.showModal();
@@ -3706,13 +3711,13 @@ const fakeWin=new Proxy(window,{
 function hashName(){
   if(V.path==='/pallets')return V.hash==='#escanear'?'escanear':'inventario';
   if(V.path==='/pallets/revisiones')return 'revisiones';
-  if(V.path==='/pallets/operacion')return V.hash==='#embarques'?'embarques':'historial';
+  if(V.path==='/pallets/operacion')return V.hash==='#embarques'?'embarques':V.hash==='#cambios'?'cambios':'historial';
   return 'cuartos';
 }
 function syncHash(){const n='#'+hashName();if(location.hash!==n){try{history.replaceState(null,'',n);}catch{}}}
 function fromRealHash(){
   const h=location.hash.slice(1);
-  return {inventario:'/pallets#inventario',escanear:'/pallets#escanear','actualizar-corte':'/pallets#actualizar-corte',revisiones:'/pallets/revisiones',historial:'/pallets/operacion#historial',embarques:'/pallets/operacion#embarques'}[h]||'/cuartos';
+  return {inventario:'/pallets#inventario',escanear:'/pallets#escanear','actualizar-corte':'/pallets#actualizar-corte',revisiones:'/pallets/revisiones',historial:'/pallets/operacion#historial',embarques:'/pallets/operacion#embarques',cambios:'/pallets/operacion#cambios'}[h]||'/cuartos';
 }
 let mounted=false,current='';
 function show(view){current=view;for(const [id,v] of [['vCuartos','cuartos'],['vPallets','pallets'],['vOther','other']])$id(id).hidden=v!==view;$id('shellMsg').hidden=true;}
@@ -3795,7 +3800,7 @@ function renderCuartos(){
     const maxUnit=Math.max(1,...unitRows.map(o=>o.all)),peak=Math.max(1,...bins);
     body=`<div class="pulse-pair"><section class="pulse-card"><div class="pulse-head">${ICON.snow}<h2>Ocupación general</h2></div><div class="pulse-body">${ring(cap?[{color:'var(--accent)',len:Math.min(occ,100),off:0}]:[],cap?pf.format(occ)+'%':'—','ocupación')}<div class="pulse-values"><div><span>Tarimas en piso</span><b>${cnt(n)}</b></div><div><span>${CQ.units.length?'Capacidad de la selección':'Capacidad general'}</span><b>${cap?cnt(cap)+' espacios':'Sin configurar'}</b></div>${cap?`<div><span>${n>cap?'Sobre capacidad':'Espacios libres'}</span><b>${cnt(Math.abs(cap-n))}</b></div>`:`<small>${S.admin?'Define la capacidad en Configuración.':'Coordinación no ha definido la capacidad.'}</small>`}</div></div></section><section class="pulse-card age-dial"><h2>Antigüedad en piso</h2><div class="pulse-body">${ring(n?[{color:COLORS.green,len:g,off:0},{color:COLORS.yellow,len:y,off:g},{color:COLORS.red,len:rd,off:g+y}]:[],cnt(n),'tarimas')}<div class="pulse-legend">${['green','yellow','red'].map(s=>`<a href="${esc(palletsLink({edad:s}))}"><i style="background: ${COLORS[s]};"></i><span>${LABELS[s]}</span><b>${cnt(b[s])}</b></a>`).join('')}</div></div></section></div>
     <div class="pulse-kpis"><div><span>Cajas en piso</span><b>${cnt(cajas)}</b></div><div><span>Tarimas con embarque programado</span><b>${cnt(ships)}</b></div><div><span>Tarimas con cachado</span><b>${cnt(cached)}</b></div></div>
-    <section class="reviewPanel"><a class="reviewToggle" data-pending="${pending>0}" href="/pallets/revisiones"><strong>Pallets por revisar${nPostAll?`<small class="rv-sub"> · ${cnt(nPostAll)} con empaque posterior al corte</small>`:''}</strong><b>${cnt(pending)}</b></a></section>
+    <section class="reviewPanel"><a class="reviewToggle" data-pending="${pending>0}" href="/pallets/revisiones"><strong>Pallets por revisar${nPostAll?`<small class="rv-sub"> · ${cnt(nPostAll)} con empaque posterior al corte</small>`:''}</strong><b>${cnt(pending)}</b></a></section>${S.cambios?.length&&S.role!=='supervisor'?`<section class="reviewPanel"><a class="reviewToggle" data-pending="${sinExplicarHoy()>0}" href="/pallets/operacion#cambios"><strong>Qué cambió<small class="rv-sub"> · ${esc(resumenCambios(S.cambios[0]))}</small></strong><b>${cnt(sinExplicarHoy())}</b></a></section>`:''}
     <div class="ind-breakdowns pulse-details"><section class="ind-panel"><h2>Antigüedad por cultivo</h2><p>Tarimas por rango de días al corte</p>${cropRows.length?`<table class="pulse-heat"><thead><tr><th>Cultivo</th><th>0–1 días</th><th>2–3 días</th><th>4+ días</th></tr></thead><tbody>${cropRows.map(o=>`<tr><th scope="row"><a href="${esc('/pallets?'+new URLSearchParams([...CQ.units.map(u=>['unidad',u]),['cultivo',o.c]])+'#inventario')}">${esc(o.c)}</a></th>${['green','yellow','red'].map(s=>`<td><a aria-label="${esc(o.c)} · ${LABELS[s]} · ${cnt(o[s])} tarimas" href="${esc('/pallets?'+new URLSearchParams([...CQ.units.map(u=>['unidad',u]),['cultivo',o.c],['edad',s]])+'#inventario')}" style="${tint(o[s],s)}">${cnt(o[s])}</a></td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="ind-empty">Sin tarimas con estos filtros.</p>'}</section>
     <section class="ind-panel unit-comparison"><h2>Inventario por unidad</h2><p>Tarimas y composición por antigüedad</p><div class="pulse-bars">${unitRows.map(o=>{const base=[['unidad',o.u],...(CQ.crop?[['cultivo',CQ.crop]]:[])];return `<div><a href="${esc('/pallets?'+new URLSearchParams(base)+'#inventario')}"><span>${esc(o.u)}</span><b>${cnt(o.all)}</b></a><div class="stack">${['green','yellow','red'].map(s=>`<a aria-label="${esc(o.u)} · ${LABELS[s]} · ${cnt(o[s])} tarimas" href="${esc('/pallets?'+new URLSearchParams([...base,['edad',s]])+'#inventario')}" style="width: ${(o[s]/maxUnit*100).toFixed(4)}%; background: ${COLORS[s]};"></a>`).join('')}</div></div>`;}).join('')||'<p class="ind-empty">Sin tarimas con estos filtros.</p>'}</div></section></div>
     <section class="ind-panel age-panel"><div class="ind-section"><h2>Tarimas por día de antigüedad</h2><span>Del empaque al corte</span></div><div class="day-distribution">${bins.map((v,i)=>`<a href="${esc(palletsLink({edad:i===7?'7+':'day:'+i}))}" aria-label="${i===7?'7 o más días':i+(i===1?' día':' días')}, ${cnt(v)} tarimas"><b>${cnt(v)}</b><i><i style="height: ${v?Math.max(4,v/peak*100):0}%;"></i></i><span>${i===7?'7+':i} d</span></a>`).join('')}</div></section>`;
@@ -3827,16 +3832,67 @@ function bindCuartos(units){
 document.addEventListener('click',()=>{if(CQ.open&&current==='cuartos'){CQ.open=false;renderCuartos();}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(CQ.open&&current==='cuartos'){CQ.open=false;renderCuartos();$id('cqUnits')?.focus();}const o=$id('cqOverlay');if(o&&o.innerHTML)o.innerHTML='';}});
 let sisBusy=false;
+const quienCreo=r=>r.creo?r.creo+(r.creado?' · '+fmtDate(r.creado.slice(0,10))+' '+r.creado.slice(11,16):''):'';
+const llaveP=(e,id)=>e+'|'+id;
+/* Qué cambió entre el corte anterior y el nuevo. El sistema no manda el motivo; aquí solo se compara. */
+function compararCortes(antes,nuevo,desde){
+  if(!antes?.rows?.length)return null;
+  const P=new Map(antes.rows.map(r=>[llaveP(r.empresa,r.id),r])),N=new Map(nuevo.rows.map(r=>[llaveP(r.empresa,r.id),r])),M=new Map(nuevo.manifestados.map(m=>[llaveP(m[0],m[2]),m[3]]));
+  if(![...P.keys()].some(k=>N.has(k)||M.has(k)))return null; // no son comparables
+  const ficha=r=>({id:r.id,empresa:r.empresa,cultivo:r.cultivo,pres:r.presentacion,cajas:r.cajas,fecha:r.fecha,creo:quienCreo(r)});
+  const c={antes:antes.asOf,ahora:nuevo.asOf,entraron:0,cajasEntraron:0,embarcadas:[],reempaque:[],sin:[],cambiaron:[]};
+  for(const [k,r] of N)if(!P.has(k)){c.entraron++;c.cajasEntraron+=r.cajas;}
+  for(const [k,r] of P){
+    const n=N.get(k);
+    if(n){
+      const que=[];
+      if(n.cajas!==r.cajas)que.push('Cajas: '+cnt(r.cajas)+' → '+cnt(n.cajas));
+      if(n.presentacion!==r.presentacion)que.push('Producto: '+r.presentacion+' → '+n.presentacion);
+      if(etiquetaCachado(n)!==etiquetaCachado(r))que.push(etiquetaCachado(n)?'Pasó a Cachado':'Dejó de ser Cachado');
+      else if(n.cm!==r.cm&&n.presentacion===r.presentacion)que.push('Cambió de etiqueta: '+r.cm+' → '+n.cm);
+      if(n.lote!==r.lote)que.push('Lote: '+(r.lote||'—')+' → '+(n.lote||'—'));
+      if(n.fecha!==r.fecha)que.push('Empaque: '+fmtDate(r.fecha)+' → '+fmtDate(n.fecha));
+      if(que.length)c.cambiaron.push({...ficha(n),que:que.join(' · ')});
+    }else if(M.has(k))c.embarcadas.push({id:r.id,empresa:r.empresa,cultivo:r.cultivo,folio:M.get(k)});
+    else if(desde&&r.fecha<desde)continue; // salió de los días que se consultan
+    else (etiquetaCachado(r)?c.reempaque:c.sin).push(ficha(r));
+  }
+  return c;
+}
+async function guardarCambios(c){
+  const ref=S.db.doc('corte/cambios'),d=await ref.get(),lista=[c,...(d.exists?d.data().lista||[]:[])].slice(0,10);
+  while(lista.length>1&&new TextEncoder().encode(JSON.stringify({lista})).length>200000)lista.pop();
+  await ref.set({lista});S.cambios=lista;
+}
+/* Estado de hoy de una tarima que había desaparecido */
+function estadoActual(x){
+  if(S.snap.rows.some(r=>r.id===x.id&&r.empresa===x.empresa))return 'Volvió a aparecer en piso';
+  const m=(S.snap.manifestados||[]).find(m=>m[2]===x.id&&m[0]===x.empresa);return m?'Ya embarcada · folio '+m[3]:'';
+}
+const sinExplicarHoy=()=>{const l=S.cambios||[],dia=l[0]?.ahora.slice(0,10),v=new Set();for(const c of l)if(c.ahora.slice(0,10)===dia)for(const x of c.sin)if(!estadoActual(x))v.add(llaveP(x.empresa,x.id));return v.size;};
+const resumenCambios=c=>[cnt(c.entraron)+(c.entraron===1?' entró':' entraron'),cnt(c.embarcadas.length)+(c.embarcadas.length===1?' se embarcó':' se embarcaron'),c.cambiaron.length?cnt(c.cambiaron.length)+(c.cambiaron.length===1?' cambió':' cambiaron'):'',c.reempaque.length?cnt(c.reempaque.length)+(c.reempaque.length===1?' cachada salió':' cachadas salieron'):'',c.sin.length?cnt(c.sin.length)+' sin explicación':''].filter(Boolean).join(' · ');
+const horaCorte=t=>fmtDate(t.slice(0,10))+' '+t.slice(11,16);
+function vistaCambios(){
+  const l=S.cambios||[];if(!l.length)return '<section class="panel"><p class="empty">Todavía no hay cambios. Aparecerán la próxima vez que Coordinación actualice desde el sistema.</p></section>';
+  const fila=(x,extra)=>`<div class="op-row cam"><span><b>${esc(x.id)}</b><small>${esc(x.empresa)} · ${esc(x.cultivo)}</small></span><span>${esc(x.pres)}<small>${cnt(x.cajas)} cajas · empaque ${esc(fmtDate(x.fecha))}${x.creo?' · creó '+esc(x.creo):''}</small>${extra?`<small class="camQue">${esc(extra)}</small>`:''}</span></div>`;
+  const grupo=(t,a,f,abierto,nota)=>a.length?`<details ${abierto?'open':''}><summary>${t} <b>${cnt(a.length)}</b></summary>${nota?`<p class="muted op-note">${nota}</p>`:''}${a.map(f).join('')}</details>`:'';
+  return l.map((c,i)=>{
+    const folios=new Map();for(const x of c.embarcadas){const k=x.folio;(folios.get(k)||folios.set(k,[]).get(k)).push(x);}
+    return `<section class="panel camPanel"><div class="panelhead"><h2>${esc(horaCorte(c.ahora))}</h2><span class="muted">contra ${esc(horaCorte(c.antes))}</span></div><p class="camRes">${esc(resumenCambios(c))}</p>${grupo('Sin explicación',c.sin,x=>fila(x,estadoActual(x)),i===0,'Estaban en piso y ya no aparecen, sin manifiesto y sin ser cachadas. Revisa si fue error de captura.')}${grupo('Cambiaron',c.cambiaron,x=>fila(x,x.que),i===0)}${grupo('Cachadas que salieron',c.reempaque,x=>fila(x,estadoActual(x)),false,'Lo normal es que se hayan reempacado.')}${grupo('Embarcadas',[...folios.entries()],([k,a])=>`<div class="op-row cam"><span><b>Folio ${esc(k)}</b><small>${cnt(a.length)} tarima${a.length===1?'':'s'}</small></span><span><small>${a.map(x=>esc(x.id.replace(/^0+/,''))).join(', ')}</small></span></div>`,false).replace(/(Embarcadas <b>)[^<]*/,'$1'+cnt(c.embarcadas.length))}</section>`;
+  }).join('')+'<p class="muted op-note">Se guardan las últimas 10 actualizaciones. El sistema no informa el motivo ni quién modificó; solo quién creó la tarima.</p>';
+}
 async function desdeSistema(){
   if(sisBusy)return;sisBusy=true;const b=$id('cqSistema');if(b)b.disabled=true;
   try{
     toast('Consultando el sistema…',60000);
-    const {corte}=await window.vivaGate.sistema(),base=S.version;$id('toast').hidden=true;
+    const {corte,from}=await window.vivaGate.sistema(),base=S.version,anterior=S.snap;$id('toast').hidden=true;
     const por=new Map();for(const r of corte.rows)por.set(r.cultivo,(por.get(r.cultivo)||0)+1);
     const viejas=corte.rows.filter(r=>assessment(r,corte.asOf).age>7).length;
     const ok=await uiConfirm('El sistema reporta '+cnt(corte.rows.length)+' tarimas en piso (sin manifiesto): '+[...por].sort((a,z)=>z[1]-a[1]).map(([c,n])=>c+' '+cnt(n)).join(', ')+'.'+(viejas?' '+cnt(viejas)+' tienen más de 7 días.':'')+' ¿Reemplazar el corte del tablero?','Sí, actualizar');
     if(!ok){toast('No se cambió el corte');return;}
     await publishCut({snapshot:corte,version:base,operation:'sistema'});mounted=false;
+    let c=null;try{c=compararCortes(anterior,S.snap,from);if(c)await guardarCambios(c);}catch(err){console.error(err);}
+    if(c){$id('toast').hidden=true;rerenderIfVisible();if(await uiConfirm('Corte actualizado. Contra el de '+horaCorte(c.antes)+': '+resumenCambios(c)+'.','Ver detalle','Cerrar'))go('/pallets/operacion#cambios');}
   }catch(err){toast(err.message||'No se pudo actualizar.',7000);}
   finally{sisBusy=false;const x=$id('cqSistema');if(x)x.disabled=false;}
 }
@@ -3913,7 +3969,7 @@ async function saveReview(row,review,btn,status){
 /* ---------- Historial y embarques ---------- */
 let histCache=null;
 async function renderOperacion(soft){
-  const tab=V.hash==='#embarques'?'embarques':'historial';
+  const tab=V.hash==='#embarques'?'embarques':V.hash==='#cambios'&&S.role!=='supervisor'?'cambios':'historial';
   const params=new URLSearchParams(V.hash.slice(1)),pallet=params.get('pallet')||'',empresa=params.get('empresa')||'';
   const q=V.search;
   const rows=rowByKey(),marks=S.estado.marks||[];
@@ -3922,7 +3978,8 @@ async function renderOperacion(soft){
   if(!soft||!histCache){histCache=null;}
   const paint=()=>{
     let content='';
-    if(tab==='embarques'){
+    if(tab==='cambios')content=vistaCambios();
+    else if(tab==='embarques'){
       const items=[...marks.filter(m=>m.shipment&&rows.has(m.k)).map(m=>({k:m.k,r:rows.get(m.k),when:m.shipment,dest:m.destination,own:true})),...S.snap.rows.filter(r=>r.embarque&&!marks.some(m=>m.k===key(r)&&m.shipment)).map(r=>({k:key(r),r,when:r.embarque,dest:'Desde el corte',own:false}))];
       const groups=new Map();for(const it of items){const d=it.when.length===10?it.when:new Date(it.when).toLocaleDateString('en-CA');(groups.get(d)||groups.set(d,[]).get(d)).push(it);}
       const sorted=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
@@ -3931,7 +3988,7 @@ async function renderOperacion(soft){
       const list=(histCache||[]).filter(h=>!focusKey||(h.ids||[]).includes(focusKey));
       content=`${focusKey?palletCard(focusRow,pallet,empresa,focusKey):''}<section class="panel"><div class="panelhead"><h2>${focusKey?'Movimientos de este pallet':'Movimientos recientes'}</h2>${focusKey?`<a class="button" href="/pallets/operacion${esc(q)}#historial">Ver todo</a>`:''}</div>${histCache===null?'<p class="empty">Cargando historial…</p>':list.map(h=>`<div class="op-row hist"><span><b>${esc(h.text)}</b><small>${esc(nameOf(h.by))}</small></span><span class="muted">${esc(fmtWhen(h.at))}</span></div>`).join('')||'<p class="empty">Sin movimientos registrados.</p>'}${histCache&&histCache.length>=200?'<p class="muted op-note">Se muestran los últimos 200 movimientos.</p>':''}</section>`;
     }
-    $id('vOther').innerHTML=suiteHeader('pallets',roleLabel())+`<div class="wrap compact"><a class="rv-back" href="/pallets${esc(q)}#inventario">← Consulta de pallets</a><div class="linehead titleline"><div><h1>${tab==='embarques'?'Embarques programados':'Historial de piso'}</h1><span class="muted">${S.meta?'Corte '+esc(fmtDate(S.snap.asOf))+' · '+esc(S.snap.asOf.slice(11,16)):'Sin corte publicado'}</span></div></div><nav class="tabs appNav" aria-label="Operación"><button data-optab="historial" aria-current="${tab==='historial'?'page':'false'}"><span>Historial de piso</span></button><button data-optab="embarques" aria-current="${tab==='embarques'?'page':'false'}"><span>Embarques programados</span></button></nav>${content}<footer class="footer">Cambios hechos desde este tablero</footer></div>`;
+    $id('vOther').innerHTML=suiteHeader('pallets',roleLabel())+`<div class="wrap compact"><a class="rv-back" href="/pallets${esc(q)}#inventario">← Consulta de pallets</a><div class="linehead titleline"><div><h1>${tab==='embarques'?'Embarques programados':tab==='cambios'?'Qué cambió':'Historial de piso'}</h1><span class="muted">${S.meta?'Corte '+esc(fmtDate(S.snap.asOf))+' · '+esc(S.snap.asOf.slice(11,16)):'Sin corte publicado'}</span></div></div><nav class="tabs appNav" aria-label="Operación"><button data-optab="historial" aria-current="${tab==='historial'?'page':'false'}"><span>Historial de piso</span></button><button data-optab="embarques" aria-current="${tab==='embarques'?'page':'false'}"><span>Embarques programados</span></button>${S.role==='supervisor'?'':`<button data-optab="cambios" aria-current="${tab==='cambios'?'page':'false'}"><span>Qué cambió</span></button>`}</nav>${content}<footer class="footer">Cambios hechos desde este tablero</footer></div>`;
     for(const b of $id('vOther').querySelectorAll('[data-optab]'))b.onclick=()=>go('/pallets/operacion'+q+'#'+b.dataset.optab);
     for(const b of $id('vOther').querySelectorAll('[data-unship]'))b.onclick=async()=>{
       if(!await uiConfirm('¿Quitar el embarque de esta tarima?'))return;b.disabled=true;
@@ -3953,7 +4010,7 @@ function palletCard(r,pallet,empresa,k){
   }
   const a=assessment(r,S.snap.asOf),m=(S.estado.marks||[]).find(x=>x.k===k)||{};
   const reads=S.recs.flatMap(rec=>(rec.audit?.entries||[]).filter(x=>x.id===r.id&&rec.empresa===r.empresa).map(x=>fmtWhen(x.at)));
-  return `<section class="panel op-card"><h2>Pallet ${esc(r.id)} <span class="badge ${a.state}"><i class="swatch"></i>${a.age} ${a.age===1?'día':'días'}</span></h2><dl class="facts"><dt>Razón social</dt><dd>${esc(r.empresa)}</dd><dt>Cultivo</dt><dd>${esc(r.cultivo)}</dd><dt>Presentación</dt><dd>${esc(r.presentacion)}</dd><dt>Empaque</dt><dd>${esc(fmtDate(r.fecha))}</dd><dt>Bultos</dt><dd>${esc(cnt(r.cajas))}</dd><dt>Cachado</dt><dd>${esCachado(r,m)?'Sí'+(m.cachado?(m.reason?' · '+esc(m.reason):''):' · por etiqueta'):'No'}</dd><dt>Embarque</dt><dd>${m.shipment?esc(fmtWhen(m.shipment))+' · '+esc(m.destination):r.embarque?esc(fmtDate(r.embarque))+' · desde el corte':'Sin programar'}</dd><dt>Localizado en recorrido</dt><dd>${reads.length?esc(reads.join(', ')):'Sin lectura en el corte actual'}</dd></dl></section>`;
+  return `<section class="panel op-card"><h2>Pallet ${esc(r.id)} <span class="badge ${a.state}"><i class="swatch"></i>${a.age} ${a.age===1?'día':'días'}</span></h2><dl class="facts"><dt>Razón social</dt><dd>${esc(r.empresa)}</dd><dt>Cultivo</dt><dd>${esc(r.cultivo)}</dd><dt>Presentación</dt><dd>${esc(r.presentacion)}</dd><dt>Empaque</dt><dd>${esc(fmtDate(r.fecha))}</dd><dt>Bultos</dt><dd>${esc(cnt(r.cajas))}</dd>${r.creo?`<dt>Creó la tarima</dt><dd>${esc(quienCreo(r))}</dd>`:''}<dt>Cachado</dt><dd>${esCachado(r,m)?'Sí'+(m.cachado?(m.reason?' · '+esc(m.reason):''):' · por etiqueta'):'No'}</dd><dt>Embarque</dt><dd>${m.shipment?esc(fmtWhen(m.shipment))+' · '+esc(m.destination):r.embarque?esc(fmtDate(r.embarque))+' · desde el corte':'Sin programar'}</dd><dt>Localizado en recorrido</dt><dd>${reads.length?esc(reads.join(', ')):'Sin lectura en el corte actual'}</dd></dl></section>`;
 }
 
 /* ---------- suscripciones ---------- */
@@ -3971,6 +4028,7 @@ function subscribe(){
     if(m.version&&m.version!==S.version){newCutPending=m;$id('cutBanner').hidden=false;$id('cutBannerText').textContent='Coordinación publicó un corte nuevo ('+fmtDate(m.asOf)+' '+String(m.asOf).slice(11,16)+').';}
   },()=>{});
   S.db.doc('piso/estado').onSnapshot(d=>{S.estado=d.exists?d.data():{rev:0,marks:[]};if(current==='cuartos')renderCuartos();},()=>{});
+  S.db.doc('corte/cambios').onSnapshot(d=>{S.cambios=d.exists?d.data().lista||[]:[];if(current==='cuartos'&&!$id('cqOverlay')?.innerHTML)renderCuartos();else if(V.path==='/pallets/operacion'&&V.hash==='#cambios')rerenderIfVisible();},()=>{});
   S.db.doc('config/cuartos').onSnapshot(d=>{S.config=d.exists?d.data():{};if(current==='cuartos'&&!$id('cqOverlay')?.innerHTML)renderCuartos();},()=>{});
   subscribeRecs();
 }
