@@ -1511,6 +1511,20 @@ dialog{color:var(--ink);border-color:var(--line)}.ind p,.cut-stamp,.ind-section>
 <style>#cutBanner:not([hidden])~#toast{bottom:auto;top:84px}</style>
 <style>.vc .ind-actions{flex-wrap:wrap}.vc .ind-actions .cq-sis{width:auto;display:inline-flex;align-items:center;gap:8px;padding:0 14px;background:var(--g-accent);border-color:var(--g-accent);color:var(--g-base);font-weight:700;white-space:nowrap}.vc .cq-sis:disabled{opacity:.6}@media(max-width:700px){.suitePalette{grid-row:1!important;grid-column:2!important;align-self:center}.suitePalette>span{display:none!important}.suiteInner .gate-acct{grid-area:2/2!important;position:static;justify-self:end;align-self:center}.vc .ind-title{flex-wrap:wrap}.vc .ind-title>div:first-child{flex:1 0 100%}.vc .ind-actions .cq-sis{flex:1 0 100%;justify-content:center}}</style>
 <style>.vc .pulse-home.sin-anim{animation:none!important}</style>
+<style>/* Recorrido único */
+.vp #scanfeedback:empty{display:none}
+.vp .uniCard{margin:0 15px 10px;padding:14px;border-radius:12px;border:2px solid #8fbf98;background:#eaf5ec;color:#1f2d27;display:grid;gap:6px}
+.vp .uniCard.alerta{border-color:#dd8a5c;background:#fdf0e7}.vp .uniCard.ask{border-color:#e0b72c;background:#fdf6dc}
+.vp .uniCard h3{margin:0;font-size:1.15rem}.vp .uniCard p{margin:0}.vp .uniId{font-variant-numeric:tabular-nums;color:#4f5f57}
+.vp .uniFicha{display:grid;gap:2px}.vp .uniFicha strong,.vp .uniOps strong{font-size:1.45rem;line-height:1.15}.vp .uniEmp{font-size:1.05rem}
+.vp .uniDup{margin-top:6px;padding-top:10px;border-top:1px solid #0002;display:grid;gap:8px}.vp .uniDup .button{min-height:46px;white-space:normal}
+.vp .uniOps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.vp .uniOps button{display:grid;gap:3px;text-align:left;padding:14px;min-height:96px;border:2px solid #c9d3cc;border-radius:12px;background:#fff;color:#1f2d27;font:inherit;cursor:pointer}.vp .uniOps em{font-style:normal;font-weight:700;color:#8a5a00}
+.vp .uniGrupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;padding:4px 15px 10px}
+.vp .uniGrupos button{display:grid;grid-template-columns:1fr auto;gap:4px 8px;text-align:left;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:9px;background:#fff;color:inherit;font:inherit;font-size:.9rem;cursor:pointer}
+.vp .uniGrupos button[aria-pressed=true]{outline:2px solid var(--base)}.vp .uniGrupos i{grid-column:1/-1;height:5px;border-radius:9px;background:linear-gradient(to right,#5fa06c var(--v),#e3e9e5 var(--v))}
+.vp .auditlist small{font-weight:600;color:var(--mid)}
+</style>
 </head><body>
 <div id="shellMsg"></div>
 <div class="vc" id="vCuartos" hidden><div id="cqBody"></div><div id="cqOverlay"></div></div>
@@ -2242,7 +2256,97 @@ async function fromQVW(buffer,asOf){
   }
   window.addEventListener('pagehide',stopCam);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam();});
+  /* ---------- recorrido único (en línea) ---------- */
+  let uni=null,porElegir=null,uniVer='',tarjeta='';
+  const corta=x=>String(x).replace(/^AC1\s+/,'');
+  const pareja=x=>x.empresa+'|'+x.cultivo;
+  const datosUni=()=>{
+    const leidas=new Map();for(const r of uni.recs)for(const x of r.entries)leidas.set(r.empresa+'|'+x.id,{...x,empresa:r.empresa,cultivo:r.cultivo});
+    const ver=x=>!uniVer||pareja(x)===uniVer,piso=annotated.filter(ver),enPiso=new Set(snap.rows.map(r=>r.empresa+'|'+r.id));
+    const ok=[],faltan=[];for(const r of piso)(leidas.has(r.empresa+'|'+r.id)?ok:faltan).push(r);
+    const otras=[...leidas.entries()].filter(([k,x])=>ver(x)&&!enPiso.has(k)).map(([,x])=>x);
+    return {leidas,piso,ok,faltan,otras};
+  };
+  function showUnico(){
+    audit=null;porElegir=null;tarjeta='';revision='';auditFilter='missing';readingQueue=[];uniVer='';
+    $('bodyview').innerHTML=`<section class="panel scanboard"><div class="panelhead"><h2>Recorrido de Post empaque</h2></div><form id="scanform" class="scanform"><label class="field">ID del pallet<input id="scanID" type="text" inputmode="numeric" maxlength="128" placeholder="Escanear o escribir ID" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="button primary" id="record" type="submit">Registrar</button><button class="button" id="camera" type="button">Usar cámara</button></form><div id="camBox" hidden><video id="camView" playsinline muted></video><p>Centra el código del pallet. Al registrar la lectura, apunta a la siguiente etiqueta.</p></div><div id="scancard"></div><div id="scanfeedback" role="status" aria-live="polite"></div><div id="auditview"></div></section>`;
+    $('scanform').onsubmit=ev=>{ev.preventDefault();const id=$('scanID').value;if(trim(id))enqueueReading(id);};
+    $('camera').onclick=()=>{if(cam||camTracks){stopCam();return;}startCamera();};
+    window.__recsHook=async()=>{ // lecturas de otros equipos
+      if(tab!=='scan'||!uni||scanBusy||porElegir||!$('auditview'))return;
+      try{const v=await call('/api/recorrido-unico',{op:'leer',vivo:true,auditKey:auditKey()});if(scanBusy||!$('auditview'))return;uni=v;audit={closedAt:v.closedAt};pintarUni();}catch{}
+    };
+    performUnico('leer');
+  }
+  const ficha=x=>`<b class="uniEmp">${e(corta(x.empresa))}</b><strong>${e(x.cultivo)}</strong><span>${x.kind==='en_piso'?e(x.presentacion)+' · '+count(x.cajas)+' cajas · '+count(x.dias)+(x.dias===1?' día':' días'):'Ya con manifiesto · folio '+e(x.folio)}</span>`;
+  function pintarTarjeta(){
+    const c=$('scancard');if(!c)return;
+    if(porElegir){
+      c.innerHTML=`<div class="uniCard ask" role="alert"><h3>${e(porElegir.id)} está repetido</h3><p>${porElegir.elegir[0].kind==='en_piso'?'Las dos están en piso.':'Las dos ya tienen manifiesto.'} ¿Cuál tienes enfrente?</p><div class="uniOps">${porElegir.elegir.map((x,i)=>`<button type="button" data-op="${i}">${ficha(x)}${x.leida?'<em>Ya escaneada</em>':''}</button>`).join('')}</div><button type="button" class="link" id="uniCancel">Cancelar lectura</button></div>`;
+      for(const b of c.querySelectorAll('[data-op]'))b.onclick=()=>{const x=porElegir.elegir[Number(b.dataset.op)];performUnico('escanear',x.id,{empresa:x.empresa});};
+      c.scrollIntoView({block:'center'});
+      $('uniCancel').onclick=()=>{porElegir=null;tarjeta='';pintarTarjeta();bloqueo();};
+      return;
+    }
+    if(!tarjeta){c.innerHTML='';return;}
+    const {pallet:x,entry,duplicate,otros}=tarjeta,otro=otros[0],bien=x.kind==='en_piso';
+    const estado=(duplicate?'Ya escaneada · ':'')+(bien?'En piso':x.kind==='manifestado'?'Ya tiene manifiesto':'No está en el corte');
+    c.innerHTML=`<div class="uniCard ${bien?'ok':'alerta'}"><h3>${estado}</h3><p class="uniId">${e(x.id)}</p>${x.kind==='fuera'?`<span>${entry?.review?'Ya revisada por Coordinación.':'Quedó guardada para revisión.'}</span>`:`<div class="uniFicha">${ficha(x)}</div>`}${bien?'':x.kind==='manifestado'?'<p>Aparece como embarcada pero sigue aquí. Avisa a Coordinación.</p>':''}${otro?`<div class="uniDup"><p>Ese número también existe en <b>${e(corta(otro.empresa))}</b>: ${e(otro.cultivo)}, ${otro.kind==='en_piso'?'en piso':'con manifiesto '+e(otro.folio)}.</p>${otro.leida?'':`<button type="button" class="button" id="uniOtro">${duplicate?'Es la otra, la de ':'No es esta, es la de '}${e(corta(otro.empresa))}</button>`}</div>`:''}</div>`;
+    if($('uniOtro'))$('uniOtro').onclick=()=>performUnico(duplicate?'escanear':'mover',otro.id,{empresa:otro.empresa,de:x.empresa});
+  }
+  function bloqueo(){
+    const no=!!audit?.closedAt||!!porElegir||scanBusy&&!draining;
+    for(const k of ['record','scanID'])if($(k))$(k).disabled=no;
+    if($('camera'))$('camera').disabled=!!audit?.closedAt;
+  }
+  function pintarUni(){
+    clearExportReceipt();
+    const d=datosUni(),fin=!!uni.closedAt,pend=fin?'No localizadas':'Por escanear';
+    const grupos=new Map();for(const r of annotated){const k=pareja(r),g=grupos.get(k)||{k,r,n:0,ok:0};g.n++;if(d.leidas.has(r.empresa+'|'+r.id))g.ok++;grupos.set(k,g);}
+    const lista=auditFilter==='missing'?d.faltan.slice().sort((a,b)=>b.age-a.age||a.id.localeCompare(b.id)).map(r=>({id:r.id,empresa:r.empresa,t:r.cultivo+' · '+r.presentacion+' · '+r.age+(r.age===1?' día':' días')})):(auditFilter==='exception'?d.otras:[...d.leidas.values()].filter(x=>!uniVer||pareja(x)===uniVer)).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(x=>({id:x.id,empresa:x.empresa,t:(scanNames[x.kind]||'Lectura')+' · '+x.cultivo+(x.ref?' · '+x.ref:'')}));
+    $('auditview').innerHTML=`<div class="auditsum">${[[d.piso.length,'Esperadas'],[d.ok.length,'Localizadas'],[d.faltan.length,pend],[d.otras.length,'Con aviso']].map(([n,l])=>`<div><strong>${count(n)}</strong><small>${l}</small></div>`).join('')}</div><div class="auditHead"><b>${fin?'Recorrido cerrado':'Recorrido en curso'}</b><button class="link" id="reloadAudit">Actualizar</button></div><div class="uniGrupos" role="group" aria-label="Avance por razón social y cultivo">${[...grupos.values()].sort((a,b)=>a.k.localeCompare(b.k,'es')).map(g=>`<button type="button" data-g="${e(g.k)}" aria-pressed="${uniVer===g.k}"><span>${e(corta(g.r.empresa))} · ${e(g.r.cultivo)}</span><b>${count(g.ok)} de ${count(g.n)}</b><i style="--v:${g.ok/g.n*100}%"></i></button>`).join('')}</div><div class="auditReports"><label class="field">Mostrar<select id="af"><option value="missing">${pend}</option><option value="recent">Lecturas registradas</option><option value="exception">Con aviso</option></select></label>${exportBar()}</div><div class="auditlist">${lista.slice(0,25).map(a=>`<div><b>${e(a.id)} <small>${e(corta(a.empresa))}</small></b><span>${e(a.t)}</span></div>`).join('')||'<p class="muted">Sin registros en esta vista.</p>'}</div>${lista.length>25?`<p class="scanpad muted help">Se muestran 25 de ${count(lista.length)}. Los reportes incluyen todas.</p>`:''}<div class="auditActions"><button class="button" id="closeAudit">${fin?'Reanudar recorrido':'Finalizar recorrido'}</button></div>`;
+    $('af').value=auditFilter;$('af').onchange=()=>{auditFilter=$('af').value;pintarUni();};
+    for(const b of app.querySelectorAll('[data-g]'))b.onclick=()=>{uniVer=uniVer===b.dataset.g?'':b.dataset.g;pintarUni();};
+    $('reloadAudit').onclick=()=>performUnico('leer');bindExports();
+    $('closeAudit').onclick=()=>{
+      stopCam();if(fin){performUnico('reanudar');return;}
+      const v=uniVer;uniVer='';const t=datosUni();uniVer=v;
+      open('Finalizar recorrido',`<p>${count(t.ok.length)} de ${count(t.piso.length)} tarimas en piso están localizadas. ${count(t.faltan.length)} quedarán como <b>no localizadas en este recorrido</b>.</p><div class="actionline"><button id="yesClose" class="button primary">Confirmar cierre</button></div>`);
+      $('yesClose').onclick=()=>{modal.close();performUnico('cerrar');};
+    };
+    bloqueo();
+  }
+  async function performUnico(op,id='',extra={}){
+    if(scanBusy)return;scanBusy=true;const epoch=scanEpoch;
+    for(const b of app.querySelectorAll('[data-tab],#closeAudit,#reloadAudit,#uniOtro,[data-op],#uniCancel'))b.disabled=true;
+    try{
+      const r=await call('/api/recorrido-unico',{op,id,auditKey:auditKey(),...extra});
+      if(epoch!==scanEpoch)return;
+      if(r.elegir){porElegir=r;tarjeta='';scanMessage('');stopCam();try{navigator.vibrate?.([120,60,120]);}catch{}return true;}
+      uni={closedAt:r.closedAt,recs:r.recs};audit={closedAt:r.closedAt};porElegir=null;
+      if(r.pallet){tarjeta=r;scanMessage('');if(r.pallet.kind!=='en_piso'||r.otros.length)try{navigator.vibrate?.(150);}catch{}}
+      else{tarjeta='';scanMessage(op==='cerrar'?'Recorrido cerrado. Puedes descargar el cotejo.':op==='reanudar'?'Recorrido reanudado.':audit.closedAt?'El recorrido está cerrado.':'Listo. Escanea cualquier tarima: la razón social y el cultivo se reconocen solos.');}
+      return true;
+    }catch(err){if(epoch===scanEpoch){scanMessage(err.message||'No se guardó la lectura. Intenta de nuevo.','review');if(!uni&&$('auditview')){$('auditview').innerHTML='<button id="tryAudit" class="button">Volver a cargar recorrido</button>';$('tryAudit').onclick=()=>performUnico('leer');}}}
+    finally{
+      scanBusy=false;
+      if(epoch===scanEpoch){for(const b of app.querySelectorAll('[data-tab]'))b.disabled=false;pintarTarjeta();if(uni)pintarUni();bloqueo();if(op!=='leer'&&!porElegir&&!cam&&$('scanID')&&!$('scanID').disabled)$('scanID').focus();}
+    }
+  }
+  function reporteUnico(){
+    if(!uni)throw Error('Espera a que cargue el recorrido.');
+    const d=datosUni(),track=uni.closedAt?'Cerrado':'En curso',falta=uni.closedAt?'No localizada':'Por escanear',filas=[];
+    const base=x=>({corte:snap.asOf,empresa:x.empresa,cultivo:x.cultivo,id:x.id,recorrido:track});
+    if(auditFilter!=='missing'){
+      const piso=new Map(annotated.map(r=>[r.empresa+'|'+r.id,r]));
+      for(const [k,x] of d.leidas){if(uniVer&&pareja(x)!==uniVer)continue;const r=piso.get(k);if(auditFilter==='exception'&&r)continue;filas.push({...base(x),fisico:scanNames[x.kind]||'Lectura',ref:x.ref,lectura:x.at,reviso:x.actor,dias:r?r.age:'',bultos:r?r.cajas:''});}
+    }else for(const r of d.faltan)filas.push({...base(r),fisico:falta,ref:r.presentacion,lectura:'',reviso:'',dias:r.age,bultos:r.cajas});
+    filas.sort((a,b)=>a.empresa.localeCompare(b.empresa,'es')||a.cultivo.localeCompare(b.cultivo,'es')||a.id.localeCompare(b.id));
+    const [emp,cul]=uniVer?uniVer.split('|'):['',''],nombre={missing:uni.closedAt?'No localizadas':'Por escanear',recent:'Lecturas registradas',exception:'Con aviso'}[auditFilter];
+    return {title:'Cotejo físico de pallets',context:reportContext(emp,cul,'Recorrido: '+track+'  ·  Vista: '+nombre),stats:[stat('Filas exportadas',filas.length),stat('Esperadas en el recorrido',d.piso.length),stat('Localizadas en el recorrido',d.ok.length)],rows:filas,columns:cols('empresa','cultivo','id','fisico','ref','dias','lectura','reviso'),csvColumns:cols('corte','empresa','cultivo','id','fisico','ref','dias','bultos','lectura','reviso','recorrido')};
+  }
   function showScan(){
+    if(online){showUnico();return;}
     const pairs=scopeOptions(),companies=unique(pairs.map(p=>p[0]));
     if(!companies.includes(scanCompany)){
       const selected=units.length===1?unique(snap.rows.filter(r=>unitOf(r)===units[0]).map(r=>r.empresa)):[];
@@ -2283,12 +2387,14 @@ async function fromQVW(buffer,asOf){
   }
   async function enqueueReading(id){
     if(audit?.closedAt||!audit){scanMessage('Espera a que se cargue un recorrido abierto.');return;}
+    if(porElegir)return; // primero hay que elegir la razón social
     readingQueue.push(id);$('scanID').value='';
     if(draining)return;
     draining=true;
     try{
       while(readingQueue.length){
         const next=readingQueue.shift();
+        if(porElegir){scanMessage('Vuelve a pasar: '+[next,...readingQueue].join(', '),'review');readingQueue=[];break;}
         if(!await performScan('escanear',next)){
           stopCam();$('scanID').value=next;
           if(readingQueue.length){scanMessage('Lecturas por verificar: '+[next,...readingQueue].join(', ')+'. Vuelve a pasar estas etiquetas.','review');readingQueue=[];}
@@ -2298,6 +2404,7 @@ async function fromQVW(buffer,asOf){
     }finally{draining=false;}
   }
   async function performScan(op,id=''){
+    if(online)return performUnico(op,id);
     if(scanBusy||!scanIndex)return;scanBusy=true;const epoch=scanEpoch;
     const setLocked=flag=>{
       for(const el of app.querySelectorAll('[data-tab],#manage,#scanUnit,#scanCult,#camera,#closeAudit,#reloadAudit'))el.disabled=flag;
@@ -2394,6 +2501,7 @@ async function fromQVW(buffer,asOf){
     return {title:'Inventario de pallets en piso',context:reportContext(company,crop||initial.crop,'Unidades: '+(units.join(', ')||'Todas'),active),stats:[stat('Tarimas',rows.length),stat('Bultos',rows.reduce((n,r)=>n+r.bultos,0))],rows,columns,csvColumns:cols('corte','unidad','empresa','cultivo','id','presentacion','cm','lote','fecha','dias','bultos','estado','embarque','secuencias')};
   }
   function auditReport(){
+    if(online)return reporteUnico();
     if(!audit||!scanIndex)throw Error('Selecciona una empresa y un cultivo y espera a que cargue el recorrido.');
     const floor=new Map(scanIndex.floor.map(r=>[r.id,r])),hits=new Set(),rows=[];
     const track=audit.closedAt?'Cerrado':'En curso';
@@ -2443,7 +2551,7 @@ async function fromQVW(buffer,asOf){
         try{
           const report=tab==='board'?boardReport():tab==='list'?inventoryReport():auditReport();
           const format=b.dataset.format;
-          const scope=tab==='scan'?[scanCompany,scanCrop]:[...units,company,crop||initial.crop];
+          const scope=tab==='scan'?(online?uniVer.split('|'):[scanCompany,scanCrop]):[...units,company,crop||initial.crop];
           const name=[{board:'Tablero',list:'Inventario',scan:'Cotejo'}[tab],...scope.filter(Boolean).map(slug),snap.asOf.slice(0,10)].join('_');
           const content=format==='pdf'?reportPDF(report):reportCSV(report);
           saveReport(b,name+'.'+format,content,format);
@@ -3393,6 +3501,60 @@ async function apiRecorrido(body){
   };
   return op==='leer'?run():withLock(docId,run);
 }
+/* Recorrido único: la lectura encuentra sola la razón social y el cultivo.
+   Se sigue guardando un documento por razón social y cultivo, así los reportes y permisos no cambian. */
+const SIN_ID='Sin identificar';
+let idxCache=null;
+function indiceGlobal(){
+  if(idxCache?.snap===S.snap)return idxCache;
+  const exacto=new Map(),corto=new Map(),add=(m,k,v)=>{const a=m.get(k);if(a)a.push(v);else m.set(k,[v]);};
+  const poner=x=>{add(exacto,x.id,x);if(/^\d+$/.test(x.id))add(corto,x.id.replace(/^0+(?=\d)/,''),x);};
+  for(const r of S.snap.rows)poner({id:r.id,empresa:r.empresa,cultivo:r.cultivo,kind:'en_piso',presentacion:r.presentacion,cajas:r.cajas,dias:assessment(r,S.snap.asOf).age});
+  for(const r of S.snap.manifestados||[])poner({id:r[2],empresa:r[0],cultivo:r[1],kind:'manifestado',folio:r[3]});
+  return idxCache={snap:S.snap,exacto,corto};
+}
+function buscarPallet(valor){
+  const raw=String(valor??'').trim().replace(/^\](C0|C1|Q3)/,'');
+  if(!raw||raw.length>128||/[\u0000-\u001f]/.test(raw))throw httpErr(400,'Lee únicamente el código que contiene el ID del pallet.');
+  const ix=indiceGlobal(),lista=ix.exacto.get(raw)||(/^\d+$/.test(raw)&&ix.corto.get(raw.replace(/^0+(?=\d)/,'')))||[];
+  if(new Set(lista.map(x=>x.empresa)).size!==lista.length)throw httpErr(400,'ID ambiguo. Captura el código completo con sus ceros iniciales.');
+  return {raw,lista};
+}
+async function apiRecorridoUnico(body){
+  if(!canMark())throw httpErr(403,'Tu acceso es solo de consulta.');
+  const {op,auditKey}=body;
+  if(auditKey!==(S.snap.auditKey||S.version||S.snap.asOf))throw httpErr(409,'El corte cambió. Carga el corte nuevo antes de continuar.');
+  const pares=()=>[...new Map(S.snap.rows.map(r=>[r.empresa+'|'+r.cultivo,[r.empresa,r.cultivo]])).values()];
+  const traer=async()=>{const q=await S.db.collection('recorridos').where('auditKey','==',auditKey).get();S.recs=q.docs.map(d=>({id:d.id,...d.data()}));};
+  const doc=(e,c)=>S.recs.find(r=>r.empresa===e&&r.cultivo===c);
+  const cerrado=()=>{const p=pares();return p.length>0&&p.every(([e,c])=>doc(e,c)?.audit?.closedAt);};
+  const vista=async()=>({closedAt:cerrado()?S.recs.map(r=>r.audit?.closedAt||'').sort().pop():'',recs:await Promise.all(S.recs.map(async r=>({empresa:r.empresa,cultivo:r.cultivo,entries:(await resolveAudit(r.audit||{entries:[]})).entries})))});
+  const una=(o,e,c,extra)=>apiRecorrido({op:o,empresa:e,cultivo:c,auditKey,...extra});
+  const guardar=async x=>{
+    if(cerrado())throw httpErr(409,'El recorrido está cerrado. Reanúdalo antes de escanear.');
+    const d=doc(x.empresa,x.cultivo);if(d?.audit?.closedAt)await una('reanudar',x.empresa,x.cultivo,{revision:d.revision});
+    return una('escanear',x.empresa,x.cultivo,{id:x.id});
+  };
+  if(op==='leer'){if(!body.vivo)await traer();return vista();}
+  if(op==='cerrar'||op==='reanudar'){
+    await traer();const todos=new Map(pares().map(p=>[p.join('|'),p]));for(const r of S.recs)todos.set(r.empresa+'|'+r.cultivo,[r.empresa,r.cultivo]);
+    await Promise.all([...todos.values()].map(async([e,c])=>{const l=await una('leer',e,c);await una(op,e,c,{revision:l.revision});}));
+    await traer();return vista();
+  }
+  const {raw,lista}=buscarPallet(body.id),piso=lista.filter(x=>x.kind==='en_piso');
+  const leida=x=>!!doc(x.empresa,x.cultivo)?.audit?.entries.some(y=>y.id===x.id);
+  let x=body.empresa?lista.find(y=>y.empresa===body.empresa):piso.length===1?piso[0]:lista.length===1?lista[0]:null;
+  if(!x&&lista.length>1)return {elegir:(piso.length?piso:lista).map(y=>({...y,leida:leida(y)})),id:lista[0].id};
+  if(!x)x={id:raw,empresa:SIN_ID,cultivo:SIN_ID,kind:'fuera'};
+  const r=await guardar(x);
+  if(op==='mover'){ // la lectura era de la otra razón social: se registra allá y se quita de aquí
+    const de=lista.find(y=>y.empresa===body.de);
+    if(de&&de.empresa!==x.empresa){const docId=recDocId(auditKey,de.empresa,de.cultivo),ref=S.db.doc('recorridos/'+docId);
+      await withLock(docId,async()=>{const cur=await ref.get();if(!cur.exists)return;const v=cur.data();await ref.set({...v,revision:newId(),audit:{...v.audit,entries:v.audit.entries.filter(y=>y.id!==de.id),changedAt:new Date().toISOString()}});});}
+  }
+  await traer();
+  return {...await vista(),pallet:x,entry:r.entry,duplicate:r.duplicate&&op!=='mover',otros:lista.filter(y=>y!==x).map(y=>({...y,leida:leida(y)}))};
+}
 function revDocId(){return String(S.snap.auditKey||'sin-corte').replace(/[^A-Za-z0-9_.~:@+-]/g,'_').slice(0,120);}
 const canReview=()=>S.role==='admin'||S.role==='supervisor'||(!S.prod&&S.role==='postempaque');
 function reviewRows(){
@@ -3414,6 +3576,7 @@ async function apiFetch(path,opts={}){
       if(method==='GET'){const d=await S.db.doc('piso/estado').get();S.estado=d.exists?d.data():{rev:0,marks:[]};data=shippingState(S.estado);}
       else data=await apiCuartosPut(body);
     }else if(path.startsWith('/api/revisiones'))data={rows:reviewRows(),cursor:''};
+    else if(path.startsWith('/api/recorrido-unico'))data=await apiRecorridoUnico(body);
     else if(path.startsWith('/api/recorrido'))data=await apiRecorrido(body);
     else if(path.startsWith('/api/corte'))data=await publishCut(body);
     else throw httpErr(400,'En Claude el acceso se administra desde Compartir.');
@@ -3721,7 +3884,7 @@ function subscribeRecs(){
   if(unsubRecs)unsubRecs();if(unsubRev)unsubRev();S.recs=[];S.revDoc=null;unsubRecs=null;unsubRev=null;
   const k=S.snap.auditKey;if(!k)return;
   const again=()=>{if(current==='cuartos'||V.path==='/pallets/revisiones')rerenderIfVisible();};
-  unsubRecs=S.db.collection('recorridos').where('auditKey','==',k).onSnapshot(s=>{S.recs=s.docs.map(d=>({id:d.id,...d.data()}));again();},()=>{});
+  unsubRecs=S.db.collection('recorridos').where('auditKey','==',k).onSnapshot(s=>{S.recs=s.docs.map(d=>({id:d.id,...d.data()}));again();window.__recsHook?.();},()=>{});
   unsubRev=S.db.doc('revisiones_corte/'+revDocId()).onSnapshot(d=>{S.revDoc=d.exists?d.data():null;again();},()=>{});
 }
 function subscribe(){
