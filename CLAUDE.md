@@ -89,6 +89,13 @@ Hay usuarios con asignación especial (por ejemplo, un supervisor solo para un c
 - Materiales nuevos: si una carta trae un material que no está activo en el catálogo, el administrador lo ve en Cartas y lo agrega ahí (funciones `cartas_materiales_faltantes` y `agregar_materiales_de_cartas`; queda registro en `auditoria`).
 - Dos cartas pueden tener el mismo producto y etiqueta: una es fija y la otra editable (para desviaciones de material). Es correcto, no es un duplicado.
 
+## Pisos en frío (carpeta `pisos/`, temporal)
+
+- Es **otro tablero**, independiente de esta app. Vive solo en la rama `pruebas`: https://pruebas.control-merma.pages.dev/pisos/
+- **No pasar la carpeta `pisos/` a `main`.** Al llevar cambios a la oficial, dejarla fuera (junto con esta sección).
+- Usa el Supabase de pruebas: Edge Function `pisos-api` y tablas `pisos_*`. No comparte usuarios ni datos con esta app.
+- Para quitarlo: borrar la carpeta `pisos/` y esta sección. Los datos siguen en Supabase. Más adelante tendrá su propio link.
+
 ## Navegación e indicadores
 
 - Barra inferior: Merma, Solicitud, Inventario, Reportes y Más (Cartas; Indicadores y Usuarios para administradores). Supervisor y Preempaque ven Cartas directo en la barra.
