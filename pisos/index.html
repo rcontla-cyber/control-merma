@@ -4266,32 +4266,32 @@ function arPonId(r,k,cli){ // tarima exacta: suma una al renglón de ese product
 }
 /* ---------- Embarques: lo programado en Consulta recibe número de carga y unidad ---------- */
 const cgMax=c=>c.full?22:30; // tarimas por caja: sencillo 30, full 22 y 22
-/* Imagen de la carga: un renglón por tarima con carta material, presentación y número. */
+/* Imagen de la carga: un renglón por tarima con carta material, presentación, cajas y número. */
 const imgLogo=new Image();imgLogo.src=typeof VIVA_LOGO==='string'?VIVA_LOGO:'';
 const imgLetras=()=>{for(const x of ['700 60px Manrope','500 27px "DM Sans"','600 27px "DM Sans"','700 32px "DM Sans"'])document.fonts?.load(x).catch(()=>{});};
 function filasImagen(k){
   const f=rowByKey();
   return lineasDe(k).flatMap(l=>{
     const p=l.sel?.length===1&&l.sel[0].split('|')[1]||l.nom,nom=l.cult&&!norm(p).startsWith(norm(l.cult))?l.cult+' '+p:p,una=Array.isArray(l.cm)?'':l.cm||'';
-    if(l.uni==='cajas')return [{cm:una,nom,id:cnt(l.cant)+' cajas',cajas:true}];
-    const r=(l.ids||[]).map((z,i)=>({cm:f.get(z)?.cm||una||l.cm?.[i]||'',nom,id:idDe(z)})).sort((a,b)=>a.cm.localeCompare(b.cm)||a.id.localeCompare(b.id,'es',{numeric:true}));
-    for(let n=cgPide(l)-r.length;n>0;n--)r.push({cm:una,nom,id:''});
+    if(l.uni==='cajas')return [{cm:una,nom,n:l.cant,id:'',cajas:true}];
+    const r=(l.ids||[]).map((z,i)=>({cm:f.get(z)?.cm||una||l.cm?.[i]||'',nom,n:f.get(z)?.cajas||(Array.isArray(l.cj)?l.cj[i]:l.cj)||0,id:idDe(z)})).sort((a,b)=>a.cm.localeCompare(b.cm)||a.id.localeCompare(b.id,'es',{numeric:true}));
+    for(let n=cgPide(l)-r.length;n>0;n--)r.push({cm:una,nom,n:0,id:''});
     return r;
   });
 }
 function dibujaCaja(c,k){
   const W=1080,X=[40,104,268,1040],filas=filasImagen(k),cv=document.createElement('canvas'),x=cv.getContext('2d'),T='Manrope,"Segoe UI",Arial,sans-serif',B='"DM Sans","Segoe UI",Arial,sans-serif',FN='500 27px '+B,FP='700 32px '+B;
-  x.font=FP;const wId=Math.max(110,...filas.map(r=>x.measureText(r.id||'').width)),ancho=X[3]-wId-28-X[2];
+  x.font=FP;const wId=Math.max(110,...filas.map(r=>x.measureText(r.id||'').width)),wN=Math.max(80,...filas.map(r=>x.measureText(cnt(r.n)).width)),XN=X[3]-wId-36,ancho=XN-wN-28-X[2];
   x.font=FN;for(const r of filas){r.t=[];let a='';for(const p of r.nom.split(/\s+/)){const b=a?a+' '+p:p;if(a&&x.measureText(b).width>ancho){r.t.push(a);a=p;}else a=b;}r.t.push(a);r.h=Math.max(66,r.t.length*34+28);}
   const H0=196,H1=58,HF=96;cv.width=W;cv.height=H0+H1+HF+filas.reduce((n,r)=>n+r.h,0);
   const caja=(col,y,h)=>{x.fillStyle=col;x.fillRect(0,y,W,h);},di=(t,px,y,fo,col,al='left')=>{x.font=fo;x.fillStyle=col;x.textAlign=al;x.fillText(t,px,y);};
   x.textBaseline='middle';caja('#fff',0,cv.height);caja('#173e32',0,H0);caja('#efc938',0,12);
   di(cgTitulo(c,k),X[0],84,'700 60px '+T,'#fff');di([cgFolio(c),cgUnidad(c),fmtDate(c.dia)].filter(Boolean).join(' · '),X[0],148,'500 30px '+B,'#dbe6dd');
   if(imgLogo.complete&&imgLogo.naturalWidth){const h=54,w=h*imgLogo.naturalWidth/imgLogo.naturalHeight;x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(X[3]-w-30,48,w+30,h+24,12):x.rect(X[3]-w-30,48,w+30,h+24);x.fill();x.drawImage(imgLogo,X[3]-w-15,60,w,h);}
-  let y=H0;caja('#dfe8da',y,H1);di('Carta',X[1],y+H1/2,'600 25px '+B,'#52665e');di('Presentación',X[2],y+H1/2,'600 25px '+B,'#52665e');di('Pallet',X[3],y+H1/2,'600 25px '+B,'#52665e','right');y+=H1;
-  filas.forEach((r,i)=>{const m=y+r.h/2;if(i%2)caja('#f3f6f0',y,r.h);caja('#dfe6da',y,1);di(String(i+1),X[0],m,'500 24px '+B,'#6b7c74');di(r.cm||'—',X[1],m,FP,'#173e32');r.t.forEach((t,j)=>di(t,X[2],m+(j-(r.t.length-1)/2)*34,FN,'#173e32'));di(r.id||'—',X[3],m,FP,'#173e32','right');y+=r.h;});
-  const n=filas.filter(r=>!r.cajas).length,cj=lineasDe(k).reduce((a,l)=>a+(l.uni==='cajas'?l.cant:0),0);
-  caja('#efc938',y,HF);di('Total',X[0],y+HF/2,'700 38px '+T,'#173e32');di([n?n+(n===1?' pallet':' pallets'):'',cj?cnt(cj)+' cajas':''].filter(Boolean).join(' + '),X[3],y+HF/2,'700 38px '+T,'#173e32','right');
+  let y=H0;caja('#dfe8da',y,H1);di('Carta',X[1],y+H1/2,'600 25px '+B,'#52665e');di('Presentación',X[2],y+H1/2,'600 25px '+B,'#52665e');di('Cajas',XN,y+H1/2,'600 25px '+B,'#52665e','right');di('Pallet',X[3],y+H1/2,'600 25px '+B,'#52665e','right');y+=H1;
+  filas.forEach((r,i)=>{const m=y+r.h/2;if(i%2)caja('#f3f6f0',y,r.h);caja('#dfe6da',y,1);di(String(i+1),X[0],m,'500 24px '+B,'#6b7c74');di(r.cm||'—',X[1],m,FP,'#173e32');r.t.forEach((t,j)=>di(t,X[2],m+(j-(r.t.length-1)/2)*34,FN,'#173e32'));di(r.n?cnt(r.n):'—',XN,m,'500 30px '+B,'#173e32','right');di(r.id||'—',X[3],m,FP,'#173e32','right');y+=r.h;});
+  const n=filas.filter(r=>!r.cajas).length,cj=filas.every(r=>r.n)?filas.reduce((a,r)=>a+r.n,0):0;
+  caja('#efc938',y,HF);di('Total',X[0],y+HF/2,'700 38px '+T,'#173e32');di([n?n+(n===1?' pallet':' pallets'):'',cj?cnt(cj)+(cj===1?' caja':' cajas'):''].filter(Boolean).join(' · '),X[3],y+HF/2,'700 38px '+T,'#173e32','right');
   return cv;
 }
 /* Todo sin esperas: el celular solo deja compartir en el mismo toque. */
@@ -4316,13 +4316,13 @@ const cgAbiertas=()=>{const h=diaMenos(S.snap.asOf.slice(0,10),1);return (S.carg
 const EM={el:null,ed:'',sucio:false,quita:new Set(),otra:'',a:'',num:0,dia:'',full:false,caja:1,abre:''};
 async function guardarCargas(fn){ // fn(lista, programadas) → lista, o {lista, prog}
   return withLock('cargas',async()=>{
-    const ref=S.db.doc('corte/cargas'),d=await ref.get(),o=d.exists?d.data():{},f=rowByKey(),carta=new Map();
-    for(const c of o.lista||[])for(const l of c.cajas.flatMap(lineasDe))(l.ids||[]).forEach((z,i)=>carta.set(z,Array.isArray(l.cm)?l.cm[i]:l.cm));
+    const ref=S.db.doc('corte/cargas'),d=await ref.get(),o=d.exists?d.data():{},f=rowByKey(),carta=new Map(),bultos=new Map();
+    for(const c of o.lista||[])for(const l of c.cajas.flatMap(lineasDe))(l.ids||[]).forEach((z,i)=>{carta.set(z,Array.isArray(l.cm)?l.cm[i]:l.cm);bultos.set(z,Array.isArray(l.cj)?l.cj[i]:l.cj);});
     const r=fn(o.lista||[],o.programadas||[]);
     const lista=(Array.isArray(r)?r:r.lista).sort((a,b)=>cgOrden(b,a)).slice(0,120),puesta=new Set(lista.filter(c=>c.estado!=='embarcada').flatMap(c=>c.cajas.flatMap(k=>lineasDe(k).flatMap(l=>l.ids||[]))));
     const visto=new Set(),prog=(Array.isArray(r)?o.programadas||[]:r.prog).filter(p=>f.has(p.k)&&!noExiste(p.k)&&!puesta.has(p.k)&&!visto.has(p.k)&&visto.add(p.k));
     let folio=Math.max(o.folio||0,...lista.map(c=>c.folio||0));for(const c of [...lista].sort((a,b)=>(a.at||'').localeCompare(b.at||'')))if(!c.folio)c.folio=++folio;
-    for(const l of lista.flatMap(c=>c.cajas.flatMap(lineasDe)))if(l.ids?.length){const v=l.ids.map(z=>f.get(z)?.cm||carta.get(z)||'');if(v.some(Boolean))l.cm=v.every(z=>z===v[0])?v[0]:v;else delete l.cm;}
+    for(const l of lista.flatMap(c=>c.cajas.flatMap(lineasDe)))if(l.ids?.length)for(const [q,v] of [['cm',l.ids.map(z=>f.get(z)?.cm||carta.get(z)||'')],['cj',l.ids.map(z=>f.get(z)?.cajas||bultos.get(z)||0)]]){if(v.some(Boolean))l[q]=v.every(z=>z===v[0])?v[0]:v;else delete l[q];}
     while(new Blob([JSON.stringify(lista)]).size>200*1024){const i=lista.findLastIndex(c=>c.estado==='embarcada');if(i<0)break;lista.splice(i,1);} // el servidor acepta hasta 256 KB
     await ref.set({lista,programadas:prog,folio});S.cargas=lista;S.programadas=prog;window.__palletsHooks?.embarques();
   });
