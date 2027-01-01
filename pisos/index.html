@@ -1580,7 +1580,7 @@ dialog{color:var(--ink);border-color:var(--line)}.ind p,.cut-stamp,.ind-section>
 .vp .pb{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:20;width:min(100%,720px);box-sizing:border-box;background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(15,35,28,.16);padding:12px 14px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.vp .pb[hidden]{display:none}.vp #ordenG{width:auto;max-width:none;min-width:168px}.vp .pb>.button{min-height:50px}.vp .pb details{grid-column:1/-1}.vp .pb summary{min-height:36px;display:flex;align-items:center;font-size:.9rem;font-weight:650;color:var(--deep);cursor:pointer}.vp .pb details div{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.vp .pb label{display:block;margin-top:8px;font-size:.86rem;color:var(--mid)}.vp .pb label input{display:block;width:100%;box-sizing:border-box;min-height:44px;font-size:16px}.vp .conBarra{padding-bottom:140px}
 .vp a.cg-nueva{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}.vp a.cm-l{display:flex;align-items:center}
 .vp .busca{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px;margin:0 0 10px}.vp .busca .searchBar{margin:0}.vp .busca .button{min-height:48px;padding:0;position:relative;display:flex;align-items:center;justify-content:center}.vp .busca .filterCount{position:absolute;top:-6px;right:-6px}
-.vp .masBtn{min-width:48px;min-height:44px;letter-spacing:1px}.vp .masMenu{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 14px 8px;margin:0 0 12px}.vp .masMenu[hidden]{display:none}.vp .masMenu .exportbar{display:flex;gap:8px;padding:8px 0}.vp .masMenu a,.vp .masMenu #manage{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;border:0;border-top:1px solid var(--line);background:none;padding:0;font:inherit;font-weight:600;color:var(--deep);text-decoration:none;cursor:pointer}
+.vp .lsO{display:block;width:100%;margin-top:1px}.vp .lsO b{font-size:1em;color:var(--deep)}.vp .rv-d{display:flex;justify-content:space-between;padding:12px 16px 8px;border-top:1px solid var(--line);background:#f1f5ee}.vp .masBtn{min-width:48px;min-height:44px;letter-spacing:1px}.vp .masMenu{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 14px 8px;margin:0 0 12px}.vp .masMenu[hidden]{display:none}.vp .masMenu .exportbar{display:flex;gap:8px;padding:8px 0}.vp .masMenu a,.vp .masMenu #manage{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;border:0;border-top:1px solid var(--line);background:none;padding:0;font:inherit;font-weight:600;color:var(--deep);text-decoration:none;cursor:pointer}
 .vp .nTab{background:var(--deep);color:#fff;border-radius:11px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:.8rem;padding:0 5px;box-sizing:border-box}.vp .nTab[hidden]{display:none}.vp .appNav:has(.nTab) button{flex:1 1 auto;width:auto;padding-left:8px;padding-right:8px;gap:5px}
 .vp .lsH{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 14px}.vp .lsH h2{margin:0;font-size:1.05rem;flex:1;min-width:0}.vp .lsH span{font-weight:700}.vp .lsH select{width:auto;max-width:none;min-height:40px;font-size:16px}.vp .lsH .loadCheck{margin:0 0 0 -6px}
 .vp .lsR{display:flex;border-top:1px solid var(--line)}.vp .lsR .loadCheck{padding-left:8px}.vp .lsR:has(input:checked){background:var(--wash,#eef3ea)}.vp .lsR>button{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;text-align:left;border:0;background:none;padding:10px 14px 10px 6px;font:inherit;color:inherit;cursor:pointer}.vp .lsA b{font-size:1.05rem}.vp .lsR small{font-size:.82rem;color:var(--mid)}.vp .lsB{grid-column:1/-1;font-size:.93rem;line-height:1.3}.vp .lsB small{display:block}.vp .lsB .loadTag{display:inline-block;margin:3px 6px 0 0}.vp .lsM{width:100%;min-height:50px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-weight:650;color:var(--deep);cursor:pointer}
@@ -1695,12 +1695,15 @@ function validateSnapshot(data) {
     const id=trim(r.id), fecha=day(r.fecha), cajas=Number(r.cajas);
     const posterior=fecha>data.asOf.slice(0,10);
     if(r.cajas==null||trim(r.cajas)===''||!Number.isFinite(cajas)||cajas<0)throw Error('Bultos inválidos para '+id+'.');
-    const dataRow={id,empresa:trim(r.empresa),unidad:trim(r.unidad),cultivo:trim(r.cultivo),presentacion:trim(r.presentacion),fecha,cajas,cm:trim(r.cm),cuarto:trim(r.cuarto),lote:trim(r.lote),secuencias:Number(r.secuencias??1),...observations(r),...(trim(r.marca)?{marca:trim(r.marca)}:{}),...(Number(r.kilos)>0?{kilos:Number(r.kilos)}:{}),...(trim(r.creo)?{creo:trim(r.creo),creado:trim(r.creado)}:{}),...(posterior?{posterior:true}:{})};
+    const dataRow={id,empresa:trim(r.empresa),unidad:trim(r.unidad),cultivo:trim(r.cultivo),presentacion:trim(r.presentacion),fecha,cajas,cm:trim(r.cm),cuarto:trim(r.cuarto),lote:trim(r.lote),secuencias:Number(r.secuencias??1),...observations(r),...(trim(r.origen)?{origen:trim(r.origen)}:{}),...(trim(r.marca)?{marca:trim(r.marca)}:{}),...(Number(r.kilos)>0?{kilos:Number(r.kilos)}:{}),...(trim(r.creo)?{creo:trim(r.creo),creado:trim(r.creado)}:{}),...(posterior?{posterior:true}:{})};
     if(!Number.isSafeInteger(dataRow.secuencias)||dataRow.secuencias<1)throw Error('Número de secuencias inválido para '+id+'.');
     const k=key(dataRow);if(ids.has(k))throw Error('Pallet repetido en la misma empresa: '+id);ids.add(k);return dataRow;
   });
   return {asOf:data.asOf,rows,manifestados:validateManifest(data.manifestados||[],ids),auditKey:trim(data.auditKey)};
 }
+/* Compraventa: origen = "empresa|número" del pallet original. Es la misma tarima con dos números. */
+const origenId=r=>r.origen?r.origen.slice(r.origen.lastIndexOf('|')+1).replace(/^0+(?=\d)/,''):'';
+const origenEmp=r=>r.origen?r.origen.slice(0,r.origen.lastIndexOf('|')):'';
 function validateManifest(refs,floorIds){
   if(!Array.isArray(refs)||refs.length>150000)throw Error('Catálogo de manifiestos inválido.');
   const unique=new Map();
@@ -2100,7 +2103,7 @@ async function fromQVW(buffer,asOf){
   const distinctUnits=()=>snap.rows.some(r=>r.unidad&&r.unidad!==r.empresa);
   function scopeParams(){const p=new URLSearchParams();for(const u of units)p.append('unidad',u);if(crop)p.set('cultivo',crop);if(brand)p.set('marca',brand);return p;}
   const options=(items,first)=> (first?`<option value="">${e(first)}</option>`:'')+items.map(x=>`<option value="${e(x)}">${e(x)}</option>`).join('');
-  function annotate(){annotated=snap.rows.map(r=>({...r,...assessment(r,snap.asOf),match:norm([r.id,r.presentacion,r.cm,r.lote,/^\d{4}(10|84)$/.test(r.cm||'')?'cachado':''].join(' '))}));}
+  function annotate(){annotated=snap.rows.map(r=>({...r,...assessment(r,snap.asOf),match:norm([r.id,r.origen?r.origen.split('|').pop():'',r.presentacion,r.cm,r.lote,/^\d{4}(10|84)$/.test(r.cm||'')?'cachado':''].join(' '))}));}
 
   const selectedLoads=new Set();
   let shippingRows=new Map(),shippingRevision='',shippingCut=null,shippingMessage='';
@@ -2196,7 +2199,7 @@ async function fromQVW(buffer,asOf){
     if(tab==='scan'){showScan();return;}
     if(tab==='emb'){$('bodyview').innerHTML='<div id="embView"></div>';window.__embarques($('embView'));return;}
     if(online){
-      $('bodyview').innerHTML=`<div id="masMenu" class="masMenu" hidden>${exportBar()}<a id="reviewShortcut" href="/pallets/revisiones">Pallets por revisar <b>…</b></a>${multi?'<a href="/pallets/operacion#bajas">Por dar de baja</a><a href="/pallets/operacion#cambios">Qué cambió</a>':''}<a id="historyLink">Historial de piso</a>${admin?'<button type="button" id="manage">Administrar</button>':''}</div><div class="busca"><label class="searchBar">${icon('search')}<input id="query" type="search" aria-label="Buscar pallet" placeholder="Buscar ID, producto o lote"></label><button class="button" id="editFilters" aria-haspopup="dialog" aria-label="Filtros">${icon('filter')}<span class="filterCount" id="filterCount" hidden></span></button></div><div class="scopeSummary" id="scopeSummary"></div><div class="stats smallstats" id="stats"></div><div id="bodyresults"></div>`;
+      $('bodyview').innerHTML=`<div id="masMenu" class="masMenu" hidden>${exportBar()}<a id="reviewShortcut" href="/pallets/revisiones">Pallets por revisar <b>…</b></a>${multi?'<a href="/pallets/operacion#bajas">Por dar de baja</a><a href="/pallets/operacion#riveros">Falta manifestar en Riveros <b>'+count(window.__porMan?.()||0)+'</b></a><a href="/pallets/operacion#cambios">Qué cambió</a>':''}<a id="historyLink">Historial de piso</a>${admin?'<button type="button" id="manage">Administrar</button>':''}</div><div class="busca"><label class="searchBar">${icon('search')}<input id="query" type="search" aria-label="Buscar pallet" placeholder="Buscar ID, producto o lote"></label><button class="button" id="editFilters" aria-haspopup="dialog" aria-label="Filtros">${icon('filter')}<span class="filterCount" id="filterCount" hidden></span></button></div><div class="scopeSummary" id="scopeSummary"></div><div class="stats smallstats" id="stats"></div><div id="bodyresults"></div>`;
       $('masBtn').onclick=()=>{const m=$('masMenu');m.hidden=!m.hidden;$('masBtn').setAttribute('aria-expanded',!m.hidden);if(!m.hidden)refreshReviewCount();};
       if($('manage'))$('manage').onclick=()=>{stopCam();manage();};
       if(shippingCut!==version)loadShipping();
@@ -2268,7 +2271,7 @@ async function fromQVW(buffer,asOf){
   function drawLista(){
     view.sort((a,b)=>(ordenL==='nuevo'?a.age-b.age:b.age-a.age)||a.id.localeCompare(b.id)||a.empresa.localeCompare(b.empresa));
     const ver=view.slice(0,tope),quita=state!=='all'?labels[state]:exact!==''?exact+(exact==='1'?' día':' días'):bucket?'7 días o más':'';
-    $('bodyresults').innerHTML=`<section class="panel ls"><div class="lsH">${admin?`<label class="loadCheck"><input type="checkbox" id="lsTodas" aria-label="Seleccionar todas las de la lista"></label>`:''}<h2>${count(view.length)} ${view.length===1?'tarima':'tarimas'}</h2>${quita?`<button id="clear" class="button">${quita} ×</button>`:''}<select id="ordenL" aria-label="Ordenar"><option value="viejo">Más vieja</option><option value="nuevo" ${ordenL==='nuevo'?'selected':''}>Más reciente</option></select></div>${shippingMessage?`<p class="gpMsg" role="status">${e(shippingMessage)}${!shippingRevision?' <button id="retryLoads" class="button">Reintentar</button>':''}</p>`:''}${ver.map((r,i)=>{const s=shippingRows.get(key(r)),l=shipLabel(r);return `<div class="lsR">${admin?`<label class="loadCheck"><input type="checkbox" data-load="${i}" aria-label="Seleccionar ${e(r.id)} de ${e(r.empresa)}" ${libreL(r)?'':'disabled'}></label>`:''}<button data-row="${i}"><span class="lsA"><b>${e(r.id.replace(/^0+(?=\d)/,''))}</b> <small>${e(r.empresa.replace(/^AC1 /,''))}</small></span><span class="badge ${r.state}">${r.age} ${r.age===1?'día':'días'}</span><span class="lsB">${e(corto(r))}${r.marca?' · '+e(r.marca):''}<small>${fmtDate(r.fecha)} · ${count(r.cajas)} bultos${r.creo?' · '+e(r.creo)+(r.creado?' '+e(r.creado.slice(11,16)):''):''}</small>${l?`<small class="loadTag">${e(l)}</small>`:''}${s?.cachado&&r.marca!=='Cachado'?'<small class="loadTag">Cachado</small>':''}${r.posterior?'<small class="loadTag postTag">Empaque posterior al corte</small>':''}</span></button></div>`;}).join('')||'<p class="empty">Sin tarimas con estos filtros.</p>'}${view.length>ver.length?`<button class="lsM" id="lsMas">Ver más (${count(view.length-ver.length)})</button>`:''}</section>`;
+    $('bodyresults').innerHTML=`<section class="panel ls"><div class="lsH">${admin?`<label class="loadCheck"><input type="checkbox" id="lsTodas" aria-label="Seleccionar todas las de la lista"></label>`:''}<h2>${count(view.length)} ${view.length===1?'tarima':'tarimas'}</h2>${quita?`<button id="clear" class="button">${quita} ×</button>`:''}<select id="ordenL" aria-label="Ordenar"><option value="viejo">Más vieja</option><option value="nuevo" ${ordenL==='nuevo'?'selected':''}>Más reciente</option></select></div>${shippingMessage?`<p class="gpMsg" role="status">${e(shippingMessage)}${!shippingRevision?' <button id="retryLoads" class="button">Reintentar</button>':''}</p>`:''}${ver.map((r,i)=>{const s=shippingRows.get(key(r)),l=shipLabel(r);return `<div class="lsR">${admin?`<label class="loadCheck"><input type="checkbox" data-load="${i}" aria-label="Seleccionar ${e(r.id)} de ${e(r.empresa)}" ${libreL(r)?'':'disabled'}></label>`:''}<button data-row="${i}"><span class="lsA"><b>${e(r.id.replace(/^0+(?=\d)/,''))}</b> <small>${e(r.empresa.replace(/^AC1 /,''))}</small>${r.origen?`<small class="lsO">Original ${e(corta(origenEmp(r)))} <b>${e(origenId(r))}</b></small>`:''}</span><span class="badge ${r.state}">${r.age} ${r.age===1?'día':'días'}</span><span class="lsB">${e(corto(r))}${r.marca?' · '+e(r.marca):''}<small>${fmtDate(r.fecha)} · ${count(r.cajas)} bultos${r.creo?' · '+e(r.creo)+(r.creado?' '+e(r.creado.slice(11,16)):''):''}</small>${l?`<small class="loadTag">${e(l)}</small>`:''}${s?.cachado&&r.marca!=='Cachado'?'<small class="loadTag">Cachado</small>':''}${r.posterior?'<small class="loadTag postTag">Empaque posterior al corte</small>':''}</span></button></div>`;}).join('')||'<p class="empty">Sin tarimas con estos filtros.</p>'}${view.length>ver.length?`<button class="lsM" id="lsMas">Ver más (${count(view.length-ver.length)})</button>`:''}</section>`;
     if(!$('palletActions')){const z=document.createElement('div');z.id='palletActions';z.className='pb';z.hidden=true;app.parentElement.append(z);}
     $('ordenL').onchange=ev=>{ordenL=ev.target.value;draw();};
     if($('clear'))$('clear').onclick=()=>{state='all';exact='';bucket='';draw();};
@@ -2356,14 +2359,15 @@ async function fromQVW(buffer,asOf){
   const empresaQR=t=>!/rastreo/i.test(t)||t.length<60?undefined:QR_EMPRESA.find(([k])=>t.includes(k))?.[1]??null;
   function manejarQR(emp){
     if(porElegir){
-      const x=emp&&porElegir.elegir.find(y=>y.empresa===emp);
+      const x=emp&&porElegir.elegir.find(y=>(y.via||y.empresa)===emp);
       if(!x){scanMessage('No pude reconocer la razón social en ese QR. Toca la que dice la etiqueta.','review');return;}
-      performUnico('escanear',x.id,{empresa:x.empresa,qr:true});return;
+      performUnico('escanear',x.id,{empresa:x.empresa,exacto:true,qr:true});return;
     }
     if(!tarjeta||!emp){scanMessage('Ese es el QR. Para registrar la tarima, escanea el código de barras.','review');return;}
-    const x=tarjeta.pallet,otro=tarjeta.otros.find(y=>y.empresa===emp);
-    if(x.empresa===emp){tarjeta.qr=true;pintarTarjeta();}
-    else if(otro)performUnico(tarjeta.duplicate?'escanear':'mover',otro.id,{empresa:otro.empresa,de:x.empresa,qr:true});
+    const x=tarjeta.pallet,otro=tarjeta.otros.find(y=>(y.via||y.empresa)===emp);
+    if((x.via||x.empresa)===emp||!otro&&(x.empresa===emp||origenEmp(x)===emp)){ // la tarima de compraventa trae las dos etiquetas
+      tarjeta.qr=true;pintarTarjeta();}
+    else if(otro)performUnico(tarjeta.duplicate?'escanear':'mover',otro.id,{empresa:otro.empresa,exacto:true,de:x.empresa,deId:x.id,qr:true});
     else if(x.kind!=='fuera')scanMessage('El QR dice '+corta(emp)+', pero ese número solo está en '+corta(x.empresa)+'. Avisa a Coordinación.','review');
   }
   /* Lectura de imágenes: usa el lector del celular si existe y, si no, ZXing */
@@ -2383,7 +2387,7 @@ async function fromQVW(buffer,asOf){
     const v=$('camView');if(!v?.videoWidth)return null;
     const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return c;
   }
-  const corta=x=>String(x).replace(/^AC1\s+/,'');
+  const corta=x=>String(x).replace(/^AC1\s+/,''),origenSin=x=>String(x).replace(/^0+(?=\d)/,'');
   const pareja=x=>x.empresa+'|'+x.cultivo;
   const datosUni=()=>{
     const leidas=new Map();for(const r of uni.recs)for(const x of r.entries)leidas.set(r.empresa+'|'+x.id,{...x,empresa:r.empresa,cultivo:r.cultivo});
@@ -2413,12 +2417,12 @@ async function fromQVW(buffer,asOf){
     };
     performUnico('leer');
   }
-  const ficha=x=>`<b class="uniEmp">${e(corta(x.empresa))}</b><strong>${e(x.cultivo)}</strong><span>${x.kind==='en_piso'?e(x.presentacion)+' · '+count(x.cajas)+' cajas · '+count(x.dias)+(x.dias===1?' día':' días'):'Ya con manifiesto · folio '+e(x.folio)}</span>`;
+  const ficha=x=>`<b class="uniEmp">${e(corta(x.via||x.empresa))}</b>${x.origen?`<span>${e(corta(x.empresa))} ${e(origenSin(x.id))} · original ${e(corta(origenEmp(x)))} ${e(origenId(x))}</span>`:''}<strong>${e(x.cultivo)}</strong><span>${x.kind==='en_piso'?e(x.presentacion)+' · '+count(x.cajas)+' cajas · '+count(x.dias)+(x.dias===1?' día':' días'):'Ya con manifiesto · folio '+e(x.folio)}</span>`;
   function pintarTarjeta(){
     const c=$('scancard');if(!c)return;
     if(porElegir){
       c.innerHTML=`<div class="uniCard ask" role="alert"><h3>${e(porElegir.id)} está repetido</h3><p>${porElegir.elegir[0].kind==='en_piso'?'Las dos están en piso.':'Las dos ya tienen manifiesto.'} Escanea el <b>QR</b> de la etiqueta o toca lo que dice en <b>Shipper</b>.</p><div class="uniOps">${porElegir.elegir.map((x,i)=>`<button type="button" data-op="${i}">${ficha(x)}${x.leida?'<em>Ya escaneada</em>':''}</button>`).join('')}</div><button type="button" class="link" id="uniCancel">Cancelar lectura</button></div>`;
-      for(const b of c.querySelectorAll('[data-op]'))b.onclick=()=>{const x=porElegir.elegir[Number(b.dataset.op)];performUnico('escanear',x.id,{empresa:x.empresa});};
+      for(const b of c.querySelectorAll('[data-op]'))b.onclick=()=>{const x=porElegir.elegir[Number(b.dataset.op)];performUnico('escanear',x.id,{empresa:x.empresa,exacto:true});};
       c.scrollIntoView({block:'center'});
       $('uniCancel').onclick=()=>{porElegir=null;tarjeta='';pintarTarjeta();bloqueo();};
       return;
@@ -2426,8 +2430,8 @@ async function fromQVW(buffer,asOf){
     if(!tarjeta){c.innerHTML='';return;}
     const {pallet:x,entry,duplicate,otros}=tarjeta,otro=otros[0],bien=x.kind==='en_piso';
     const estado=(duplicate?'Ya escaneada · ':'')+(bien?'En piso':x.kind==='manifestado'?'Ya tiene manifiesto':'No está en el corte');
-    c.innerHTML=`<div class="uniCard ${bien?'ok':'alerta'}"><h3>${estado}</h3><p class="uniId">${e(x.id)}</p>${x.kind==='fuera'?`<span>${entry?.review?'Ya revisada por Coordinación.':'Quedó guardada para revisión.'}</span>`:`<div class="uniFicha">${ficha(x)}</div>`}${bien?'':x.kind==='manifestado'?'<p>Aparece como embarcada pero sigue aquí. Avisa a Coordinación.</p>':''}${tarjeta.qr?`<p><b>✓ Razón social confirmada con el QR</b></p>`:otro?`<div class="uniDup"><p>Ese número también existe en <b>${e(corta(otro.empresa))}</b>: ${e(otro.cultivo)}, ${otro.kind==='en_piso'?'en piso':'con manifiesto '+e(otro.folio)}. Si tienes duda, escanea el QR.</p>${otro.leida?'':`<button type="button" class="button" id="uniOtro">${duplicate?'Es la otra, la de ':'No es esta, es la de '}${e(corta(otro.empresa))}</button>`}</div>`:''}</div>`;
-    if($('uniOtro'))$('uniOtro').onclick=()=>performUnico(duplicate?'escanear':'mover',otro.id,{empresa:otro.empresa,de:x.empresa});
+    c.innerHTML=`<div class="uniCard ${bien?'ok':'alerta'}"><h3>${estado}</h3><p class="uniId">${e(x.id)}</p>${x.kind==='fuera'?`<span>${entry?.review?'Ya revisada por Coordinación.':'Quedó guardada para revisión.'}</span>`:`<div class="uniFicha">${ficha(x)}</div>`}${bien?'':x.kind==='manifestado'?'<p>Aparece como embarcada pero sigue aquí. Avisa a Coordinación.</p>':''}${tarjeta.qr?`<p><b>✓ Razón social confirmada con el QR</b></p>`:otro?`<div class="uniDup"><p>Ese número también existe en <b>${e(corta(otro.via||otro.empresa))}</b>: ${e(otro.cultivo)}, ${otro.kind==='en_piso'?'en piso':'con manifiesto '+e(otro.folio)}. Si tienes duda, escanea el QR.</p>${otro.leida?'':`<button type="button" class="button" id="uniOtro">${duplicate?'Es la otra, la de ':'No es esta, es la de '}${e(corta(otro.via||otro.empresa))}</button>`}</div>`:''}</div>`;
+    if($('uniOtro'))$('uniOtro').onclick=()=>performUnico(duplicate?'escanear':'mover',otro.id,{empresa:otro.empresa,exacto:true,de:x.empresa,deId:x.id});
   }
   function bloqueo(){
     const no=!!audit?.closedAt||scanBusy&&!draining;
@@ -2615,7 +2619,7 @@ async function fromQVW(buffer,asOf){
     corte:column('corte','Corte',1.5),empresa:column('empresa','Empresa',1.3),cultivo:column('cultivo','Cultivo',1.25),
     id:column('id','ID del pallet',1.45),presentacion:column('presentacion','Presentación',2.8),cm:column('cm','Código maestro',1.15),
     lote:column('lote','Lote',1.8),fecha:column('fecha','Empaque',1.15),dias:column('dias','Días',.65,'right'),
-    bultos:column('bultos','Bultos',.9,'right'),estado:column('estado','Semáforo',1.45),embarque:column('embarque','Embarque',1.2),secuencias:column('secuencias','Secuencias',.8,'right'),
+    bultos:column('bultos','Bultos',.9,'right'),estado:column('estado','Semáforo',1.45),embarque:column('embarque','Embarque',1.2),secuencias:column('secuencias','Secuencias',.8,'right'),original:column('original','Pallet original',1.2),
     tarimas:column('tarimas','Tarimas',.9,'right'), fisico:column('fisico','Cotejo físico',1.7),ref:column('ref','Referencia',2.8),
     lectura:column('lectura','Lectura (UTC)',1.9),reviso:column('reviso','Revisó',1.6),recorrido:column('recorrido','Recorrido'),
     verde:column('verde','0–1 días',.85,'right'),amarillo:column('amarillo','2–3 días',.85,'right'),rojo:column('rojo','4+ días',.85,'right')
@@ -2645,10 +2649,10 @@ async function fromQVW(buffer,asOf){
     return {title:'Tablero de pallets en piso',context:reportContext(company,crop||initial.crop,'Unidades: '+(units.join(', ')||'Todas'),'Tarimas y bultos por día de antigüedad.'),stats:summaryStats(scope),rows,columns,csvColumns:[field.corte,field.unidad,...columns]};
   }
   function inventoryReport(){
-    const rows=view.map(r=>({corte:snap.asOf,unidad:unitOf(r),empresa:r.empresa,cultivo:r.cultivo,id:r.id,presentacion:r.presentacion,cm:r.cm,lote:r.lote,fecha:r.fecha,dias:r.age,bultos:r.cajas,estado:reportRanges[r.state],embarque:shippingRows.get(key(r))?.shipment??r.embarque??'',secuencias:r.secuencias||1}));
+    const rows=view.map(r=>({corte:snap.asOf,unidad:unitOf(r),empresa:r.empresa,cultivo:r.cultivo,id:r.id,presentacion:r.presentacion,cm:r.cm,lote:r.lote,fecha:r.fecha,dias:r.age,bultos:r.cajas,estado:reportRanges[r.state],embarque:shippingRows.get(key(r))?.shipment??r.embarque??'',secuencias:r.secuencias||1,original:r.origen?r.origen.split('|').pop():''}));
     const active=[state!=='all'?reportRanges[state]:'',exact!==''?'Días exactos: '+exact:bucket?'Antigüedad: 7 días o más':'',query?'Búsqueda: '+query:''].filter(Boolean).join('  ·  ');
     const columns=cols('id',...(distinctUnits()?['unidad']:[]),'empresa','cultivo','presentacion','fecha','dias','bultos','estado');
-    return {title:'Inventario de pallets en piso',context:reportContext(company,crop||initial.crop,'Unidades: '+(units.join(', ')||'Todas'),active),stats:[stat('Tarimas',rows.length),stat('Bultos',rows.reduce((n,r)=>n+r.bultos,0))],rows,columns,csvColumns:cols('corte','unidad','empresa','cultivo','id','presentacion','cm','lote','fecha','dias','bultos','estado','embarque','secuencias')};
+    return {title:'Inventario de pallets en piso',context:reportContext(company,crop||initial.crop,'Unidades: '+(units.join(', ')||'Todas'),active),stats:[stat('Tarimas',rows.length),stat('Bultos',rows.reduce((n,r)=>n+r.bultos,0))],rows,columns,csvColumns:cols('corte','unidad','empresa','cultivo','id','presentacion','cm','lote','fecha','dias','bultos','estado','embarque','secuencias','original')};
   }
   function auditReport(){
     if(online)return reporteUnico();
@@ -2711,7 +2715,7 @@ async function fromQVW(buffer,asOf){
   }
 
   function showRow(r){
-    const fields=[['Razón social',r.empresa],...(r.unidad&&r.unidad!==r.empresa?[['Unidad',r.unidad]]:[]),['Cultivo',r.cultivo],['Presentación',r.presentacion],['Código maestro',r.cm||'Sin dato'],['Lote',r.lote||'Sin dato'],['Fecha de empaque',fmtDate(r.fecha)],['Antigüedad al corte',r.age+' días'],...(r.marca?[['Marca',r.marca]]:[]),['Bultos',count(r.cajas)],...(r.kilos?[['Kilos',Number(r.kilos).toLocaleString('es-MX',{maximumFractionDigits:1})+' kg']]:[]),['Secuencias',count(r.secuencias||1)],...(r.creo?[['Creó la tarima',r.creo+(r.creado?' · '+fmtDate(r.creado.slice(0,10))+' '+r.creado.slice(11,16):'')]]:[]),['Embarque',shipLabel(r).replace(/^Embarque · /,'')||'Sin programar']];
+    const fields=[['Razón social',r.empresa],...(r.origen?[['Pallet compraventa',origenSin(r.id)+' · '+corta(r.empresa)],['Pallet original',origenId(r)+' · '+corta(origenEmp(r))]]:[]),...(r.unidad&&r.unidad!==r.empresa?[['Unidad',r.unidad]]:[]),['Cultivo',r.cultivo],['Presentación',r.presentacion],['Código maestro',r.cm||'Sin dato'],['Lote',r.lote||'Sin dato'],['Fecha de empaque',fmtDate(r.fecha)],['Antigüedad al corte',r.age+' días'],...(r.marca?[['Marca',r.marca]]:[]),['Bultos',count(r.cajas)],...(r.kilos?[['Kilos',Number(r.kilos).toLocaleString('es-MX',{maximumFractionDigits:1})+' kg']]:[]),['Secuencias',count(r.secuencias||1)],...(r.creo?[['Creó la tarima',r.creo+(r.creado?' · '+fmtDate(r.creado.slice(0,10))+' '+r.creado.slice(11,16):'')]]:[]),['Embarque',shipLabel(r).replace(/^Embarque · /,'')||'Sin programar']];
     open('Pallet '+r.id,`${badge(r.state)}<p>${count(r.age)} días desde el empaque</p><dl class="facts">${fields.map(([a,b])=>`<dt>${e(a)}</dt><dd>${e(b)}</dd>`).join('')}</dl>${online?`<a class="button roomJump" href="${e('/pallets/operacion'+(scopeParams().size?'?'+scopeParams():'')+'#'+new URLSearchParams({pallet:r.id,empresa:r.empresa}))}">Ver datos de piso</a>`:''}${online&&multi?`<div class="rowBt">${admin&&!oculta(r)&&!window.__cargaDe?.(key(r))?'<button class="button primary" id="rowCarga">Programar</button>':''}${r.marca==='Cachado'?'':`<button class="button" id="rowCach">${shippingRows.get(key(r))?.cachado?'Quitar cachado':'Marcar cachado'}</button>`}<button class="button" id="rowNo">${oculta(r)?'Sí existe':'No existe'}</button></div>`:''}`);
     if($('rowCarga'))$('rowCarga').onclick=()=>{modal.close();window.__programar([key(r)]);};
     if($('rowCach'))$('rowCach').onclick=()=>{modal.close();setCachado([key(r)],!shippingRows.get(key(r))?.cachado);};
@@ -3491,7 +3495,7 @@ const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=
 const LABELS={green:'0–1 días',yellow:'2–3 días',red:'4+ días'};
 const COLORS={green:'rgb(128, 189, 146)',yellow:'rgb(243, 204, 56)',red:'rgb(221, 129, 113)'};
 const EMPTY={asOf:'2000-01-01T00:00',rows:[],manifestados:[],auditKey:''};
-const F=['id','empresa','unidad','cultivo','presentacion','fecha','cajas','cm','cuarto','lote','secuencias','embarque','incidencia','confirmada','evidencia','creo','creado','marca','kilos'];
+const F=['id','empresa','unidad','cultivo','presentacion','fecha','cajas','cm','cuarto','lote','secuencias','embarque','incidencia','confirmada','evidencia','creo','creado','marca','kilos','origen'];
 const S={db:null,user:null,uid:null,role:'consulta',admin:false,meta:null,snap:EMPTY,version:'',estado:{rev:0,marks:[]},recs:[],config:{},names:{},holder:'h'+newId(),annotated:null,annotatedFor:null,ready:false};
 const unitOf=r=>r.unidad||r.empresa;
 const roleLabel=()=>{const l={admin:'Coordinación',postempaque:'Post empaque',consulta:'Consulta',supervisor:S.crop||'Supervisor'}[S.role];return S.name?S.name+' · '+l:l;};
@@ -3537,7 +3541,7 @@ function chunk(items,maxBytes=190000){
   if(cur.length)out.push(cur);return out;
 }
 const enc=r=>F.map(k=>r[k]===undefined?null:r[k]);
-const dec=a=>{const o={};F.forEach((k,i)=>{o[k]=a[i];});if(o.secuencias==null)o.secuencias=1;for(const k of ['unidad','cm','cuarto','lote','embarque','incidencia','evidencia','creo','creado','marca'])if(o[k]==null)o[k]='';o.confirmada=!!o.confirmada;return o;};
+const dec=a=>{const o={};F.forEach((k,i)=>{o[k]=a[i];});if(o.secuencias==null)o.secuencias=1;for(const k of ['unidad','cm','cuarto','lote','embarque','incidencia','evidencia','creo','creado','marca','origen'])if(o[k]==null)o[k]='';o.confirmada=!!o.confirmada;return o;};
 async function pool(items,n,fn){const out=new Array(items.length);let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;out[k]=await fn(items[k],k);}}));return out;}
 async function loadCut(){
   const m=await S.db.doc('corte/actual').get();
@@ -3562,8 +3566,8 @@ async function publishCut(body){
   const total=rowDocs.length+manDocs.length;let done=0;
   for(let i=0;i<rowChunks.length;i++){await S.db.doc('corte_datos/'+rowDocs[i]).set({rows:rowChunks[i]});if(!body.auto)toast('Publicando corte… '+(++done)+' de '+total,20000);}
   for(let i=0;i<manChunks.length;i++){await S.db.doc('corte_datos/'+manDocs[i]).set({refs:manChunks[i]});if(!body.auto)toast('Publicando corte… '+(++done)+' de '+total,20000);}
-  const cajas=snapshot.rows.reduce((n,r)=>n+r.cajas,0);
-  const meta={version:ver,asOf:snapshot.asOf,auditKey,rowDocs,manDocs,tarimas:snapshot.rows.length,bultos:Math.round(cajas*1000)/1000,at:new Date().toISOString(),by:'u:'+S.uid};
+  const cajas=snapshot.rows.reduce((n,r)=>n+r.cajas,0),pm=body.operation==='cross'?cur?.porManifestar:body.snapshot.porManifestar;
+  const meta={...(pm?.length?{porManifestar:pm.slice(0,400)}:{}),version:ver,asOf:snapshot.asOf,auditKey,rowDocs,manDocs,tarimas:snapshot.rows.length,bultos:Math.round(cajas*1000)/1000,at:new Date().toISOString(),by:'u:'+S.uid};
   const prevVersion=S.version;S.version=ver; // evita avisarle del corte nuevo a quien lo publica
   try{await S.db.doc('corte/actual').set(meta);}catch(err){S.version=prevVersion;throw err;}
   const oldKey=S.meta?.auditKey;
@@ -3583,6 +3587,26 @@ function logEvent(kind,text,ids){
 
 /* ---------- API compatible con el sitio original ---------- */
 function httpErr(status,msg){const e=Error(msg);e.status=status;return e;}
+/* Números originales → tarima de compraventa. Con extra (lo que trae el sistema) también se reconocen las que ya salieron. */
+let parejaCache=null;
+function parejas(extra){
+  if(!extra&&parejaCache?.de===S.snap)return parejaCache.m;
+  const m=new Map(),pon=(o,r)=>{if(o)m.set(key({empresa:origenEmp({origen:o}),id:o.slice(o.lastIndexOf('|')+1)}),key(r));};
+  for(const r of S.snap.rows)pon(r.origen,r);
+  if(extra)for(const r of extra)pon(r.origen,r);else parejaCache={de:S.snap,m};
+  return m;
+}
+const porManifestar=()=>S.meta?.porManifestar||[];
+window.__porMan=()=>porManifestar().length;
+/* Lo marcado en el número original pasa a su compraventa. */
+async function pasarMarcas(){
+  const m=parejas();if(!(S.estado.marks||[]).some(x=>m.has(x.k)))return;
+  await withLock('piso',async()=>{
+    const ref=S.db.doc('piso/estado'),d=await ref.get(),o=d.exists?d.data():{rev:0,marks:[]},f=rowByKey(),n=new Map();
+    for(const x of o.marks||[]){const k=m.get(x.k)||x.k,r=f.get(k);n.set(k,{...(m.has(x.k)?{...x,k,folio:r.id,empresa:r.empresa}:x),...(n.get(k)||{})});}
+    const next={...o,rev:(o.rev||0)+1,marks:[...n.values()]};await ref.set(next);S.estado=next;
+  });
+}
 function rowByKey(){const m=new Map();for(const r of S.snap.rows)m.set(key(r),r);return m;}
 /* Cachado: lo dice la etiqueta (los 2 últimos números del código maestro: 10 Cachado, 84 Cachado Bulk).
    Una marca manual siempre manda sobre la etiqueta. */
@@ -3667,22 +3691,23 @@ let idxCache=null;
 function indiceGlobal(){
   if(idxCache?.snap===S.snap)return idxCache;
   const exacto=new Map(),corto=new Map(),add=(m,k,v)=>{const a=m.get(k);if(a)a.push(v);else m.set(k,[v]);};
-  const poner=x=>{add(exacto,x.id,x);if(/^\d+$/.test(x.id))add(corto,x.id.replace(/^0+(?=\d)/,''),x);};
-  for(const r of S.snap.rows)poner({id:r.id,empresa:r.empresa,cultivo:r.cultivo,kind:'en_piso',presentacion:r.presentacion,cajas:r.cajas,dias:assessment(r,S.snap.asOf).age});
+  const poner=(x,n=x.id)=>{add(exacto,n,x);if(/^\d+$/.test(n))add(corto,n.replace(/^0+(?=\d)/,''),x);};
+  for(const r of S.snap.rows){const x={id:r.id,empresa:r.empresa,cultivo:r.cultivo,kind:'en_piso',presentacion:r.presentacion,cajas:r.cajas,dias:assessment(r,S.snap.asOf).age,...(r.origen?{origen:r.origen}:{})};poner(x);if(r.origen)poner({...x,via:origenEmp(r)},r.origen.slice(r.origen.lastIndexOf('|')+1));} // trae dos etiquetas: cualquiera la encuentra
   for(const r of S.snap.manifestados||[])poner({id:r[2],empresa:r[0],cultivo:r[1],kind:'manifestado',folio:r[3]});
   return idxCache={snap:S.snap,exacto,corto};
 }
+const deEt=x=>x.via||x.empresa; // razón social que dice la etiqueta leída
 function buscarPallet(valor){
   const raw=String(valor??'').trim().replace(/^\](C0|C1|Q3)/,'');
   if(!raw||raw.length>128||/[\u0000-\u001f]/.test(raw))throw httpErr(400,'Lee únicamente el código que contiene el ID del pallet.');
   const ix=indiceGlobal(),lista=ix.exacto.get(raw)||(/^\d+$/.test(raw)&&ix.corto.get(raw.replace(/^0+(?=\d)/,'')))||[];
-  if(new Set(lista.map(x=>x.empresa)).size!==lista.length)throw httpErr(400,'ID ambiguo. Captura el código completo con sus ceros iniciales.');
+  if(new Set(lista.map(deEt)).size!==lista.length)throw httpErr(400,'ID ambiguo. Captura el código completo con sus ceros iniciales.');
   return {raw,lista};
 }
 /* Una lectura "fuera del corte" se resuelve sola cuando el pallet aparece en un corte más nuevo. */
 function ubicada(empresa,x){
   if(x.kind!=='fuera'||!S.snap)return null;
-  const ix=indiceGlobal(),raw=String(x.id),lista=(ix.exacto.get(raw)||(/^\d+$/.test(raw)&&ix.corto.get(raw.replace(/^0+(?=\d)/,'')))||[]).filter(y=>empresa===SIN_ID||y.empresa===empresa);
+  const ix=indiceGlobal(),raw=String(x.id),lista=(ix.exacto.get(raw)||(/^\d+$/.test(raw)&&ix.corto.get(raw.replace(/^0+(?=\d)/,'')))||[]).filter(y=>empresa===SIN_ID||deEt(y)===empresa);
   if(lista.length<2)return lista[0]||null;
   return lista.find(y=>S.recs.some(r=>r.empresa===y.empresa&&(r.audit?.entries||[]).some(z=>z.id===y.id&&z.kind!=='fuera')))||null;
 }
@@ -3698,7 +3723,7 @@ async function apiRecorridoUnico(body){
     const pruebas=new Set((S.revDoc?.items||[]).filter(i=>i.dismissedTest).map(i=>i.k)),movidas=[];
     const recs=await Promise.all(S.recs.map(async r=>{
       const entries=(await resolveAudit(r.audit||{entries:[]})).entries.filter(x=>{
-        const y=pruebas.has('fuera|'+norm(r.empresa)+'|'+x.id)?null:ubicada(r.empresa,x);if(!y)return true;
+        const y=(indiceGlobal().exacto.get(x.id)||[]).find(z=>z.via===r.empresa)||(pruebas.has('fuera|'+norm(r.empresa)+'|'+x.id)?null:ubicada(r.empresa,x));if(!y)return true;
         movidas.push({empresa:y.empresa,cultivo:y.cultivo,entries:[{...x,id:y.id,kind:'en_piso',ref:y.presentacion||''}]});return false;
       });
       return {empresa:r.empresa,cultivo:r.cultivo,entries};
@@ -3719,13 +3744,13 @@ async function apiRecorridoUnico(body){
   }
   const {raw,lista}=buscarPallet(body.id),piso=lista.filter(x=>x.kind==='en_piso');
   const leida=x=>!!doc(x.empresa,x.cultivo)?.audit?.entries.some(y=>y.id===x.id);
-  let x=body.empresa?lista.find(y=>y.empresa===body.empresa):piso.length===1?piso[0]:lista.length===1?lista[0]:null;
-  if(!x&&lista.length>1)return {elegir:(piso.length?piso:lista).map(y=>({...y,leida:leida(y)})),id:lista[0].id};
+  let x=body.exacto?[...lista,...(indiceGlobal().exacto.get(raw)||[])].find(y=>y.id===raw&&y.empresa===body.empresa&&!y.via):body.empresa?lista.find(y=>deEt(y)===body.empresa):piso.length===1?piso[0]:lista.length===1?lista[0]:null;
+  if(!x&&lista.length>1)return {elegir:(piso.length?piso:lista).map(y=>({...y,leida:leida(y)})),id:(lista.find(y=>!y.via)||{id:raw}).id};
   if(!x)x={id:raw,empresa:SIN_ID,cultivo:SIN_ID,kind:'fuera'};
   const r=await guardar(x);
   if(op==='mover'){ // la lectura era de la otra razón social: se registra allá y se quita de aquí
-    const de=lista.find(y=>y.empresa===body.de);
-    if(de&&de.empresa!==x.empresa){const docId=recDocId(auditKey,de.empresa,de.cultivo),ref=S.db.doc('recorridos/'+docId);
+    const de=(indiceGlobal().exacto.get(body.deId)||[]).find(y=>y.id===body.deId&&y.empresa===body.de&&!y.via);
+    if(de&&(de.empresa!==x.empresa||de.id!==x.id)){const docId=recDocId(auditKey,de.empresa,de.cultivo),ref=S.db.doc('recorridos/'+docId);
       await withLock(docId,async()=>{const cur=await ref.get();if(!cur.exists)return;const v=cur.data();await ref.set({...v,revision:newId(),audit:{...v.audit,entries:v.audit.entries.filter(y=>y.id!==de.id),changedAt:new Date().toISOString()}});});}
   }
   await traer();
@@ -3804,7 +3829,7 @@ const fakeWin=new Proxy(window,{
 function hashName(){
   if(V.path==='/pallets')return V.hash==='#escanear'?'escanear':V.hash==='#embarques'?'embarques':'inventario';
   if(V.path==='/pallets/revisiones')return 'revisiones';
-  if(V.path==='/pallets/operacion')return V.hash==='#bajas'?'bajas':V.hash==='#cambios'?'cambios':'historial';
+  if(V.path==='/pallets/operacion')return V.hash==='#bajas'?'bajas':V.hash==='#cambios'?'cambios':V.hash==='#riveros'?'riveros':'historial';
   return 'cuartos';
 }
 function syncHash(){const n='#'+hashName();if(location.hash!==n){try{history.replaceState(null,'',n);}catch{}}}
@@ -3943,17 +3968,18 @@ function compararCortes(antes,nuevo,desde){
   const P=new Map(antes.rows.map(r=>[llaveP(r.empresa,r.id),r])),N=new Map(nuevo.rows.map(r=>[llaveP(r.empresa,r.id),r])),M=new Map(nuevo.manifestados.map(m=>[llaveP(m[0],m[2]),m[3]]));
   if(![...P.keys()].some(k=>N.has(k)||M.has(k)))return null; // no son comparables
   const ficha=r=>({id:r.id,empresa:r.empresa,cultivo:r.cultivo,pres:r.presentacion,cajas:r.cajas,fecha:r.fecha,creo:quienCreo(r)});
-  const c={antes:antes.asOf,ahora:nuevo.asOf,entraron:0,cajasEntraron:0,embarcadas:[],reempaque:[],sin:[],cambiaron:[]};
+  const c={antes:antes.asOf,ahora:nuevo.asOf,entraron:0,cajasEntraron:0,embarcadas:[],reempaque:[],sin:[],cambiaron:[]},dup=new Set([...nuevo.rows.map(r=>r.origen),...porManifestar().map(x=>llaveP(x.empresa,x.id))].filter(Boolean));
   for(const [k,r] of N)if(!P.has(k)){c.entraron++;c.cajasEntraron+=r.cajas;}
   for(const [k,r] of P){
     const n=N.get(k);
+    if(!n&&dup.has(k)){c.unidas=(c.unidas||0)+1;continue;} // original de Riveros: ya no se cuenta aparte
     if(n){
       const que=[];
       if(n.cajas!==r.cajas)que.push('Cajas: '+cnt(r.cajas)+' → '+cnt(n.cajas));
       if(n.presentacion!==r.presentacion)que.push('Producto: '+r.presentacion+' → '+n.presentacion);
       if(etiquetaCachado(n)!==etiquetaCachado(r))que.push(etiquetaCachado(n)?'Pasó a Cachado':'Dejó de ser Cachado');
       else if(n.cm!==r.cm&&n.presentacion===r.presentacion)que.push('Cambió de etiqueta: '+r.cm+' → '+n.cm);
-      if(n.lote!==r.lote)que.push('Lote: '+(r.lote||'—')+' → '+(n.lote||'—'));
+      if(n.lote!==r.lote&&!!n.origen===!!r.origen)que.push('Lote: '+(r.lote||'—')+' → '+(n.lote||'—'));
       if(n.fecha!==r.fecha)que.push('Empaque: '+fmtDate(r.fecha)+' → '+fmtDate(n.fecha));
       if(que.length)c.cambiaron.push({...ficha(n),que:que.join(' · ')});
     }else if(M.has(k))c.embarcadas.push({id:r.id,empresa:r.empresa,cultivo:r.cultivo,folio:M.get(k)});
@@ -3973,7 +3999,7 @@ function estadoActual(x){
   const m=(S.snap.manifestados||[]).find(m=>m[2]===x.id&&m[0]===x.empresa);return m?'Ya embarcada · folio '+m[3]:'';
 }
 const sinExplicarHoy=()=>{const l=S.cambios||[],dia=l[0]?.ahora.slice(0,10),v=new Set();for(const c of l)if(c.ahora.slice(0,10)===dia)for(const x of c.sin)if(!estadoActual(x))v.add(llaveP(x.empresa,x.id));return v.size;};
-const resumenCambios=c=>[cnt(c.entraron)+(c.entraron===1?' entró':' entraron'),cnt(c.embarcadas.length)+(c.embarcadas.length===1?' se embarcó':' se embarcaron'),c.cambiaron.length?cnt(c.cambiaron.length)+(c.cambiaron.length===1?' cambió':' cambiaron'):'',c.reempaque.length?cnt(c.reempaque.length)+(c.reempaque.length===1?' cachada salió':' cachadas salieron'):'',c.bajas?cnt(c.bajas)+(c.bajas===1?' dada de baja':' dadas de baja'):'',c.sin.length?cnt(c.sin.length)+' sin explicación':''].filter(Boolean).join(' · ');
+const resumenCambios=c=>[cnt(c.entraron)+(c.entraron===1?' entró':' entraron'),cnt(c.embarcadas.length)+(c.embarcadas.length===1?' se embarcó':' se embarcaron'),c.cambiaron.length?cnt(c.cambiaron.length)+(c.cambiaron.length===1?' cambió':' cambiaron'):'',c.reempaque.length?cnt(c.reempaque.length)+(c.reempaque.length===1?' cachada salió':' cachadas salieron'):'',c.bajas?cnt(c.bajas)+(c.bajas===1?' dada de baja':' dadas de baja'):'',c.unidas?cnt(c.unidas)+' repetidas de Riveros ya no se cuentan':'',c.sin.length?cnt(c.sin.length)+' sin explicación':''].filter(Boolean).join(' · ');
 const horaCorte=t=>fmtDate(t.slice(0,10))+' '+t.slice(11,16);
 function vistaCambios(){
   const l=S.cambios||[];if(!l.length)return '<section class="panel"><p class="empty">Todavía no hay cambios. Aparecerán la próxima vez que Coordinación actualice desde el sistema.</p></section>';
@@ -3996,6 +4022,7 @@ async function desdeSistema(auto=false){
     const ok=auto||await uiConfirm('El sistema reporta '+cnt(corte.rows.length)+' tarimas en piso (sin manifiesto): '+[...por].sort((a,z)=>z[1]-a[1]).map(([c,n])=>c+' '+cnt(n)).join(', ')+'.'+(viejas?' '+cnt(viejas)+' tienen más de 7 días.':'')+' ¿Reemplazar el corte del tablero?','Sí, actualizar');
     if(!ok){toast('No se cambió el corte');return;}
     await publishCut({snapshot:corte,version:base,operation:'sistema',auto});if(!auto)mounted=false;
+    try{await pasarMarcas();}catch(err){console.error(err);}
     let cerradas=[];try{cerradas=await cerrarConManifiestos(corte.salidas);}catch(err){console.error(err);}
     let c=null;try{c=compararCortes(anterior,S.snap,from);if(c){const b=c.sin.filter(x=>noExiste(key(x)));c.sin=c.sin.filter(x=>!b.includes(x));if(b.length)c.bajas=b.length;}if(c)await guardarCambios(c);}catch(err){console.error(err);}
     if(auto){porMontar=true;acomodar();toast('Se actualizó sola · '+cnt(corte.rows.length)+' tarimas'+(c?' · '+resumenCambios(c):'')+(cerradas.length?' · Se cerró '+cerradas.join(', '):''),8000);return;}
@@ -4115,6 +4142,12 @@ function vistaBajas(){
   return `<section class="panel"><div class="panelhead"><h2>${cnt(l.length)} por dar de baja</h2></div><p class="bj-n">Ya no cuentan en piso ni en cargas. Salen solas de aquí cuando las den de baja en el sistema.</p><div class="bj-l">${l.map(x=>fila(x.r,x.k,' · '+esc(nameOf(x.m.at?x.m.by:''))+(x.visto?`<strong class="bj-v">Se escaneó el ${esc(fmtWhen(x.visto))}: sí existe</strong>`:''),p?`<button class="button" data-si="${esc(x.k)}">Sí existe</button>`:'')).join('')||'<p class="empty">Ninguna por ahora.</p>'}</div>${l.length?'<div class="cg-bt"><button class="button primary" id="bjCopia" style="grid-column:1/-1">Copiar lista para mandarla</button></div>':''}</section>
   ${s.length?`<section class="panel bj-s"><div class="panelhead"><h2>${cnt(s.length)} por revisar</h2></div><p class="bj-n">Tienen 15 días o más, no son cachadas y nadie las ha escaneado en este recorrido. Búscalas en el cuarto frío antes de marcarlas.</p><div class="bj-l">${s.map(r=>fila(r,key(r),window.__cargaDe(key(r))?' · '+esc(window.__cargaDe(key(r))):'',p?`<button class="button" data-no="${esc(key(r))}">No existe</button>`:'')).join('')}</div></section>`:''}`;
 }
+/* Culiacán ya las manifestó al cliente y el original sigue sin manifiesto. */
+function vistaRiveros(){
+  const l=porManifestar(),g=new Map();for(const x of l)(g.get(x.man)||g.set(x.man,[]).get(x.man)).push(x);
+  return `<section class="panel"><div class="panelhead"><h2>${l.length===1?'Falta 1':'Faltan '+cnt(l.length)} por manifestar en Riveros</h2></div><p class="bj-n">Culiacán ya las manifestó al cliente, pero el pallet original sigue sin manifiesto. Ya no cuentan en piso. Salen solas de aquí cuando Riveros haga el suyo.</p>${[...g].map(([d,a])=>`<div class="rv-d"><b>Salieron el ${esc(fmtDate(d))}</b><span>${cnt(a.length)}</span></div><div class="bj-l">${a.map(x=>`<div class="bj"><span><b>${esc(cortoId(x.id))}</b> <small class="v">${esc(x.empresa.replace(/^AC1 /,''))}</small><small>${esc(x.pres)}${x.marca?' · '+esc(x.marca):''} · ${cnt(x.cajas)}${x.cajas===1?' caja':' cajas'}</small><small>Compraventa ${esc(cortoId(x.cv))} · folio ${esc(x.folio)}</small></span></div>`).join('')}</div>`).join('')||'<p class="empty">Ninguna. Todo lo que salió tiene su manifiesto.</p>'}${l.length?'<div class="cg-bt"><button class="button primary" id="rvCopia" style="grid-column:1/-1">Copiar lista para mandarla</button></div>':''}</section>`;
+}
+const textoRiveros=()=>'*Falta manifestar en Riveros* ('+fmtDate(S.snap.asOf)+')\n'+porManifestar().map(x=>cortoId(x.id)+' - '+x.pres+(x.marca?' - '+x.marca:'')+' - '+cnt(x.cajas)+(x.cajas===1?' caja':' cajas')+' - compraventa '+cortoId(x.cv)+', folio '+x.folio+' del '+fmtDate(x.man)).join('\n');
 async function copiarTexto(t,ok){
   try{await navigator.clipboard.writeText(t);toast(ok);}
   catch{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();const si=document.execCommand('copy');x.remove();toast(si?ok:'No se pudo copiar en este navegador.');}
@@ -4242,7 +4275,7 @@ function repartirSalidas(lista,salidas){
 }
 async function cerrarConManifiestos(salidas){
   if(!salidas?.length||!(S.cargas||[]).some(c=>c.estado!=='embarcada'))return [];
-  let cerradas=[];await guardarCargas(l=>{cerradas=repartirSalidas(l,salidas);return l;});
+  let cerradas=[];await guardarCargas(l=>{cerradas=repartirSalidas(l,salidas);return l;},salidas);
   for(const t of cerradas)logEvent('carga','Se cerró sola con el manifiesto la '+t);
   return cerradas;
 }
@@ -4314,10 +4347,19 @@ const cgUnidad=c=>c.full?'Full':'Sencillo';
 const ESP=l=>{const b=l.filter(r=>esBin(r.presentacion)).length;return l.length-b+Math.ceil(b/2);};
 const cgAbiertas=()=>{const h=diaMenos(S.snap.asOf.slice(0,10),1);return (S.cargas||[]).filter(c=>c.estado!=='embarcada').sort((a,b)=>(a.dia<h)-(b.dia<h)||cgOrden(a,b));};
 const EM={el:null,ed:'',sucio:false,quita:new Set(),otra:'',a:'',num:0,dia:'',full:false,caja:1,abre:''};
-async function guardarCargas(fn){ // fn(lista, programadas) → lista, o {lista, prog}
+function unirNumeros(lista,prog,m){ // números de Riveros → su compraventa, sin repetir la tarima
+  if(!m.size)return;
+  for(const c of lista)if(c.estado!=='embarcada')for(const k of c.cajas)for(const l of lineasDe(k)){
+    if(!l.ids?.some(z=>m.has(z)))continue;
+    const ids=[...new Set(l.ids.map(z=>m.get(z)||z))],sobran=l.ids.length-ids.length;l.ids=ids;if(sobran)arCuenta(l,cgPide(l)-sobran);
+  }
+  for(const p of prog)p.k=m.get(p.k)||p.k;
+}
+async function guardarCargas(fn,salidas){ // fn(lista, programadas) → lista, o {lista, prog}
   return withLock('cargas',async()=>{
     const ref=S.db.doc('corte/cargas'),d=await ref.get(),o=d.exists?d.data():{},f=rowByKey(),carta=new Map(),bultos=new Map();
     for(const c of o.lista||[])for(const l of c.cajas.flatMap(lineasDe))(l.ids||[]).forEach((z,i)=>{carta.set(z,Array.isArray(l.cm)?l.cm[i]:l.cm);bultos.set(z,Array.isArray(l.cj)?l.cj[i]:l.cj);});
+    unirNumeros(o.lista||[],o.programadas||[],parejas(salidas));
     const r=fn(o.lista||[],o.programadas||[]);
     const lista=(Array.isArray(r)?r:r.lista).sort((a,b)=>cgOrden(b,a)).slice(0,120),puesta=new Set(lista.filter(c=>c.estado!=='embarcada').flatMap(c=>c.cajas.flatMap(k=>lineasDe(k).flatMap(l=>l.ids||[]))));
     const visto=new Set(),prog=(Array.isArray(r)?o.programadas||[]:r.prog).filter(p=>f.has(p.k)&&!noExiste(p.k)&&!puesta.has(p.k)&&!visto.has(p.k)&&visto.add(p.k));
@@ -4339,7 +4381,7 @@ window.__programar=async(ks,si=true)=>{
   }catch(e){toast(friendly(e),7000);return false;}
 };
 window.__embarques=el=>{if(!EM.el)imgLetras();EM.el=el;pintarEmb();};
-const filaEmb=(r,extra)=>`<span><b>${esc(cortoId(r.id))}</b> <small>${esc(r.empresa.replace(/^AC1 /,''))} · ${dias(assessment(r,S.snap.asOf).age)}</small><small>${esc(nomCorto({pres:r.presentacion,cultivo:r.cultivo}))}${r.marca?' · '+esc(r.marca):''}</small></span>${extra}`;
+const filaEmb=(r,extra)=>`<span><b>${esc(cortoId(r.id))}</b> <small>${esc(r.empresa.replace(/^AC1 /,''))}${r.origen?' · original '+esc(origenId(r)):''} · ${dias(assessment(r,S.snap.asOf).age)}</small><small>${esc(nomCorto({pres:r.presentacion,cultivo:r.cultivo}))}${r.marca?' · '+esc(r.marca):''}</small></span>${extra}`;
 function pintarEmb(){
   const el=EM.el;if(!el?.isConnected)return;
   const ab=cgAbiertas(),em=(S.cargas||[]).filter(c=>c.estado==='embarcada').sort((a,b)=>cgOrden(b,a)),pr=S.admin?programadas():[],hoy=new Date().toLocaleDateString('en-CA');
@@ -4422,7 +4464,7 @@ function pintarEmb(){
 /* ---------- Historial y embarques ---------- */
 let histCache=null;
 async function renderOperacion(soft){
-  const tab=V.hash==='#bajas'&&S.role!=='supervisor'?'bajas':V.hash==='#cambios'&&S.role!=='supervisor'?'cambios':'historial';
+  const tab=V.hash==='#bajas'&&S.role!=='supervisor'?'bajas':V.hash==='#cambios'&&S.role!=='supervisor'?'cambios':V.hash==='#riveros'&&S.role!=='supervisor'?'riveros':'historial';
   const params=new URLSearchParams(V.hash.slice(1)),pallet=params.get('pallet')||'',empresa=params.get('empresa')||'';
   const q=V.search;
   const rows=rowByKey(),marks=S.estado.marks||[];
@@ -4432,14 +4474,16 @@ async function renderOperacion(soft){
   const paint=()=>{
     let content='';
     if(tab==='cambios')content=vistaCambios();
+    else if(tab==='riveros')content=vistaRiveros();
     else if(tab==='bajas'){
       content=vistaBajas();
     }else{
       const list=(histCache||[]).filter(h=>!focusKey||(h.ids||[]).includes(focusKey));
       content=`${focusKey?palletCard(focusRow,pallet,empresa,focusKey):''}<section class="panel"><div class="panelhead"><h2>${focusKey?'Movimientos de este pallet':'Movimientos recientes'}</h2>${focusKey?`<a class="button" href="/pallets/operacion${esc(q)}#historial">Ver todo</a>`:''}</div>${histCache===null?'<p class="empty">Cargando historial…</p>':list.map(h=>`<div class="op-row hist"><span><b>${esc(h.text)}</b><small>${esc(nameOf(h.by))}</small></span><span class="muted">${esc(fmtWhen(h.at))}</span></div>`).join('')||'<p class="empty">Sin movimientos registrados.</p>'}${histCache&&histCache.length>=200?'<p class="muted op-note">Se muestran los últimos 200 movimientos.</p>':''}</section>`;
     }
-    $id('vOther').innerHTML=suiteHeader('pallets',roleLabel())+`<div class="wrap compact"><a class="rv-back" href="/pallets${esc(q)}#inventario">← Consulta de pallets</a><div class="linehead titleline"><div><h1>${tab==='bajas'?'Por dar de baja':tab==='cambios'?'Qué cambió':'Historial de piso'}</h1><span class="muted">${S.meta?'Corte '+esc(fmtDate(S.snap.asOf))+' · '+esc(S.snap.asOf.slice(11,16)):'Sin corte publicado'}</span></div></div><nav class="tabs appNav opNav" aria-label="Operación"><button data-optab="historial" aria-current="${tab==='historial'?'page':'false'}"><span>Historial de piso</span></button>${S.role==='supervisor'?'':`<button data-optab="bajas" aria-current="${tab==='bajas'?'page':'false'}"><span>Por dar de baja</span></button><button data-optab="cambios" aria-current="${tab==='cambios'?'page':'false'}"><span>Qué cambió</span></button>`}</nav>${content}<footer class="footer">Cambios hechos desde este tablero</footer></div>`;
+    $id('vOther').innerHTML=suiteHeader('pallets',roleLabel())+`<div class="wrap compact"><a class="rv-back" href="/pallets${esc(q)}#inventario">← Consulta de pallets</a><div class="linehead titleline"><div><h1>${tab==='bajas'?'Por dar de baja':tab==='cambios'?'Qué cambió':tab==='riveros'?'Falta en Riveros':'Historial de piso'}</h1><span class="muted">${S.meta?'Corte '+esc(fmtDate(S.snap.asOf))+' · '+esc(S.snap.asOf.slice(11,16)):'Sin corte publicado'}</span></div></div><nav class="tabs appNav opNav" aria-label="Operación"><button data-optab="historial" aria-current="${tab==='historial'?'page':'false'}"><span>Historial de piso</span></button>${S.role==='supervisor'?'':`<button data-optab="bajas" aria-current="${tab==='bajas'?'page':'false'}"><span>Por dar de baja</span></button><button data-optab="cambios" aria-current="${tab==='cambios'?'page':'false'}"><span>Qué cambió</span></button><button data-optab="riveros" aria-current="${tab==='riveros'?'page':'false'}"><span>Falta en Riveros</span></button>`}</nav>${content}<footer class="footer">Cambios hechos desde este tablero</footer></div>`;
     if(tab==='bajas')ligarBajas(paint);
+    if($id('rvCopia'))$id('rvCopia').onclick=()=>copiarTexto(textoRiveros(),'Lista copiada. Pégala en WhatsApp.');
     for(const b of $id('vOther').querySelectorAll('[data-optab]'))b.onclick=()=>go('/pallets/operacion'+q+'#'+b.dataset.optab);
   };
   paint();
@@ -4456,7 +4500,7 @@ function palletCard(r,pallet,empresa,k){
   }
   const a=assessment(r,S.snap.asOf),m=(S.estado.marks||[]).find(x=>x.k===k)||{};
   const reads=S.recs.flatMap(rec=>(rec.audit?.entries||[]).filter(x=>x.id===r.id&&rec.empresa===r.empresa).map(x=>fmtWhen(x.at)));
-  return `<section class="panel op-card"><h2>Pallet ${esc(r.id)} <span class="badge ${a.state}"><i class="swatch"></i>${a.age} ${a.age===1?'día':'días'}</span></h2><dl class="facts"><dt>Razón social</dt><dd>${esc(r.empresa)}</dd><dt>Cultivo</dt><dd>${esc(r.cultivo)}</dd><dt>Presentación</dt><dd>${esc(r.presentacion)}</dd><dt>Empaque</dt><dd>${esc(fmtDate(r.fecha))}</dd>${r.marca?`<dt>Marca</dt><dd>${esc(r.marca)}</dd>`:''}<dt>Bultos</dt><dd>${esc(cnt(r.cajas))}</dd>${r.kilos?`<dt>Kilos</dt><dd>${esc(cnt(Math.round(r.kilos)))} kg</dd>`:''}${r.creo?`<dt>Creó la tarima</dt><dd>${esc(quienCreo(r))}</dd>`:''}<dt>Cachado</dt><dd>${esCachado(r,m)?'Sí'+(m.cachado?(m.reason?' · '+esc(m.reason):''):' · por etiqueta'):'No'}</dd><dt>Carga</dt><dd>${window.__cargaDe(k)?esc(window.__cargaDe(k)):r.embarque?esc(fmtDate(r.embarque))+' · desde el corte':'Sin carga'}</dd>${m.noExiste?'<dt>Piso</dt><dd>Marcada como no existe</dd>':''}<dt>Localizado en recorrido</dt><dd>${reads.length?esc(reads.join(', ')):'Sin lectura en el corte actual'}</dd></dl></section>`;
+  return `<section class="panel op-card"><h2>Pallet ${esc(r.id)} <span class="badge ${a.state}"><i class="swatch"></i>${a.age} ${a.age===1?'día':'días'}</span></h2><dl class="facts"><dt>Razón social</dt><dd>${esc(r.empresa)}</dd>${r.origen?`<dt>Pallet original</dt><dd>${esc(origenId(r))} · ${esc(origenEmp(r))}</dd>`:''}<dt>Cultivo</dt><dd>${esc(r.cultivo)}</dd><dt>Presentación</dt><dd>${esc(r.presentacion)}</dd><dt>Empaque</dt><dd>${esc(fmtDate(r.fecha))}</dd>${r.marca?`<dt>Marca</dt><dd>${esc(r.marca)}</dd>`:''}<dt>Bultos</dt><dd>${esc(cnt(r.cajas))}</dd>${r.kilos?`<dt>Kilos</dt><dd>${esc(cnt(Math.round(r.kilos)))} kg</dd>`:''}${r.creo?`<dt>Creó la tarima</dt><dd>${esc(quienCreo(r))}</dd>`:''}<dt>Cachado</dt><dd>${esCachado(r,m)?'Sí'+(m.cachado?(m.reason?' · '+esc(m.reason):''):' · por etiqueta'):'No'}</dd><dt>Carga</dt><dd>${window.__cargaDe(k)?esc(window.__cargaDe(k)):r.embarque?esc(fmtDate(r.embarque))+' · desde el corte':'Sin carga'}</dd>${m.noExiste?'<dt>Piso</dt><dd>Marcada como no existe</dd>':''}<dt>Localizado en recorrido</dt><dd>${reads.length?esc(reads.join(', ')):'Sin lectura en el corte actual'}</dd></dl></section>`;
 }
 
 /* ---------- suscripciones ---------- */
